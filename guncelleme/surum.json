@@ -1,10 +1,12 @@
 {
- "surum": "2.8.1",
+ "surum": "2.8.2",
  "taban": 2,
- "sha256": "998ba7e068932e33afcc7a1a0f3612f70930d9dce237ca770c92288d75ac093f",
- "boyut": 4717862,
+ "sha256": "20dee151863e1dbe2b0232ba359d63cdc969279c299612bd61f19e3270feaae9",
+ "boyut": 4729484,
  "notlar": [
-  "Telefonla konuşma düzeldi: iki yönde ses, gerçek sunucularda denendi",
-  "Eşleşirken bağlantı da sınanır"
+  "Mesaj yazdırma: “Ece'ye naber yaz”, “anneme mesaj at yoldayım” gibi konuşur gibi söyle",
+  "Spotify: “spotify'dan rahatlatıcı bir şeyler aç” deyince arar ve çalmayı başlatır",
+  "Tarayıcı: “opera'dan youtube aç”",
+  "Anı Odası baskı ve mesafe işaretlerini daha iyi yakalar"
  ]
 }
