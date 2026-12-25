@@ -1,12 +1,13 @@
 {
- "surum": "2.8.2",
+ "surum": "2.9.0",
  "taban": 2,
- "sha256": "20dee151863e1dbe2b0232ba359d63cdc969279c299612bd61f19e3270feaae9",
- "boyut": 4729484,
+ "sha256": "7d11ef71e4b723975b54a80d3c57a9f3248fb6f6e6350ed85c47ce7bad93aef8",
+ "boyut": 4754312,
  "notlar": [
-  "Mesaj yazdırma: “Ece'ye naber yaz”, “anneme mesaj at yoldayım” gibi konuşur gibi söyle",
-  "Spotify: “spotify'dan rahatlatıcı bir şeyler aç” deyince arar ve çalmayı başlatır",
-  "Tarayıcı: “opera'dan youtube aç”",
-  "Anı Odası baskı ve mesafe işaretlerini daha iyi yakalar"
+  "Elle kontrol: menüde gez, savurarak kaydır, “elle fareyi aç” deyince bütün bilgisayarda fare",
+  "Eski el efektleri kalktı; yerine parmakları izleyen ince renkli oklar geldi",
+  "3B atölye: elinle tut, büyüt, çevir, havada çiz; “3b kırmızı araba yap” de",
+  "“Elimde ne var”: özelliklerini ve tahmini fiyatını söyler",
+  "“Ben uyuyorum” de: gece yeni sürüm çıkarsa kendini günceller"
  ]
 }

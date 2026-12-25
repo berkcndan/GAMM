@@ -27,7 +27,7 @@ gamm-v2/
     memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · bag.py (yakınlık, uyum, işaretler) · ani.py (Anı Odası) · isaret.py (açık kalıplar) · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
     voice/             session.py · stt.py · tts.py · uyan.py (uyandırma sözü) · baglam.py (hitap ve kelime onarımı)
     eye/               world.py · curiosity.py · room.py · canli.py · brifing.py · ajan.py
-    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · mesajlas.py · muzik.py · tarayici.py · telefon.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
+    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · mesajlas.py · muzik.py · tarayici.py · el.py · uyku.py · telefon.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
     beceriler/         paketteki hazır beceriler (*.md)
     ui/                index.html · app.css · data/world.json · vendor/three
       js/              çekirdek arayüz · stages/ (ekranlar) · games/ (motorlar)
@@ -194,7 +194,7 @@ Arka plan işleri (özetleme) yalnızca Ollama kullanır ve asla onay istemez.
 | Katman | Kural |
 |---|---|
 | Dünya | Yer adları pakettedir. Canlı akış (USGS, EONET) yalnızca sen “Yükle” deyince ve onayla çekilir. Kişi haritaya yalnızca senin yazdığın yerle konur |
-| El takibi | Algılama ayrı iş parçacığında, en çok 25 fps; çizim ekran hızında ve ara değerli. Elle onay verilemez |
+| El takibi | Algılama ayrı iş parçacığında, en çok 25 fps; çizim ekran hızında ve ara değerli. Elle onay verilemez. Elle fare (`bridges/el.py`) yalnızca sen açınca çalışır, yazı yazamaz, el kaybolunca basılı düğmeyi bırakır; model açamaz |
 | Merak penceresi | Tek kare alınır, paylaşım hemen biter. Yazı tarayıcıda okunur. Model kartları “doğrulanmadı” etiketlidir |
 | 3B oda | Görüş konisi + engel hesabı. Tek kareden ölçüm yaklaşıktır ve öyle yazılır |
 | Kişiler | Ham mesaj diske yazılmaz. Her satır veri, tahmin ya da senin notun diye etiketlidir; 20 mesajdan az veriden alışkanlık çıkarılmaz |

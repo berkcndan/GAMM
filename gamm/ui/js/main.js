@@ -5,6 +5,7 @@ import { Camera } from './camera.js';
 import { CoreVoice, Tts } from './tts.js';
 import { Voice } from './voice.js';
 import * as stage from './stage.js';
+import { eldeki } from './eldeki.js';
 import { Hands } from './hands.js';
 import { WebAra } from './web-ara.js';
 import { Arama } from './arama.js';
@@ -62,7 +63,7 @@ async function cameraMode(on) {
 }
 $('mode-exit').onclick = () => cameraMode(false);
 $('cam-btn').onclick = () => (camera.state === 'off' ? openCamera() : camera.close());
-const hands = new Hands({ video: $('cam'), openCamera, onError: toast, target: () => stage.api(), onAction(k) {
+const hands = new Hands({ video: $('cam'), openCamera, onError: toast, target: () => stage.api(), call: net.call, onChange: () => ctx.redrawMenu?.(), onAction(k) {
   toast(k.ad); if (k.eylem.soyle) net.call('chat.send', { text: k.eylem.soyle }).catch((e) => toast(e.message));
   if (k.eylem.yap === 'sustur') stop(); if (k.eylem.yap === 'mikrofon') $('mic').click();
 } });
@@ -131,6 +132,8 @@ net.on('agent.report', (d) => { if (!document.hasFocus() && globalThis.Notificat
 net.on('settings.changed', (d) => { if (d.what === 'mode') panels.refreshGamm(); });
 net.on('bridge.message', (d) => { const t = `${d.who} sana yazdı (${d.where})`; toast(t); if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification('GAMM', { body: t, silent: true }); });
 net.on('ui.command', (d) => {
+  if (d.name === 'held.look') held.look();
+  if (d.name === 'hands.set') { if (!d.on) hands.stop(); else hands.start(d.desk); }
   if (document.hidden) return;
   if (d.name === 'camera.open') camera.open(); if (d.name === 'stage.open') stage.open(d.stage, d.arg); if (d.name === 'camera.close') camera.close(); if (d.name === 'camera.mode') cameraMode(d.on); if (d.name === 'corner.set') kose.set(d.corners); if (d.name === 'panel.open') panels.show(d.panel);
 });
@@ -161,6 +164,7 @@ function chip() {
   $('route-text').textContent = !net.online ? 'Bağlantı yok' : !ready ? 'Model kurulu değil' : locked ? 'Kilitli, yalnızca yerel' : p ? NAMES[p] : { auto: 'Otomatik', local: 'Yalnızca yerel', groq: 'Groq', gemini: 'Gemini' }[brain.route];
 }
 ctx.applyBrain = (b) => { brain = b; lastRoute = null; chip(); };
+const held = ctx.held = eldeki(ctx);
 Object.assign(ctx, { provider: (p) => ({ groq: 'Groq', gemini: 'Gemini', ollama: 'Ollama' }[p] || 'Model'), call: net.call, on: net.on, toast, camera, openCamera, hands, tts, stage, prefer: () => ctx.prefs, setPref: (d) => net.call('prefs.set', d).then((p) => { ctx.applyPrefs(p); ctx.redrawMenu(); }, (e) => toast(e.message)),
   subtitle: (text, dur) => altyazi.show(text ? { text, dur, at: 0 } : null),
   scan: (ms = 2500) => ctx.demoState('scanning', ms), onStage: () => { dock(); }, openPanel: (t) => panels.show(t) });

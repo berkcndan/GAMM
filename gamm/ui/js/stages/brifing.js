@@ -39,5 +39,5 @@ export default async function (root, ctx) {
   }
   function go(n) { if (n < 0 || n >= s.length) return; i = n; play(); }
   const key = (e) => { if (e.target.closest?.('input,textarea')?.value) return; if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); }; addEventListener('keydown', key); load();
-  const done = () => { alive = false; clearTimeout(timer); ctx.tts.stop(); ctx.subtitle(null); removeEventListener('keydown', key); }; done.api = { show: load }; return done;
+  const done = () => { alive = false; clearTimeout(timer); ctx.tts.stop(); ctx.subtitle(null); removeEventListener('keydown', key); }; done.api = { show: load, swipe: (d) => go(i + (d === 'sag' || d === 'yukari' ? 1 : -1)) }; return done;
 }

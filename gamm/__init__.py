@@ -1,2 +1,2 @@
 """GAMM v2 — gizliliği çekirdekte olan kişisel asistan."""
-__version__ = "2.8.2"
+__version__ = "2.9.0"

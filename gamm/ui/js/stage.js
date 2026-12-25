@@ -4,7 +4,7 @@ import { kare } from './kare.js';
 
 export const STAGES = {
   brifing: ['Aydınlat beni', 'Günün görsel özeti'], dunya: ['Dünya', 'Olaylar, işaretler, tarama'], anilar: ['Anı Odası', 'İnsanlar, yakınlık, anılar'], merak: ['Merak penceresi', 'Ekrandan bir bölge seç'], oda: ['3B oda', 'Kamera ve cihaz yerleşimi'],
-  sim: ['Simülasyon', 'Varsayımlarla dene'], tartisma: ['Tartışma', 'Kısa, sesli turlar'], uzay: ['Uzay', 'Gezegenleri elinle fırlat'], oyun: ['Oyunlar', 'Satranç ve oyun öğretmeni'], ajan: ['Beceriler ve ajanlar', 'Zamanlı özet, izleme, MCP'], atolye: ['Yama atölyesi', 'GAMM’ı güvenle geliştir'], durum: ['Sorun gider', 'Denetim ve kullanım'],
+  sim: ['Simülasyon', 'Varsayımlarla dene'], tartisma: ['Tartışma', 'Kısa, sesli turlar'], sekil: ['3B atölye', 'Elinle şekil yap, çiz, indir'], uzay: ['Uzay', 'Gezegenleri elinle fırlat'], oyun: ['Oyunlar', 'Satranç ve oyun öğretmeni'], ajan: ['Beceriler ve ajanlar', 'Zamanlı özet, izleme, MCP'], atolye: ['Yama atölyesi', 'GAMM’ı güvenle geliştir'], durum: ['Sorun gider', 'Denetim ve kullanım'],
 };
 let current = null, close_ = null, gen = 0, ctx = null;
 export const name = () => current;
@@ -18,7 +18,7 @@ export function init(c) {
     if (!menu.hidden) return toggle(false);
     const w = ctx.prefer().widget ? kare(ctx) : el('button.kare-ac', { type: 'button', onclick: () => ctx.setPref({ widget: true }) }, 'Bilgi kutusunu göster');
     menu.classList.toggle('kareli', ctx.prefer().widget); menu.replaceChildren(el('div.menu-liste', {}, ...Object.entries(STAGES).map(([id, [label, hint]]) => el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(id === current), onclick: () => { toggle(false); open(id); } }, label, el('small', {}, hint))),
-      el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(ctx.hands.on), onclick: () => { toggle(false); ctx.hands.toggle(); } }, 'El takibi', el('small', {}, ctx.hands.on ? 'Açık' : 'Kamerayla işaret et'))), w);
+      el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(ctx.hands.on), onclick: () => { toggle(false); ctx.hands.toggle(); } }, 'El takibi', el('small', {}, ctx.hands.on ? 'Açık' : 'GAMM’ı elinle gez')), el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(ctx.hands.desk), onclick: () => { toggle(false); ctx.hands.setDesk(!ctx.hands.desk); } }, 'Elle fare', el('small', {}, ctx.hands.desk ? 'Açık' : 'Bütün bilgisayarı elinle')), el('button', { type: 'button', role: 'menuitem', onclick: () => { toggle(false); ctx.held.look(); } }, 'Elimde ne var', el('small', {}, 'Özellikleri ve tahmini fiyatı'))), w);
     toggle(true); menu.querySelector('button').focus();
   };
   ctx.redrawMenu = () => { if (!menu.hidden) { menu.hidden = true; plus.click(); } }; ctx.on('live.changed', () => menu.querySelector('.kare')?.refresh());

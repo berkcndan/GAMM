@@ -59,3 +59,21 @@ export class Hold {
   }
   held(t) { return this.g ? t - this.t : 0; }
 }
+/** Kaydırma: açık eli hızla savurma. Eli geri getirme hareketi ters yönde kaydırma sayılmaz. -> 'sag' | 'sol' | 'yukari' | 'asagi' | null */
+export class Swipe {
+  constructor({ x = .2, y = .26, win = .34, cool = .55, back = 1.3 } = {}) { Object.assign(this, { gx: x, gy: y, win, cool, back }); this.q = []; this.openT = -9; this.last = null; this.t = -9; }
+  push(x, y, open, t) {
+    if (open) this.openT = t;
+    if (t - this.openT > .16) { this.q = []; return null; }                 // hızlı harekette görüntü bulanır: kısa kopma hoş görülür
+    this.q.push([x, y, t]); while (t - this.q[0][2] > this.win) this.q.shift();
+    if (t - this.t < this.cool) return null;
+    const [x0, y0] = this.q[0], dx = x - x0, dy = y - y0, yan = Math.abs(dx) > Math.abs(dy) * 1.6, dik = Math.abs(dy) > Math.abs(dx) * 1.6;
+    const d = yan && Math.abs(dx) > this.gx ? (dx > 0 ? 'sag' : 'sol') : dik && Math.abs(dy) > this.gy ? (dy > 0 ? 'asagi' : 'yukari') : null;
+    if (!d) return null;
+    const ters = { sag: 'sol', sol: 'sag', yukari: 'asagi', asagi: 'yukari' }[d];
+    this.q = [[x, y, t]]; if (this.last === ters && t - this.t < this.back) { this.t = t - this.cool; this.last = null; return null; }
+    this.last = d; this.t = t; return d;
+  }
+}
+/** Kameranın orta bölgesi bütün ekrana karşılık gelir; köşelere uzanmak için kolu sonuna kadar açmak gerekmez. */
+export const reach = (v, lo, hi) => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
