@@ -40,6 +40,7 @@ DESTS: dict[str, frozenset[str]] = {
     "discord": frozenset({"discord.com", "gateway.discord.gg"}),
     "whatsapp": frozenset({"web.whatsapp.com"}),
     "instagram": frozenset({"www.instagram.com"}),
+    "telefon": frozenset({"sip.linphone.org"}),              # kullanıcı başka SIP sunucusu yazarsa gate.hosts'a eklenir
     "ntfy": frozenset({"ntfy.sh"}),
     "guncelleme": frozenset({"raw.githubusercontent.com"}),
     "openmeteo": frozenset({"api.open-meteo.com"}),
@@ -122,6 +123,7 @@ class PrivacyGate:
             if dest in CLOUD and isinstance(cl, list):
                 self._always[dest] = {c for c in cl if c in CLASSES}
         self._session: dict[str, set[str]] = {}
+        self.hosts: dict[str, str] = {}         # kullanıcının kendi yazdığı sunucu (yalnızca telefon)
         self.refused: set[str] = set()          # bu oturumda "sorma" denen hedefler
 
     # ---- durum ----
@@ -191,6 +193,8 @@ class PrivacyGate:
         if not classes or not classes <= set(CLASSES):
             return "veri sınıfı belirtilmemiş"
         hosts = DESTS[dest]
+        if dest == "telefon" and self.hosts.get(dest):
+            hosts = frozenset({self.hosts[dest]})
         if not hosts:
             return None if is_loopback(url) else "'yerel' model bu bilgisayarda değil"
         p = urlsplit(url)

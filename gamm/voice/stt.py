@@ -31,6 +31,12 @@ def clean(text: str) -> str:
     if len(s) > 1 and t[-1] not in ".!?…" and len(s[-1]) < len(s[0]) and fold(s[0]).startswith(fold(s[-1])):
         s = s[:-1]
     t = " ".join(x for i, x in enumerate(s) if i < 2 or not x == s[i - 1] == s[i - 2])
+    w = t.split()
+    for k in (2, 3):                                             # "Saat kaç Saat kaç": noktasız baştan sona yineleme
+        n = len(w) // k
+        if n >= 2 and len(w) == n * k and len({fold(" ".join(w[i * n:(i + 1) * n])).strip(" .,!?") for i in range(k)}) == 1:
+            t = " ".join(w[:n])
+            break
     return "" if _GHOST.match(t) else t
 
 

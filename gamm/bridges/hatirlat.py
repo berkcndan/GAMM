@@ -142,6 +142,11 @@ class Reminders:
             self.app.assistant.say(f"Aradım, açmadın: {text}", classes=set(classes))
         if ev["how"] == "reddet":
             return "reddedildi"
+        if getattr(self.app, "phone", None) and self.app.phone.ready():
+            try:
+                return await self.app.phone.ring(text, set(classes))
+            except (ValueError, PrivacyBlocked) as e:
+                log.info("telefon aranamadı: %s", e)
         try:
             await self.push(text if self.call["details"] and classes <= {"chat"} else "")
             return "telefon"
@@ -150,11 +155,11 @@ class Reminders:
             return "cevapsiz"
 
     # ---- görüşme: açılınca mikrofon da açılır, iki taraf sırayla değil doğal konuşur ----
-    def begin(self, rid: str) -> None:
+    def begin(self, rid: str, phone: bool = False) -> None:
         self.talk, w = rid, self.app.wake
         w.hold = True
         w.touch()
-        self.app.bus.publish("call.state", {"id": rid, "on": True}, src="hatirlat")
+        self.app.bus.publish("call.state", {"id": rid, "on": True, "phone": phone}, src="hatirlat")
 
     def end(self) -> bool:
         if not self.talk:

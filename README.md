@@ -111,3 +111,7 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 ## Ekranı düzenleme
 
 `havayı sağ üst köşeye koy`, `saati sol alta al`, `köşeye şunu yaz: …`, `köşeleri temizle`. `kamera modu` ekranı yalnızca kameraya çevirir (Esc ya da `kamera modundan çık`). `kendini kapat` uygulamayı kapatır, `arka plana geç` gizler.
+
+## Telefonunu araması
+
+Panel > GAMM > Beni ara. **Ücretsiz:** [subscribe.linphone.org](https://subscribe.linphone.org) adresinde iki hesap aç (biri GAMM, biri telefonun), telefonuna Linphone uygulamasını kur, bilgileri panele yaz. **Gerçek numara:** SIP hesabı veren ücretli bir telefon hizmeti gerekir. `telefonumu ara` deyince arar; hatırlatma ve kişi aramaları da bilgisayarda açılmazsa telefona düşer. Neden aradığını biri konuşmadan söylemez. Günde en çok 12 arama, arama başına 15 dakika.

@@ -27,7 +27,7 @@ gamm-v2/
     memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
     voice/             session.py · stt.py · tts.py · uyan.py (uyandırma sözü) · baglam.py (hitap ve kelime onarımı)
     eye/               world.py · curiosity.py · room.py · canli.py · brifing.py · ajan.py
-    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
+    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · telefon.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
     beceriler/         paketteki hazır beceriler (*.md)
     ui/                index.html · app.css · data/world.json · vendor/three
       js/              çekirdek arayüz · stages/ (ekranlar) · games/ (motorlar)
@@ -206,6 +206,8 @@ Arka plan işleri (özetleme) yalnızca Ollama kullanır ve asla onay istemez.
 | Güncelleme | GitHub deposundan, izinle denetlenir. Paket özeti doğrulanır, ayrı klasörde boş veriyle sınanır, yeniden başlatmada yerleştirilir. Yeni sürüm açılamazsa eskisi kendiliğinden geri gelir |
 | Uyandırma sözü | Uykuda önce insan sesi aranır, döküm yalnızca yerelde yapılır, söz yoksa metin hiçbir yere yazılmadan atılır. Bulut motoru uykuda kullanılmaz |
 | Oyun modu | Yalnızca öndeki tam ekran pencere ve bilinen oyun klasörü ya da kullanıcının listesi; 8 saniye sabit kalmalı |
+| Telefon hattı | core/sip.py (SIP) · core/hat.py (RTP, ICE) · core/srtp.py (şifreleme); yalnızca egress.phone() açar |
+| Telefon | SIP ile yalnızca kayıtlı tek hedef. Linphone: TLS + SRTP + ICE; SIP hizmeti: UDP ya da TLS. Biri konuşmadan neden söylenmez, telesekreterde kapatılır; günde 12 arama, 15 dakika sınırı; izin kalkınca hat kapanır |
 | Arama | Önce bilgisayarda çalar; açılmazsa ntfy bildirimi. İçerik varsayılan olarak gönderilmez, kişi mesajı içeriği hiç gönderilmez |
 | MCP | Her başlatma komutu onaylanır; anahtarlar ortamdan silinir; dönen metin yabancı veridir. Kilit açılınca durdurulur |
 | Ajanlar | Arka planda onay sormaz: izni yoksa çalışmaz ve nedenini yazar. Yalnızca yeni bulguyu bildirir |

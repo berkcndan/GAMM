@@ -6,7 +6,7 @@ const fs = require('node:fs'), net = require('node:net'), path = require('node:p
 
 const WIN = process.platform === 'win32', RES = process.resourcesPath, MARK = '@@GAMM ';
 const CODE = process.env.GAMM_KOD || path.join(RES, 'kod'), PYTHON = process.env.GAMM_PYTHON || path.join(RES, 'python', WIN ? 'python.exe' : 'bin/python3');
-const ICON = path.join(__dirname, WIN ? 'gamm.ico' : 'gamm.png'), LINKS = new Set(['wa.me', 'ig.me', 'www.instagram.com', 'instagram.com', 'console.groq.com', 'aistudio.google.com', 'ollama.com', 'github.com', 'discord.com', 'www.aa.com.tr', 'www.trthaber.com', 'www.ntv.com.tr', 'www.hurriyet.com.tr', 'www.sozcu.com.tr', 'www.cnnturk.com']);
+const ICON = path.join(__dirname, WIN ? 'gamm.ico' : 'gamm.png'), LINKS = new Set(['wa.me', 'ig.me', 'www.instagram.com', 'instagram.com', 'console.groq.com', 'aistudio.google.com', 'ollama.com', 'github.com', 'subscribe.linphone.org', 'discord.com', 'www.aa.com.tr', 'www.trthaber.com', 'www.ntv.com.tr', 'www.hurriyet.com.tr', 'www.sozcu.com.tr', 'www.cnnturk.com']);
 const UP = global.GAMM_GUNCELLEME || { state: '', ok() {}, pending: () => false, rollback: () => false };
 let tray = null, back = { on: true, login: false }, exiting = false;
 let main = null, core = null, url = '', quitting = false, logFile = null, tail = [];

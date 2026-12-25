@@ -26,6 +26,7 @@ class Egress:
         # Yerel istemci sistem vekilini (proxy) kullanmaz: yoksa "yerel" trafik dışarı sızabilir.
         self._local = httpx.AsyncClient(trust_env=False, follow_redirects=False, transport=transport)
         self._pw = None
+        self.phone_ca = ""
         self.shell = None                       # masaüstü uygulamasında core.kabuk.Shell
         self._cloud = httpx.AsyncClient(follow_redirects=False, transport=transport)
 
@@ -48,6 +49,30 @@ class Egress:
                     raise PrivacyBlocked(dest, classes, "izin geri alındı")
                 await ws.send(text)
             yield send, ws
+
+    async def phone(self, server: str, user: str, password: str, tls: bool, port: int, target: str, classes: set[str], on_frame, on_end):
+        """SIP araması. Kapıdan izin almadan sunucuya bağlanılmaz; hesaba girilmiş bir Call döner."""
+        from .sip import Account, Call
+        self.gate.check("telefon", classes, f"https://{server}/", b"")
+        ctx = None
+        if tls:
+            import ssl
+            ctx = ssl.create_default_context()
+            try:
+                import certifi
+                ctx.load_verify_locations(certifi.where())
+            except (ImportError, OSError):
+                pass
+            if self.phone_ca:                                    # yalnızca testler
+                ctx.load_verify_locations(self.phone_ca)
+        c = Call(Account(server, user, password, tls, port), target, on_frame, on_end, ctx)
+        try:
+            await c.open()
+            await c.register()
+        except BaseException:
+            await c.close()
+            raise
+        return c
 
     async def window(self, dest: str, url: str, classes: set[str], profile: Path, on_close, *, path: str = "", hidden: bool = False, prepare=None):
         """Kullanıcının kendi hesabı için ayrı oturumlu pencere. Kapıdan izin almadan açılmaz."""

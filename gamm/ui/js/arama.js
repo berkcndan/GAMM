@@ -1,14 +1,20 @@
 // Gelen arama ve alarm ekranı. Ses WebAudio ile üretilir, dosya indirmez.
 import { btn, el } from './dom.js';
 export class Arama {
-  constructor(ctx) { this.ctx = ctx; this.n = null; ctx.on('remind.due', (d) => this.show(d)); ctx.on('remind.closed', (d) => d.id === this.id && this.hide()); ctx.on('call.state', (d) => (d.on ? this.talk() : this.over())); }
+  constructor(ctx) { this.ctx = ctx; this.n = null; ctx.on('remind.due', (d) => this.show(d)); ctx.on('remind.closed', (d) => d.id === this.id && this.hide()); ctx.on('call.state', (d) => (d.on ? (d.phone ? this.phone() : this.talk()) : this.over())); }
   /** Görüşme: mikrofon ve ses açılır, kapanınca eski hâline döner. */
   talk() {
     const { ctx } = this, t0 = Date.now(), time = el('small', {}, '00:00'), note = el('small', { className: 'bad' }); this.over(); ctx.tts.enabled = true; this.was = ctx.voice.on; ctx.voice.start().then(() => { if (!ctx.voice.on) note.textContent = 'Mikrofon açılamadı, yazarak konuşabilirsin.'; });
     this.c = el('div.gorusme', { role: 'status', 'aria-label': 'Görüşme' }, el('b', {}, 'GAMM ile görüşme'), time, note, btn('Kapat', () => ctx.call('remind.hangup').catch(() => this.over()), '.sm')); document.body.append(this.c); document.body.classList.add('gorusmede');
     this.clock = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); time.textContent = [s / 60, s % 60].map((x) => String(Math.floor(x)).padStart(2, '0')).join(':'); }, 500);
   }
+  /** Telefonda konuşuluyor: bilgisayar susar, mikrofonu açmaz. */
+  phone() {
+    const { ctx } = this; this.over(); ctx.tts.stop(); ctx.tts.enabled = false; this.was = ctx.voice.on; if (this.was) ctx.voice.stop(); this.tel = true;
+    this.c = el('div.gorusme', { role: 'status', 'aria-label': 'Telefon görüşmesi' }, el('b', {}, 'Telefonda konuşuyoruz'), btn('Kapat', () => ctx.call('phone.hangup').catch(() => this.over()), '.sm')); document.body.append(this.c);
+  }
   over() {
+    if (this.tel) { this.tel = false; this.c?.remove(); this.c = null; this.ctx.tts.enabled = this.ctx.prefs.speak; if (this.was) this.ctx.voice.start(); return; }
     if (!this.c) return; const { ctx } = this; clearInterval(this.clock); this.c.remove(); this.c = null; document.body.classList.remove('gorusmede'); if (!this.was) ctx.voice.stop();
     const back = () => (ctx.tts.busy && !this.c ? setTimeout(back, 300) : !this.c && (ctx.tts.enabled = ctx.prefs.speak)); setTimeout(back, 900);      // vedası yarıda kesilmesin
   }

@@ -1,14 +1,11 @@
 {
- "surum": "2.6.0",
+ "surum": "2.7.0",
  "taban": 2,
- "sha256": "2c8946915577bea9340a102d1ac46c098ac6a8696d13efe16fe7ffaa6d8ec815",
- "boyut": 1299548,
+ "sha256": "63f28994c9a51de7752789427643ba5ea13882e783b8859b90206049aab97826",
+ "boyut": 1323368,
  "notlar": [
-  "Kendini kapat deyince kapanır",
-  "Daha iyi anlama: Panel > GAMM > Seni anlama",
-  "Erkek sesi açılışta sorar, tek dokunuşla iner",
-  "Kişi havuzu ve dedikodu",
-  "Jarvis kişiliği",
-  "Köşe kartları ve kamera modu"
+  "GAMM telefonunu arayıp konuşabilir (Panel > GAMM > Beni ara)",
+  "Ücretsiz Linphone ya da gerçek numara",
+  "Aynı cümleyi iki kez anlama düzeltildi"
  ]
 }

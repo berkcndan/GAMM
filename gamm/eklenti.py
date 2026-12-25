@@ -13,7 +13,7 @@ MODULES = {
     "eye.world": "Dünya", "eye.canli": "Canlı veri", "eye.brifing": "Brifing", "eye.curiosity": "Merak penceresi", "eye.room": "3B oda",
     "memory.people": "Kişiler", "memory.iliski": "İlişki takibi", "brain.simulate": "Simülasyon", "brain.debate": "Tartışma",
     "brain.games": "Oyun öğretmeni", "brain.profil": "Profiller", "brain.beceri": "Beceriler", "memory.iz": "Öğrenme döngüsü", "eye.ajan": "Ajanlar", "bridges.mcp": "MCP", "brain.selfedit": "Kendini geliştirme",
-    "bridges.discord": "Discord", "bridges.hesap_komut": "WhatsApp ve Instagram hesabı", "bridges.havuz": "Kişi havuzu", "eye.kose": "Köşe kartları", "bridges.exports": "Sohbet dosyaları", "bridges.pc": "Bilgisayar kontrolü", "bridges.kurulum": "Kurulum", "bridges.doktor": "Sorun giderici", "bridges.guncelle": "Güncelleme", "bridges.hatirlat": "Hatırlatıcı ve arama", "bridges.oyun": "Oyun modu", "bridges.arkaplan": "Arka plan",
+    "bridges.discord": "Discord", "bridges.hesap_komut": "WhatsApp ve Instagram hesabı", "bridges.havuz": "Kişi havuzu", "eye.kose": "Köşe kartları", "bridges.exports": "Sohbet dosyaları", "bridges.pc": "Bilgisayar kontrolü", "bridges.kurulum": "Kurulum", "bridges.doktor": "Sorun giderici", "bridges.guncelle": "Güncelleme", "bridges.hatirlat": "Hatırlatıcı ve arama", "bridges.telefon": "Telefon araması", "bridges.oyun": "Oyun modu", "bridges.arkaplan": "Arka plan",
 }
 
 

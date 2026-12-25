@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-KEYS = {"groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY", "discord": "DISCORD_BOT_TOKEN"}
+KEYS = {"groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY", "discord": "DISCORD_BOT_TOKEN", "telefon": "GAMM_TELEFON_SIFRE"}
 
 
 def read_env(path: Path) -> dict[str, str]:
@@ -56,7 +56,10 @@ class Config:
 
     def set_key(self, provider: str, value: str) -> None:
         value = value.strip()
-        if value and not re.fullmatch(r"[\w.\-]{10,300}", value):
+        if provider == "telefon":                                # SIP şifresi serbest biçimlidir
+            if value and (len(value) > 128 or not value.isprintable() or value[0] in "\"'" or value[-1] in "\"'"):
+                raise ValueError("Bu şifre kaydedilemiyor; tırnakla başlamayan, en çok 128 karakterlik bir şifre kullan.")
+        elif value and not re.fullmatch(r"[\w.\-]{10,300}", value):
             raise ValueError("Bu bir API anahtarına benzemiyor.")
         name, path = KEYS[provider], Path(self.get("GAMM_ENV") or self.root / ".env")
         path.parent.mkdir(parents=True, exist_ok=True)
