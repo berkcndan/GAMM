@@ -77,8 +77,8 @@ class Tools:
         t = text.strip()
         t = " ".join(t.replace("İ", "i").split()) if len(t) < 60 else t      # re.I noktalı İ'yi eşlemez
         for pat, fn, tool in self._says:
-            if m := pat.fullmatch(t):
-                return tool, fn(m)
+            if (m := pat.fullmatch(t)) and (args := fn(m)) is not None:      # kalıp None derse sıradakine geçilir
+                return tool, args
         return None
 
     def pick(self, text: str, limit: int = 8) -> list[Tool]:

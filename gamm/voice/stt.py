@@ -10,6 +10,7 @@ import re
 import uuid
 import wave
 from pathlib import Path
+from typing import Callable
 
 import httpx
 
@@ -52,7 +53,7 @@ class LocalWhisper:
     speculative = True
 
     def __init__(self, cfg: Config):
-        self.cfg, self._model, self._lock = cfg, None, asyncio.Lock()
+        self.cfg, self._model, self._from, self._lock = cfg, None, None, asyncio.Lock()
 
     @property
     def path(self) -> Path:
@@ -64,9 +65,10 @@ class LocalWhisper:
         return None if importlib.util.find_spec("sherpa_onnx") else "sherpa-onnx kurulu değil"
 
     def _load(self):
-        if self._model is None:
+        p, st = self.path, (self.path / "encoder.onnx").stat()
+        if self._model is None or self._from != (st.st_size, st.st_mtime):      # büyük model uygulama açıkken kurulabilir
             import sherpa_onnx
-            p = self.path
+            self._from = (st.st_size, st.st_mtime)
             self._model = sherpa_onnx.OfflineRecognizer.from_whisper(
                 encoder=str(p / "encoder.onnx"), decoder=str(p / "decoder.onnx"), tokens=str(p / "tokens.txt"),
                 language="tr", task="transcribe", num_threads=min(4, os.cpu_count() or 2),
@@ -143,11 +145,11 @@ class GroqWhisper:
 
 
 class Stt:
-    def __init__(self, cfg: Config, *engines):
-        self.cfg, self.engines = cfg, engines
+    def __init__(self, cfg: Config, *engines, first: Callable[[], str] = lambda: "yerel"):
+        self.cfg, self.engines, self.first = cfg, engines, first
 
     def pick(self):
-        for e in self.engines:
+        for e in (reversed(self.engines) if self.first() == "groq" else self.engines):
             if e.problem() is None:
                 return e
         return None

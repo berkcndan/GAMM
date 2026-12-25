@@ -107,3 +107,7 @@ Electron ve Chromium (MIT, BSD), Python (PSF), three.js (MIT) ve Natural Earth h
 ## İlişki takibi
 
 Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi takip et`. Günde bir kez sayar: sana eskisinden az mı yazıyor, geç mi cevap veriyor, konuşmayı hep sen mi başlatıyorsun, yalnızca bir şey isterken mi yazıyor. Sorular: `Ece beni kullanıyor mu`, `Ece ile aramız nasıl`, `insanları değerlendir`. Bilgisayarında sayılır, mesaj metni saklanmaz; niyet okumaz. Instagram mesaj tarihi göstermediği için yalnızca WhatsApp.
+
+## Ekranı düzenleme
+
+`havayı sağ üst köşeye koy`, `saati sol alta al`, `köşeye şunu yaz: …`, `köşeleri temizle`. `kamera modu` ekranı yalnızca kameraya çevirir (Esc ya da `kamera modundan çık`). `kendini kapat` uygulamayı kapatır, `arka plana geç` gizler.

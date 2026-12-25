@@ -49,6 +49,8 @@ def register(app) -> None:
         name, msgs = await a.read(k, chat, screens=16, limit=220)
         return await study(app, k, [("Ben" if m["mine"] else m["who"] or name, m["text"], m["ts"]) for m in msgs], who)
 
+    a.inspect = inspect
+
     @friendly
     async def person(uygulama: str, kisi: str) -> str:
         r = await inspect(fold(uygulama), kisi)
@@ -73,7 +75,7 @@ def register(app) -> None:
              ((app_ + r"\s+(.+?)(?:['’]\w+)? nasıl (?:biri|birisi)[.!?]*", lambda m: {"uygulama": low(m[1]), "kisi": m[2]}),), hint=r"nasil biri|karakter|kisilig", yields=frozenset({"chat", "contact"})),
         Tool("sohbete_gonder", "WhatsApp/Instagram'da mesaj gönderir; kullanıcı her seferinde onaylar", send, "msg.send", {**who, "metin": ("string", "Gönderilecek metin")}, ("uygulama", "kisi", "metin"),
              ((app_ + r"\s+(.+?)(?:['’]\w+)? yaz\s*[:,]\s*(.+)", lambda m: {"uygulama": low(m[1]), "kisi": m[2], "metin": m[3].strip()}),
-              (r"(?!bana |buraya |şuraya |deftere |nota |notlara |kendime |listeye |not )(.{2,40}?)['’]?[yn]?[ea]\s+(?:whatsapp['’]?(?:tan|dan)?\s+)?(?:şunu\s+|mesaj\s+)?(?:yaz|at|gönder)\s*[:,]\s*(.+)", lambda m: {"uygulama": "whatsapp", "kisi": m[1], "metin": m[2].strip()})), hint=r"whatsapp|instagram|mesaj (?:at|yaz|gonder)",
+              (r"(?!.*köşe|bana |buraya |şuraya |deftere |nota |notlara |kendime |listeye |not )(.{2,40}?)['’]?[yn]?[ea]\s+(?:whatsapp['’]?(?:tan|dan)?\s+)?(?:şunu\s+|mesaj\s+)?(?:yaz|at|gönder)\s*[:,]\s*(.+)", lambda m: {"uygulama": "whatsapp", "kisi": m[1], "metin": m[2].strip()})), hint=r"whatsapp|instagram|mesaj (?:at|yaz|gonder)",
              detail=lambda x: f"{x['uygulama'].capitalize()} · {x['kisi']} sohbetine gidecek:\n{x['metin']}"))
 
     def kind(d) -> str:

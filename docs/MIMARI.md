@@ -27,7 +27,7 @@ gamm-v2/
     memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
     voice/             session.py · stt.py · tts.py · uyan.py (uyandırma sözü) · baglam.py (hitap ve kelime onarımı)
     eye/               world.py · curiosity.py · room.py · canli.py · brifing.py · ajan.py
-    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
+    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
     beceriler/         paketteki hazır beceriler (*.md)
     ui/                index.html · app.css · data/world.json · vendor/three
       js/              çekirdek arayüz · stages/ (ekranlar) · games/ (motorlar)
@@ -74,10 +74,11 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `remind.due` | id, text, kind | Hatırlatma zamanı ya da gelen arama |
 | `remind.closed` | id | Arama kapandı |
 | `call.state` | id, on | Sesli görüşme başladı ya da bitti |
+| `pool.changed` | busy, done, total | Kişi havuzu ilerledi |
 | `setup.progress` | part, text, state | Yerel model kurulumu: run, done, error |
 | `self.changed` | id, status | Yama atölyesinde durum değişti |
 | `state.changed` | state | idle, listening, thinking, speaking, scanning, alert |
-| `ui.command` | name | camera.open, camera.close, panel.open, stage.open |
+| `ui.command` | name | camera.open, camera.close, panel.open, stage.open, camera.mode, corner.set |
 | `ui.ready` | | Arayüz bağlandı |
 | `visual.status` (kayıplı) | part, ok | Küre ya da kamera ayakta mı |
 | `voice.partial` (kayıplı) | utt, text | Erken döküm (ayrıldı, şu an yayınlanmıyor) |

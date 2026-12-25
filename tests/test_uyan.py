@@ -60,7 +60,7 @@ async def test_asleep_hears_nothing_and_leaves_no_trace(make, net):
     await app.commands["prefs.set"]({"wake": True, "wake_phrase": P})
     cloud, eng = Eng("bulut"), Eng("kanka arkana bak", "uyan baba eve geldi", "not al: süt", "uyu", "not al: ekmek")
     app.stt.engines = (eng, cloud)
-    app.wake.human = lambda pcm: True
+    app.wake.human = lambda *a: True
     now = [100.0]
     app.wake.clock = lambda: now[0]
     v, finals, states = app.voice(), app.bus.open("voice.final"), app.bus.open("state.changed")
@@ -86,7 +86,7 @@ async def test_noise_never_reaches_transcription(make):
     await app.commands["prefs.set"]({"wake": True})
     e = Eng("uyan baba eve geldi")
     app.stt.engines = (e, e)
-    app.wake.human = lambda pcm: False
+    app.wake.human = lambda *a: False
     v = app.voice()
     v.start("1"); v.feed(b"\1\0" * 8000); v.end()
     await asyncio.sleep(.1)
@@ -205,7 +205,7 @@ async def test_call_is_a_real_conversation(make):
     await app.commands["prefs.set"]({"wake": True, "wake_phrase": P})
     eng = Eng("not al: süt", "10 dakika sonra tekrar ara", "tamam görüşürüz")
     app.stt.engines = (eng, eng)
-    app.wake.human = lambda pcm: True
+    app.wake.human = lambda *a: True
     r, due, st, v, fin = app.reminders, app.bus.open("remind.due"), app.bus.open("call.state"), app.voice(), app.bus.open("voice.final")
     assert not app.wake.awake and app.assistant.style() == ""
     await say(app, "beni ara")

@@ -60,7 +60,7 @@ class App:
         basics.register(self)
         self.tts = LocalTts(cfg)
         self.wake = Wake(self.prefs, self.bus)
-        self.stt = Stt(cfg, LocalWhisper(cfg), GroqWhisper(cfg, self.gate, self.egress, self.approvals, self.assistant.recent_for))
+        self.stt = Stt(cfg, LocalWhisper(cfg), GroqWhisper(cfg, self.gate, self.egress, self.approvals, self.assistant.recent_for), first=lambda: self.prefs.value["stt"])
         self.keeper = Keeper(self.archive, self.profile, self.brain.local_text)
         self._bg: list[asyncio.Task] = []
         self.commands: dict[str, Callable[[dict], Awaitable[Any]]] = {

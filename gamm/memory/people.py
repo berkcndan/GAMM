@@ -9,6 +9,7 @@ import statistics
 import time
 from collections import Counter
 
+from ..core.privacy import PrivacyBlocked
 from ..core.store import read_json, write_json
 from ..core.text import _STOP, fold
 from ..core.tools import Tool, ToolError
@@ -127,16 +128,24 @@ class People:
 def register(app) -> None:
     p = app.people = People(app)
 
-    def card(ad: str) -> str:
-        c = p.match(ad) or [x for x in p.cards.values() if fold(ad.strip()) in fold(x["name"])]
+    async def card(ad: str) -> str:
+        find = lambda: p.match(ad) or [x for x in p.cards.values() if fold(ad.strip()) in fold(x["name"])]
+        c = find()
+        if not any(x.get("character") for x in c) and getattr(app, "accounts", None) and app.accounts.state["whatsapp"] == "hazir":
+            try:                                                 # kart yoksa WhatsApp sohbetinden çıkar
+                r = await app.accounts.inspect("whatsapp", ad)
+                c = [p.cards[r["key"]]] if r.get("key") else c
+            except (ValueError, PrivacyBlocked) as e:
+                if not c:
+                    raise ToolError(str(e)) from None
         if not c:
-            raise ToolError(f"“{ad}” için kartım yok. Köprüler panelinde sohbetindeki “Nasıl biri?” düğmesiyle çıkarabilirim")
+            raise ToolError(f"“{ad}” için kartım yok. Önce Panel > Köprüler'den WhatsApp'ı bağla, sonra yeniden sor")
         tag = {"veri": "veri", "cikarim": "tahmin", "kullanici": "senin notun"}
         return "\n\n".join(f"**{x['name']}**\n" + "\n".join(f"- {f['text']} ({tag[f['tag']]})" for f in p.facts(x)) for x in c[:3])
 
     app.tools.add(Tool("kisi_karti", "Bir kişinin iletişim kartını (sayılar ve kullanıcının notu) getirir", card, None, {"ad": ("string", "Kişinin adı")}, ("ad",),
                        ((r"(.+?) (?:kişisinin )?kartını (?:aç|göster|getir)[.!?]*", lambda m: {"ad": re.sub(r"['’]\w+$", "", m[1])}),
-                        (r"(?!whatsapp|instagram)(.+?) nasıl (?:biri|birisi)[.!?]*", lambda m: {"ad": re.sub(r"['’]\w+$", "", m[1])})),
+                        (r"(?!whatsapp|instagram)(.+?) nasıl (?:biri|birisi|bir insan|bir tip)[.!?]*", lambda m: {"ad": re.sub(r"['’]\w+$", "", m[1])})),
                        hint=r"kisi|kim\b|arkadas|mesaj|yazmis|kart", yields=frozenset({"contact"})))
 
     async def view(d):

@@ -89,10 +89,17 @@ class VoiceSession:
                     raise SttError("Uyandırma sözü için Panel > GAMM bölümünden Türkçe konuşma ve dinleme'yi kur.")
                 if not await asyncio.to_thread(self.wake.human, pcm):
                     pcm = b""
+            elif pcm and self.wake is not None and not await asyncio.to_thread(self.wake.human, pcm, .16):
+                pcm, early = b"", early and early.cancel() and None      # tıkırtı, nefes, müzik: uydurma cümleye dönüşmesin
             if early:
                 text = await early
             elif engine and pcm:
-                text = await engine.transcribe(pcm)
+                try:
+                    text = await engine.transcribe(pcm)
+                except SttError:
+                    if engine is self.stt.engines[0] or self.stt.engines[0].problem():
+                        raise
+                    text = await self.stt.engines[0].transcribe(pcm)      # bulut yoksa bilgisayardaki modelle sürer
             elif not engine and not asleep:
                 raise SttError("Ses tanıma hazır değil: " + (self.stt.problem() or ""))
         except Exception as e:

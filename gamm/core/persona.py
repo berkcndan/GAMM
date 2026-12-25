@@ -8,7 +8,12 @@ from .store import read_json, write_json
 
 SLIDERS = {"tone": "Ton (resmî → samimi)", "pace": "Hız (ayrıntılı → kısa)",
            "initiative": "Müdahale sıklığı", "critique": "Eleştirellik"}
+JARVIS = ("Karakterin: Jarvis gibi sadık, zeki ve ince esprili bir ev sahibi. Kullanıcıya ara sıra 'efendim' de, her cümlede değil. "
+          "Hâl hatır sorulunca sohbete gir: sistemlerinden ya da günden esprili bir cümleyle söz et, sonra onun nasıl olduğunu sor; 'ben bir yapay zekâyım, duygum yok' diye geçiştirme ama insan olduğunu da iddia etme. "
+          "Canı sıkkınsa önce dinle ve ne olduğunu sor, hemen öğüt sıralama. Önceki konuştuklarınıza doğal biçimde değin, sohbeti tek bir soruyla sürdür. "
+          "Konuşur gibi yaz: liste, başlık ve emoji kullanma. Yapmadığın bir işi yaptım deme.")
 PRESETS = {
+    "jarvis": {"label": "Jarvis", "tone": 50, "pace": 55, "initiative": 50, "critique": 50},
     "asistan": {"label": "Asistan", "tone": 40, "pace": 65, "initiative": 35, "critique": 40},
     "dost": {"label": "Dost", "tone": 90, "pace": 60, "initiative": 55, "critique": 35},
     "elestirmen": {"label": "Eleştirmen", "tone": 50, "pace": 50, "initiative": 60, "critique": 95},
@@ -23,7 +28,7 @@ def _pick(v: int, *opts: str) -> str:
 class Persona:
     def __init__(self, data: Path, bus: Bus):
         self._path, self.bus = data / "persona.json", bus
-        self.value = {"preset": "asistan", **{k: PRESETS["asistan"][k] for k in SLIDERS}, "boundaries": []}
+        self.value = {"preset": "jarvis", **{k: PRESETS["jarvis"][k] for k in SLIDERS}, "boundaries": []}
         raw = read_json(self._path, {})
         if isinstance(raw, dict):
             try:
@@ -54,7 +59,7 @@ class Persona:
     def prompt(self) -> str:
         """Yalnızca kaydırıcılar. Serbest metin sınırlar kişiseldir; ayrı ('profile') sınıfla eklenir."""
         v = self.value
-        return " ".join([
+        return " ".join([*([JARVIS] if v["preset"] == "jarvis" else []),
             "Sen GAMM'sın: kullanıcının kişisel asistanı. Türkçe konuş. Bilmediğini uydurma, 'bilmiyorum' de.",
             _pick(v["tone"], "Resmî ve ölçülü ol, 'siz' diye hitap et.", "Kibar ama rahat ol.", "Yakın bir arkadaş gibi samimi konuş."),
             _pick(v["pace"], "Gerektiğinde ayrıntılı açıkla.", "Kısa ve net cevap ver.", "En fazla iki cümleyle cevap ver."),

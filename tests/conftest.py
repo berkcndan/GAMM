@@ -83,6 +83,7 @@ async def make(tmp_path, net):
         a = App(cfg, httpx.MockTransport(net.handle))
         attach(a)
         a.approvals.timeout = 2
+        a.wake.human = lambda *x: True                           # test sesi gerçek ses değil
         await a.brain.probe(force=True)
         apps.append(a)
         return a

@@ -1,14 +1,14 @@
 {
- "surum": "2.5.0",
+ "surum": "2.6.0",
  "taban": 2,
- "sha256": "f5d0b5219f7297ccf05acabc50b790a3860fa400211528ff55ee2d997af44887",
- "boyut": 1285475,
+ "sha256": "2c8946915577bea9340a102d1ac46c098ac6a8696d13efe16fe7ffaa6d8ec815",
+ "boyut": 1299548,
  "notlar": [
-  "GAMM arayınca açıp karşılıklı konuşabilirsin",
-  "Kalın erkek sesi (Panel > GAMM > Erkek ses > Kur)",
-  "İlişki takibi: biri sana daha az yazmaya başlarsa söyler",
-  "Ece'ye yaz: geliyorum diyerek WhatsApp mesajı",
-  "Kayıtlı anahtarı ve izni tekrar tekrar sormaz",
-  "Hatırlatmalar artık gerçekten sesli"
+  "Kendini kapat deyince kapanır",
+  "Daha iyi anlama: Panel > GAMM > Seni anlama",
+  "Erkek sesi açılışta sorar, tek dokunuşla iner",
+  "Kişi havuzu ve dedikodu",
+  "Jarvis kişiliği",
+  "Köşe kartları ve kamera modu"
  ]
 }

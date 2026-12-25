@@ -7,6 +7,7 @@ from __future__ import annotations
 import importlib.util
 import random
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def find(text: str, phrase: str) -> str | None:
 class Wake:
     def __init__(self, prefs, bus, clock=time.monotonic):
         self.prefs, self.bus, self.clock = prefs, bus, clock
-        self.on_bye = None
+        self.on_bye, self._mutex = None, threading.Lock()
         self.hold = False                                    # görüşme sürerken söz beklenmez
         self.until, self.game, self._vad, self._was = 0.0, False, None, None
 
@@ -97,10 +98,15 @@ class Wake:
     def view(self) -> dict:
         return {"on": self.on, "awake": self.awake, "game": self.game, "phrase": self.prefs.value["wake_phrase"]}
 
-    def human(self, pcm: bytes) -> bool:
+    def human(self, pcm: bytes, least: float | None = None) -> bool:
         """Gürültü, klavye, müzik ve oyun sesi döküme hiç girmesin. Model yoksa karar döküme kalır."""
         if not importlib.util.find_spec("sherpa_onnx") or not MODEL.exists():
             return True
+        with self._mutex:
+            return self._speech(pcm) >= 16000 * (least or (.2 if len("".join(words(self.prefs.value["wake_phrase"]))) < 9 else .45))
+
+    def _speech(self, pcm: bytes) -> int:
+        """İnsan sesi olan örnek sayısı."""
         import numpy as np
         import sherpa_onnx as so
         if self._vad is None:
@@ -115,7 +121,7 @@ class Wake:
         while not v.empty():
             total += len(v.front.samples)
             v.pop()
-        return total >= 16000 * (.2 if len("".join(words(self.prefs.value["wake_phrase"]))) < 9 else .45)
+        return total
 
     def hear(self, text: str) -> tuple[str, str]:
         """-> ("yok", "") uykuda ve söz değil · ("uyandi", kalan) · ("uyu", "") · ("devam", metin)"""

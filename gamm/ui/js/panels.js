@@ -24,6 +24,7 @@ export function init(c) {
   });
   on('remind.changed', () => refresh(['gamm']));
   on('update.changed', setUpdate); $('update').onclick = () => show('gamm');
+  on('pool.changed', () => refresh(['kisiler']));
   on('people.changed', () => refresh(['kisiler'])); on('bridge.status', () => refresh(['kopruler']));
 }
 export const refreshGamm = () => refresh(['gamm']);

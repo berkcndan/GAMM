@@ -8,8 +8,10 @@ from .bus import Bus
 from .store import read_json, write_json
 
 CHOICES = {"core": ("kure", "kristal", "dugum", "kafes", "bulut"), "ring": ("yok", "halka", "dalga", "yorunge"),
-           "motion": ("sakin", "canli")}
-DEFAULT = {"core": "kure", "ring": "halka", "motion": "canli", "color": "#ff9d5c", "speak": True, "subtitle": True, "widget": True, "wake": False, "wake_phrase": "Uyan, işimiz var", "game": True, "background": True, "login": False}
+           "motion": ("sakin", "canli"), "stt": ("yerel", "groq")}
+CORNERS = ("sol-ust", "sag-ust", "sol-alt", "sag-alt")
+CARDS = ("hava", "doviz", "haber", "saat", "sistem", "hatirlatma", "not", "metin")
+DEFAULT = {"core": "kure", "ring": "halka", "motion": "canli", "color": "#ff9d5c", "speak": True, "subtitle": True, "widget": True, "wake": False, "wake_phrase": "Uyan, işimiz var", "game": True, "background": True, "login": False, "stt": "yerel", "corners": {}}
 
 
 class Prefs:
@@ -26,6 +28,8 @@ class Prefs:
         out |= {k: d[k] for k in ("speak", "subtitle", "widget", "wake", "game", "background", "login") if isinstance(d.get(k), bool)}
         if isinstance(d.get("wake_phrase"), str) and 0 < len(d["wake_phrase"]) <= 80:
             out["wake_phrase"] = d["wake_phrase"]
+        if isinstance(d.get("corners"), dict):
+            out["corners"] = {k: {"tur": v["tur"], "metin": str(v.get("metin", ""))[:600]} for k, v in d["corners"].items() if k in CORNERS and isinstance(v, dict) and v.get("tur") in CARDS}
         return out
 
     def update(self, d: dict) -> dict:

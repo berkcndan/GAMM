@@ -35,7 +35,7 @@ EVENTS: dict[str, Spec] = {
     "people.changed": Spec((), "Kişi kartları değişti"),
     # görünüm
     "state.changed": Spec(("state",), "idle | listening | thinking | speaking | scanning | alert"),
-    "ui.command": Spec(("name",), "Arayüzden bir şey iste: camera.open, camera.close, panel.open, stage.open"),
+    "ui.command": Spec(("name",), "Arayüzden bir şey iste: camera.open, camera.close, panel.open, stage.open, camera.mode, corner.set"),
     "ui.ready": Spec((), "Bir arayüz bağlandı"),
     "visual.status": Spec(("part", "ok"), "Görsel katman raporu: orb/camera ayakta mı", lossy=True),
     # ses
@@ -57,6 +57,7 @@ EVENTS: dict[str, Spec] = {
     "remind.due": Spec(("id", "text", "kind"), "Hatırlatma zamanı geldi ya da GAMM arıyor"),
     "remind.closed": Spec(("id",), "Arama kapandı"),
     "call.state": Spec(("id", "on"), "Sesli görüşme başladı ya da bitti"),
+    "pool.changed": Spec(("busy", "done", "total"), "Kişi havuzu ilerledi"),
     "setup.progress": Spec(("part", "text", "state"), "Yerel model kurulumu ilerledi: run | done | error"),
     "self.changed": Spec(("id", "status"), "Yama atölyesinde durum değişti"),
     # sistem

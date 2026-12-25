@@ -7,6 +7,7 @@ import { Voice } from './voice.js';
 import * as stage from './stage.js';
 import { Hands } from './hands.js';
 import { Arama } from './arama.js';
+import { Kose } from './kose.js';
 import { Altyazi } from './altyazi.js';
 
 const B = document.body.dataset;
@@ -53,6 +54,12 @@ async function openCamera() {
   try { if (!await net.call('camera.request')) { toast('Kamera izni kapalı. Gizlilik panelinden açabilirsin.'); return false; } } catch (e) { toast(e.message); return false; }
   await camera.open(); return camera.state === 'live';
 }
+// Kamera modu: ekranda yalnızca görüntü, köşede küre ve köşe kartları kalır. Esc ya da "kamera modundan çık".
+async function cameraMode(on) {
+  if (on) { stage.close(); panels.show(null, false); await camera.open(); if (camera.state !== 'live') return; }
+  B.mode = on ? 'kamera' : ''; net.call('shell.full', { on }).catch(() => {}); if (!on) camera.close();
+}
+$('mode-exit').onclick = () => cameraMode(false);
 $('cam-btn').onclick = () => (camera.state === 'off' ? openCamera() : camera.close());
 const hands = new Hands({ video: $('cam'), openCamera, onError: toast, target: () => stage.api(), onAction(k) {
   toast(k.ad); if (k.eylem.soyle) net.call('chat.send', { text: k.eylem.soyle }).catch((e) => toast(e.message));
@@ -95,7 +102,7 @@ const stop = () => { tts.stop(); net.call('chat.stop').catch(() => {}); };
 const grow = () => { const i = $('input'); i.style.height = 'auto'; i.style.height = `${i.scrollHeight}px`; };
 $('input').oninput = grow;
 $('input').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (live || tts.busy) stop(); else if (document.body.classList.contains('drawer')) panels.show(null, false); else stage.close(); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (B.mode === 'kamera') { cameraMode(false); return; } if (live || tts.busy) stop(); else if (document.body.classList.contains('drawer')) panels.show(null, false); else stage.close(); } });
 $('new').onclick = () => net.call('chat.new').then(() => ctx.loadChat(null, []), (e) => toast(e.message));
 
 net.on('chat.user', (d) => { tts.stop(); if (session !== null && d.session !== session) stream.replaceChildren(); session = d.session; add('user', d.text); });
@@ -124,7 +131,7 @@ net.on('settings.changed', (d) => { if (d.what === 'mode') panels.refreshGamm();
 net.on('bridge.message', (d) => { const t = `${d.who} sana yazdı (${d.where})`; toast(t); if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification('GAMM', { body: t, silent: true }); });
 net.on('ui.command', (d) => {
   if (document.hidden) return;
-  if (d.name === 'camera.open') camera.open(); if (d.name === 'stage.open') stage.open(d.stage, d.arg); if (d.name === 'camera.close') camera.close(); if (d.name === 'panel.open') panels.show(d.panel);
+  if (d.name === 'camera.open') camera.open(); if (d.name === 'stage.open') stage.open(d.stage, d.arg); if (d.name === 'camera.close') camera.close(); if (d.name === 'camera.mode') cameraMode(d.on); if (d.name === 'corner.set') kose.set(d.corners); if (d.name === 'panel.open') panels.show(d.panel);
 });
 
 // ---------- onay ----------
@@ -163,14 +170,14 @@ net.on('hello', (d) => {
   if (d.wake) setWake(d.wake);
   if (d.update) panels.setUpdate(d.update);
   ctx.mode = d.mode; ctx.choices = d.choices; tts.core.ready = !!d.tts; ctx.persona = d.persona; locked = d.privacy.lock; approvals = d.approvals;
-  $('approval').dataset.id = ''; ctx.applyPrefs(d.prefs); ctx.applyPersona(); ctx.applyBrain(d.brain); ctx.loadChat(d.session, d.messages); drawApproval(); paint();
+  $('approval').dataset.id = ''; ctx.applyPrefs(d.prefs); kose.set(d.prefs.corners); ctx.applyPersona(); ctx.applyBrain(d.brain); ctx.loadChat(d.session, d.messages); drawApproval(); paint();
 });
 net.on('offline', () => { approvals = []; drawApproval(); live = null; chip(); paint(); });
 net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
 net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });
 $('route').onclick = () => panels.show('gizlilik');
 
-panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
+panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); const kose = new Kose(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
 new ResizeObserver(() => { stream.scrollTop = stream.scrollHeight; }).observe(stream);
 net.connect();
 startOrb();
