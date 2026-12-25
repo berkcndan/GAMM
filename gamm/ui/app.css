@@ -23,7 +23,7 @@ button { cursor: pointer; background: none; border: 0; }
 body[data-cam="opening"] #orb, body[data-cam="live"] #orb, body.staged #orb {
   transform: translate(calc(50vw - var(--orb) * .17 - 24px), calc(var(--orb) * .17 + 76px - var(--orb-y))) scale(.34); }
 body.asking:not(.staged)[data-cam="off"] #orb { transform: translateY(-9vh) scale(.6); }
-#orb-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+#orb-canvas { position: absolute; inset: -30%; width: 160%; height: 160%; display: none; }
 body[data-orb="gl"] body.asking:not(.staged)[data-cam="off"] #orb { transform: translateY(-9vh) scale(.6); }
 #orb-canvas { display: block; }
 body[data-orb="gl"] .orb-css { display: none; }

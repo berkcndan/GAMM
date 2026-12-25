@@ -33,6 +33,7 @@ async function startOrb() {
       onLost: () => { B.orb = 'css'; report('orb', false, 'WebGL bağlamı kayboldu'); },
       onBack: () => { B.orb = 'gl'; report('orb', true); },
     });
+    orb.sound = () => (tts.speaking ? tts.sound() : voice.on && voice.vad.active ? [orb.level * .7, orb.level, orb.level * .6] : null);
     B.orb = 'gl'; orb.setLook({ core: 'kure', ring: 'halka', color: '#ff9d5c', ...ctx.prefs }); paint();
   } catch (e) { orb = null; B.orb = 'css'; console.warn('3B küre yok, sade küre kullanılıyor:', e.message); report('orb', false, e.message); }
 }

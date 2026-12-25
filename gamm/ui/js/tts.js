@@ -1,5 +1,6 @@
 // Sesli okuma: önce GAMM'ın kendi yerel sesi, yoksa bilgisayardaki yerel ses (localService).
 // Tarayıcının bulut sesleri metni dışarı yollar; hiçbir koşulda kullanılmaz.
+import { bands } from './orb-look.js';
 export function sentences(buf, flush = false) {
   const out = []; let m;
   while ((m = /^([\s\S]{12,}?[.!?…:])(\s+)|^([^\n]+)\n+/.exec(buf))) { out.push((m[1] || m[3]).trim()); buf = buf.slice(m[0].length); }
@@ -25,11 +26,14 @@ export class CoreVoice {
     for (let i = 0; i < n; i++) { const v = raw.charCodeAt(2 * i) | (raw.charCodeAt(2 * i + 1) << 8); ch[i] = (v > 32767 ? v - 65536 : v) / 32768; }
     buf.voice = voice; return buf;
   }
+  /** Şu an çalan sesin bantları (küre bununla hareket eder). */
+  sound() { if (!this.meter) return [0, 0, 0]; this.meter.getByteFrequencyData(this.bins); return bands(this.bins, this.ctx.sampleRate); }
   /** -> durdurunca kaldığı saniyeyi veren fonksiyon */
   play(buf, from, onend, pitch = 1) {
     this.ctx.resume();
+    if (!this.meter) { this.meter = this.ctx.createAnalyser(); this.meter.fftSize = 1024; this.meter.smoothingTimeConstant = .55; this.meter.connect(this.ctx.destination); this.bins = new Uint8Array(this.meter.frequencyBinCount); }
     const s = this.ctx.createBufferSource(), t0 = this.ctx.currentTime; let live = true;
-    s.buffer = buf; s.playbackRate.value = pitch; s.connect(this.ctx.destination); s.onended = () => { if (live) { live = false; onend(); } }; s.start(0, from);
+    s.buffer = buf; s.playbackRate.value = pitch; s.connect(this.meter); s.onended = () => { if (live) { live = false; onend(); } }; s.start(0, from);
     return () => { live = false; s.stop(); return from + (this.ctx.currentTime - t0) * pitch; };
   }
 }
@@ -41,6 +45,8 @@ export class Tts {
   get voice() { return (this.synth?.getVoices() || []).find((v) => v.localService && v.lang.toLowerCase().startsWith('tr')) || null; }
   get able() { return this.enabled && (!!this.core?.ready || !!this.voice); }
   get speaking() { return !!this.cur?.on && !this.held; }
+  /** Sistem sesinin dalgası okunamaz; o zaman hece hızında yumuşak bir nabız verilir. */
+  sound() { if (!this.speaking) return [0, 0, 0]; if (this.cur.halt && this.core?.meter) return this.core.sound(); const t = performance.now() / 1000, s = Math.max(0, Math.sin(t * 27)) * (.55 + .45 * Math.sin(t * 5.3)); return [s * .6, s * .7, s * .35]; }
   get busy() { return !!this.cur || this.q.length > 0; }
   feed(t) { if (!this.able && !this.lock) return; const [s, rest] = sentences(this.buf + t); this.buf = rest; this._add(s); }
   flush() { const [s] = sentences(this.buf, true); this.buf = ''; if (this.able || this.lock) this._add(s); }

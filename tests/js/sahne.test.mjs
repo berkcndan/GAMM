@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { bands } from '../../gamm/ui/js/orb-look.js';
 import { Tts, plausible } from '../../gamm/ui/js/tts.js';
 import { timing } from '../../gamm/ui/js/zaman.js';
 import { Hold, gesture } from '../../gamm/ui/js/smooth.js';
@@ -34,4 +35,8 @@ test('Gezegen: fırlatılır, kenardan seker, ekrandan kaçmaz, yörüngeye dön
 });
 test('Devam dosyası: doğru parolayla açılır, yanlışla açılmaz, içerik okunmaz', async () => {
   const f = await (await seal({ messages: [{ text: 'gizli söz' }] }, 'dogru-parola')).arrayBuffer(); assert.equal((await unseal(f, 'dogru-parola')).messages[0].text, 'gizli söz'); await assert.rejects(unseal(f, 'yanlis-parola'), /Parola yanlış/); assert.ok(!Buffer.from(f).toString().includes('gizli')); await assert.rejects(seal({}, '123')); await assert.rejects(unseal(new ArrayBuffer(9), 'x'), /değil/);
+});
+test('Küre sesi: sessizlikte durur, kalın ve tiz ses ayrı bantlara düşer', () => {
+  const at = (hz, v = 230) => { const b = new Uint8Array(512); const h = 22050 / 512; for (let i = 0; i < 512; i++) if (i * h > hz[0] && i * h < hz[1]) b[i] = v; return bands(b, 44100); };
+  assert.deepEqual(at([0, 0]), [0, 0, 0]); const lo = at([80, 360]), hi = at([1800, 6500]); assert.ok(lo[0] > .9 && lo[2] === 0); assert.ok(hi[2] > .9 && hi[0] === 0); assert.deepEqual(at([80, 6500], 12), [0, 0, 0]);
 });

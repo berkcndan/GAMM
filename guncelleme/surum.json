@@ -1,10 +1,9 @@
 {
- "surum": "2.3.0",
+ "surum": "2.3.1",
  "taban": 2,
- "sha256": "0d05548b175c81c00ce5f3ccfd67b1e708158c308db2c553da258d7653c6852c",
- "boyut": 742082,
+ "sha256": "7f9e170f4419942e1f698dc2510ef3457d52352267e015ee103a4ce84ae56f3b",
+ "boyut": 743715,
  "notlar": [
-  "Uygulama içinden güncelleme",
-  "Yeni sürüm açılamazsa eskisi kendiliğinden geri gelir"
+  "Küre artık sese göre hareket ediyor: GAMM konuşurken onun sesine, sen konuşurken seninkine"
  ]
 }

@@ -2,10 +2,14 @@
 import * as T from '../vendor/three.module.min.js';
 import { STATES, ease, targetFps } from './orb-look.js';
 
-const VERT = `uniform float t,amp,spread,level,size;attribute float seed;varying float vA;
+const VERT = `uniform float t,amp,spread,level,size;uniform vec3 band;attribute float seed;varying float vA;
 void main(){vec3 p=position*spread;float w=sin(p.x*4.+t*1.3+seed)*sin(p.y*5.-t)*sin(p.z*4.+t*.7);
-p+=normalize(position+1e-4)*(w*(amp+level*.35)+level*.06);vec4 m=modelViewMatrix*vec4(p,1.);
-vA=smoothstep(-4.7,-2.6,m.z);gl_Position=projectionMatrix*m;gl_PointSize=size*(.6+.8*fract(seed*7.3))*(3.6/-m.z);}`;
+p+=normalize(position+1e-4)*(w*(amp+level*.35)+level*.06);
+float k=fract(seed*3.17),q=fract(seed*5.71+.13);vec3 d=normalize(position+1e-4);
+float n=.5+.5*sin(position.x*6.+t*3.+seed)*sin(position.y*7.-t*2.4);
+p+=d*(band.x*.13+band.y*n*.24*step(.001,seed)+band.z*.3*step(.82,k)*(.4+.6*q));
+p+=cross(d,vec3(0.,1.,0.))*band.y*(q-.5)*.22*step(.001,seed);vec4 m=modelViewMatrix*vec4(p,1.);
+vA=smoothstep(-4.7,-2.6,m.z);gl_Position=projectionMatrix*m;gl_PointSize=(1.+band.y*.35+band.z*.9*step(.82,k))*size*(.6+.8*fract(seed*7.3))*(3.6/-m.z);}`;
 const FRAG = `uniform vec3 color;uniform float alpha,dots;varying float vA;
 void main(){float a=alpha*(.18+.82*vA);if(dots>.5){float d=length(gl_PointCoord-.5);a*=smoothstep(.5,.15,d);}
 gl_FragColor=vec4(mix(color,vec3(1.),vA*.35),a);}`;
@@ -32,10 +36,10 @@ export class Orb {
     this.r = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     this.r.setClearColor(0x000000, 0);                    // tuval her zaman saydam; asla zemin boyamaz
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2));
-    this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(42, 1, .1, 20); this.cam.position.z = 4.1;
+    this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(63.1, 1, .1, 20); this.cam.position.z = 4.1;
     this.core = new T.Group(); this.rings = new T.Group(); this.scene.add(this.core, this.rings);
     this.color = new T.Color('#ff9d5c'); this.now = { ...STATES.idle }; this.state = 'idle'; this.level = 0; this.docked = false; this.lost = false;
-    this.u = { t: { value: 0 }, amp: { value: 0 }, spread: { value: 1 }, level: { value: 0 }, color: { value: this.color.clone() } };
+    this.u = { t: { value: 0 }, amp: { value: 0 }, spread: { value: 1 }, level: { value: 0 }, band: { value: new T.Vector3() }, color: { value: this.color.clone() } };
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; onLost(); });
     canvas.addEventListener('webglcontextrestored', () => { this.lost = false; onBack(); });
     new ResizeObserver(() => this._size()).observe(canvas);
@@ -66,6 +70,8 @@ export class Orb {
     this.last = ms;
     const s = STATES[this.state], k = this.calm ? .35 : 1, n = this.now;
     for (const key of ['spin', 'amp', 'spread', 'ring', 'pulse']) n[key] = ease(n[key], s[key], dt);
+    // Ses bandı: hızlı çıkar, yavaş söner; kelimeler tek tek okunur ama titremez.
+    const snd = this.sound?.() || [0, 0, 0], v = this.u.band.value; ['x', 'y', 'z'].forEach((a, i) => { const to = Math.min(1, snd[i]) * k; v[a] = ease(v[a], to, dt, to > v[a] ? .035 : .16); });
     this.u.level.value = ease(this.u.level.value, Math.min(1, this.level), dt, .06);
     this.u.t.value += dt * n.pulse * k; this.u.amp.value = n.amp * k; this.u.spread.value = n.spread;
     this.u.color.value.lerp(this._tmp ? this._tmp.set(s.color || this.color) : (this._tmp = new T.Color(s.color || this.color)), 1 - Math.exp(-dt / .25));
