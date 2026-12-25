@@ -81,6 +81,10 @@ class Provider:
         raise NotImplementedError
 
 
+def mime(b64: str) -> str:
+    return "image/png" if b64.startswith("iVBOR") else "image/jpeg"
+
+
 def has_image(messages: list[dict]) -> bool:
     return any(m.get("images") for m in messages)
 
@@ -134,7 +138,7 @@ class Groq(Provider):
                 for c in m["calls"]]}
         if m.get("images"):
             return {"role": m["role"], "content": [{"type": "text", "text": m["content"]}] + [
-                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{i}"}} for i in m["images"]]}
+                {"type": "image_url", "image_url": {"url": f"data:{mime(i)};base64,{i}"}} for i in m["images"]]}
         return {"role": m["role"], "content": m["content"]}
 
     def build(self, messages, heavy, max_tokens, tools=None):
@@ -184,7 +188,7 @@ class Gemini(Provider):
         if m["role"] == "tool":
             return {"role": "user", "parts": [{"functionResponse": {"name": m["name"], "response": {"result": m["content"]}}}]}
         parts = [{"text": m["content"]}] if m["content"] else []
-        parts += [{"inlineData": {"mimeType": "image/jpeg", "data": i}} for i in m.get("images") or []]
+        parts += [{"inlineData": {"mimeType": mime(i), "data": i}} for i in m.get("images") or []]
         for c in m.get("calls") or []:       # imzası olmayan (başka modelden gelen) çağrı için Google'ın belgelediği geçiş değeri
             parts.append({"functionCall": {"name": c.name, "args": c.args or {}},
                           "thoughtSignature": c.sig or "skip_thought_signature_validator"})

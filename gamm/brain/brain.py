@@ -301,10 +301,10 @@ class Brain:
 
     # ---- özelliklerin kullandığı kısa yollar ----
     async def ask(self, prompt: str, *, system: str = "Kısa ve doğru yaz.", needs: set[str] = frozenset(), heavy: bool = False,
-                  route: str | None = None, max_tokens: int = 600, images: list[str] = (), info: dict | None = None) -> str:
-        """Tek soru, tek metin. Rota bulunamazsa NoRoute fırlatır."""
-        ctx = Context(system, [{"role": "user", "content": prompt, "classes": {"chat"}, **({"images": list(images)} if images else {})}],
-                      needs={"chat"} | set(needs), max_tokens=max_tokens)
+                  route: str | None = None, max_tokens: int = 600, images: list[str] = (), info: dict | None = None, only: bool = False) -> str:
+        """Tek soru, tek metin. Rota bulunamazsa NoRoute fırlatır. only: istekte sohbet yok, yalnızca needs sınıfları var."""
+        ctx = Context(system, [{"role": "user", "content": prompt, "classes": set(needs) if only else {"chat"}, **({"images": list(images)} if images else {})}],
+                      needs=set(needs) if only else {"chat"} | set(needs), max_tokens=max_tokens)
         return "".join([x async for x in self.stream(ctx, heavy=heavy, route=route, info=info) if isinstance(x, str)])
 
     async def local_text(self, prompt: str) -> str | None:

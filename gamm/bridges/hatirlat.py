@@ -142,6 +142,11 @@ class Reminders:
             self.app.assistant.say(f"Aradım, açmadın: {text}", classes=set(classes))
         if ev["how"] == "reddet":
             return "reddedildi"
+        if getattr(self.app, "webcall", None) and not self.app.webcall.problem():
+            try:
+                return await self.app.webcall.ring(text, set(classes))
+            except (ValueError, PrivacyBlocked) as e:
+                log.info("telefon hattı: %s", e)
         if getattr(self.app, "phone", None) and self.app.phone.ready():
             try:
                 return await self.app.phone.ring(text, set(classes))
@@ -155,7 +160,7 @@ class Reminders:
             return "cevapsiz"
 
     # ---- görüşme: açılınca mikrofon da açılır, iki taraf sırayla değil doğal konuşur ----
-    def begin(self, rid: str, phone: bool = False) -> None:
+    def begin(self, rid: str, phone: bool | str = False) -> None:
         self.talk, w = rid, self.app.wake
         w.hold = True
         w.touch()
@@ -170,13 +175,14 @@ class Reminders:
         self.app.bus.publish("call.state", {"id": rid, "on": False}, src="hatirlat")
         return True
 
-    async def push(self, text: str = "") -> None:
+    async def push(self, text: str = "", click: str = "") -> None:
         if not self.call["topic"]:
             raise ValueError("Telefon bildirimi kurulmamış.")
         cls = {"query", "chat"} if text else {"query"}
         if not cls <= self.app.gate.granted("ntfy"):
             raise ValueError("Telefona bildirim izni yok.")
-        body = json.dumps({"topic": self.call["topic"], "title": "GAMM seni arıyor", "message": text or "Bilgisayarındaki GAMM sana ulaşmaya çalışıyor.", "priority": 5, "tags": ["telephone_receiver"]}, ensure_ascii=False).encode()
+        body = json.dumps({"topic": self.call["topic"], "title": "GAMM seni arıyor", "message": text or "Bilgisayarındaki GAMM sana ulaşmaya çalışıyor.", "priority": 5, "tags": ["telephone_receiver"],
+                           **({"message": "Konuşmak için dokun.", "click": click, "actions": [{"action": "view", "label": "Aç ve konuş", "url": click, "clear": True}]} if click else {})}, ensure_ascii=False).encode()
         try:
             async with self.app.egress.open(Request("ntfy", "https://ntfy.sh/", body, {"Content-Type": "application/json"}), cls, timeout=12) as r:
                 if r.status_code != 200:

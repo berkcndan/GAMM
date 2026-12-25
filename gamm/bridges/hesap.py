@@ -47,7 +47,12 @@ def tidy(msgs: list[dict]) -> list[dict]:
     """Zamanı çözer; kimin yazdığı belirsiz kalan mesajı, bir kez 'ben' olduğu görülen addan tamamlar."""
     us = any(re.match(r"\s*\d{1,2}/(?:1[3-9]|2\d|3[01])/", m["date"]) or (re.search(r"[AaPp]\.?[Mm]", m["time"]) and "/" in m["date"]) for m in msgs)
     me = {m["who"] for m in msgs if m["mine"] and m["who"]}
-    return [{**m, "ts": when(m["time"], m["date"], us), "mine": m["mine"] or m["who"] in me, "text": str(m["text"])[:4000]} for m in msgs]
+    out = [{"kind": "", "react": [], **m, "ts": when(m["time"], m["date"], us), "mine": m["mine"] or m["who"] in me, "text": str(m["text"])[:4000]} for m in msgs]
+    for seq in (out, out[::-1]):                                 # çıkartma ve ses kaydında saat yazmaz: yanındaki mesajınki sayılır
+        last = None
+        for m in seq:
+            last = m["ts"] = m["ts"] or last
+    return out
 
 
 def pick(names: list[str], want: str) -> str:
@@ -224,7 +229,8 @@ class Accounts:
             await asyncio.sleep(.25 * self.pace)
         raise ValueError(f"“{name}” sohbetinin açıldığını doğrulayamadım; hiçbir şey yapmadım.")
 
-    async def read(self, k: str, want: str, screens: int = 6, limit: int = 80) -> tuple[str, list[dict]]:
+    async def read(self, k: str, want: str, screens: int = 6, limit: int = 80, look: dict | None = None) -> tuple[str, list[dict]]:
+        """look verilirse ekrana gelen çıkartmaların resimleri içine toplanır: {mesaj kimliği: çıkartma}."""
         await self.ready(k)
         async with self.lock[k]:
             name = await self._open_chat(k, want)
@@ -235,6 +241,8 @@ class Accounts:
                 fresh = await self.js(k, "messages")
                 ids = {m["id"] for m in got}
                 got = [m for m in fresh if m["id"] not in ids] + got
+                if look is not None and (new := [m["id"] for m in fresh if m.get("kind") == "cikartma" and m["id"] not in look][:14]) and len(look) < 150:
+                    look.update({s["id"]: s for s in await self.js(k, "stickers", new)})
                 if len(got) >= limit or not await self.js(k, "up"):
                     break
             await self.js(k, "down")
@@ -253,7 +261,7 @@ class Accounts:
         last = {w: ppl.cards.get(f"{k}:{fold(w)}", {}).get("last", 0) for w in {m["who"] for m in new}}
         for m in new:
             if m["ts"] > last[m["who"]]:
-                ppl.add(k, fold(m["who"]), m["who"], "" if m["text"] == "[medya]" else m["text"], m["ts"], save=False)
+                ppl.add(k, fold(m["who"]), m["who"], "" if m["kind"] or m["text"] == "[medya]" else m["text"], m["ts"], save=False)
         ppl.save()
 
     @staticmethod

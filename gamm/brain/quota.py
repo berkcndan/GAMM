@@ -55,6 +55,11 @@ class Quota:
         elif n >= 3:
             self._until[p] = (self.clock() + 60, "üst üste hata")
 
+    def soonest(self) -> float | None:
+        """Kota yüzünden bekleyen rotalardan ilki kaç saniye sonra açılır? Bekleyen yoksa None."""
+        left = [t - self.clock() for t, why in self._until.values() if why == "kota doldu" and t > self.clock()]
+        return min(left) if left else None
+
     def reset(self, p: str) -> None:
         self._until.pop(p, None)
         self._fails[p] = 0

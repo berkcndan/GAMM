@@ -45,8 +45,9 @@ class Pool:
         """(incelenecek adlar, okunmamış olduğu için atlananlar)"""
         ppl, now, out, skipped = self.app.people.cards, time.time(), [], 0
         for c in self.app.accounts.chats["whatsapp"]:
-            ch = ppl.get(f"whatsapp:{fold(c['name'])}", {}).get("character")
-            if ch and now - ch["ts"] < FRESH:
+            card = ppl.get(f"whatsapp:{fold(c['name'])}", {})
+            ch = card.get("character")
+            if ch and card.get("bond") and now - ch["ts"] < FRESH:
                 continue
             if c["unread"]:
                 skipped += 1
@@ -79,7 +80,7 @@ class Pool:
             self.now = n
             self._tell()
             try:
-                r = await self.app.accounts.inspect("whatsapp", n)
+                r = await self.app.accounts.inspect("whatsapp", n, patience=240)
                 if r.get("name"):
                     good.append(r["name"])
                 bad = 0
@@ -98,7 +99,7 @@ class Pool:
         self.now = ""
         if good:
             self.note = ""
-            self.app.assistant.say(f"Havuza {len(good)} kişi ekledim: {', '.join(good)}. “{good[0]} nasıl biri” ya da “{good[0]} hakkında dedikodu yapalım” diyebilirsin.", classes={"contact"})
+            self.app.assistant.say(f"Havuza {len(good)} kişi ekledim: {', '.join(good)}. “{good[0]} nasıl biri” ya da “{good[0]} hakkında dedikodu yapalım” diyebilirsin. Hepsi Anı Odası'nda." + (" Listede daha var; devam için yeniden “kişi havuzu oluştur” de." if self.candidates()[0] else ""), classes={"contact"})
         else:
             self.app.assistant.say("Kimse için kart çıkaramadım. " + (self.note or "Sohbetler grup ya da çok kısa."), classes={"contact"})
         self.app.bus.publish("pool.changed", {**self.view(), "busy": False}, src="havuz")

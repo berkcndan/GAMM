@@ -12,12 +12,13 @@ export class Voice {
     net.on('voice.error', () => this._settle(false));
   }
   _settle(heard) { clearTimeout(this.timer); this.waiting = null; if (heard) this.tts.stop(); else if (!this.sending) this.tts.release(); }
-  async start() {
+  /** ext verilirse mikrofon yerine o ses (telefon) dinlenir. */
+  async start(ext) {
     if (this.on) return;
     this.on = true;
     net.call('voice.warm').catch(() => {});
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      this.stream = ext || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
       let src;
       try { this.ctx = new AudioContext({ sampleRate: 16000, latencyHint: 'interactive' }); src = this.ctx.createMediaStreamSource(this.stream); }
       catch { this.ctx?.close(); this.ctx = new AudioContext({ latencyHint: 'interactive' }); src = this.ctx.createMediaStreamSource(this.stream); }   // Firefox

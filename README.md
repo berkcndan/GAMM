@@ -112,6 +112,14 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 
 `havayı sağ üst köşeye koy`, `saati sol alta al`, `köşeye şunu yaz: …`, `köşeleri temizle`. `kamera modu` ekranı yalnızca kameraya çevirir (Esc ya da `kamera modundan çık`). `kendini kapat` uygulamayı kapatır, `arka plana geç` gizler.
 
-## Telefonunu araması
+## Telefonla konuşma
 
-Panel > GAMM > Beni ara. **Ücretsiz:** [subscribe.linphone.org](https://subscribe.linphone.org) adresinde iki hesap aç (biri GAMM, biri telefonun), telefonuna Linphone uygulamasını kur, bilgileri panele yaz. **Gerçek numara:** SIP hesabı veren ücretli bir telefon hizmeti gerekir. `telefonumu ara` deyince arar; hatırlatma ve kişi aramaları da bilgisayarda açılmazsa telefona düşer. Neden aradığını biri konuşmadan söylemez. Günde en çok 12 arama, arama başına 15 dakika.
+Panel > GAMM > Beni ara > **Telefonu eşle**: telefonuna ntfy uygulamasını kur, gösterilen kanalı ekle, karekodu telefonunun kamerasıyla okut. Sonra `telefonumu ara` de ya da hatırlatma kur: bildirime basınca açılan sayfada karşılıklı konuşursun. Ses iki cihaz arasında uçtan uca şifreli gider; doğrudan bağlantı kurulamazsa telsiz düzenine geçer. Anahtar yalnızca karekoddadır. Bilgisayarın açık olmalı. Sayfa bu depodan yayınlanır: Settings > Pages > Deploy from a branch > `main`, `/docs`.
+
+Başka yol: Linphone ya da SIP hizmetiyle gerçek numara (aynı panelde).
+
+## Anı Odası
+
++ menüsünde ya da `anı odasını aç`. WhatsApp'taki herkes bir dal: nasıl biri, yakınlık, uyum, ilgi ve baskı işaretleri, anılar. Yazıya ek olarak emoji, tepki ve çıkartmalar da okunur; +18 görünen çıkartma bilgisayarda elenir. Her yorum mesajla kanıtlanır ve ikinci bir denetimden geçer; yine de tahmindir. Sorular: `Ece beni seviyor mu`, `Ece beni manipüle ediyor mu`, `Ece ile uyumlu muyuz`, `en yakınlarım kim`. Anı eklemek: `Ece'nin dalına ekle: …`.
+
+Üçüncü taraf: `gamm/bridges/suzgec.npz` [NSFWJS](https://github.com/infinitered/nsfwjs) MobileNetV2Mid modelinden dönüştürülmüştür (MIT); `gamm/ui/vendor/qrcode.mjs` [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).

@@ -1,11 +1,12 @@
 {
- "surum": "2.7.0",
+ "surum": "2.8.0",
  "taban": 2,
- "sha256": "63f28994c9a51de7752789427643ba5ea13882e783b8859b90206049aab97826",
- "boyut": 1323368,
+ "sha256": "6b512b6857d1ea2ca0598383cd0ccb1a295bdbdbf14facf96d72cb2a935ba084",
+ "boyut": 4717871,
  "notlar": [
-  "GAMM telefonunu arayıp konuşabilir (Panel > GAMM > Beni ara)",
-  "Ücretsiz Linphone ya da gerçek numara",
-  "Aynı cümleyi iki kez anlama düzeltildi"
+  "Telefonla gerçekten konuşma: karekodla eşleş, bildirime bas, konuş",
+  "Anı Odası: herkes bir dal; yakınlık, uyum, ilgi ve baskı işaretleri",
+  "Emoji, tepki ve çıkartmaları anlar; +18 olanı atlar",
+  "Yorumlar kanıtla ve ikinci denetimle yazılır"
  ]
 }

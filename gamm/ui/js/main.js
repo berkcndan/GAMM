@@ -6,6 +6,7 @@ import { CoreVoice, Tts } from './tts.js';
 import { Voice } from './voice.js';
 import * as stage from './stage.js';
 import { Hands } from './hands.js';
+import { WebAra } from './web-ara.js';
 import { Arama } from './arama.js';
 import { Kose } from './kose.js';
 import { Altyazi } from './altyazi.js';
@@ -143,7 +144,7 @@ function drawApproval() {
   const picks = (a.extras || []).map((x) => { const c = el('input', { type: 'checkbox', value: x.id }); return [c, el('label', { style: 'display:block' }, c, ` Şunu da ekle: ${x.label}`), el('details', {}, el('summary', {}, 'Ne eklenecek?'), el('pre', {}, x.preview))]; });
   const reply = (choice) => { net.call('approval.answer', { id: a.id, choice, extra: picks.filter(([c]) => c.checked).map(([c]) => c.value) }).catch((e) => toast(e.message)); };
   box.replaceChildren(el('h2', {}, a.title), el('p', {}, a.detail),
-    a.image ? el('img', { src: `data:image/jpeg;base64,${a.image}`, alt: 'Gidecek görüntü', style: 'max-width:100%;max-height:160px;border-radius:8px' }) : '',
+    a.image ? el('img', { src: `data:image/${a.image.startsWith('iVBOR') ? 'png' : 'jpeg'};base64,${a.image}`, alt: 'Gidecek görüntü', style: 'max-width:100%;max-height:260px;border-radius:8px' }) : '',
     a.preview ? el('details', { open: a.kind === 'send' || a.kind === 'diff' }, el('summary', {}, { send: 'Gönderilecek mesaj', diff: 'Değişiklik' }[a.kind] || 'Gidecek metni gör'), el('pre', {}, a.preview)) : '',
     ...picks.flatMap(([, l, d]) => [l, d]),
     el('div.row', { style: 'margin-top:12px' }, a.options.map((o, i) => el(`button.btn${i || a.kind === 'privacy' ? '' : '.main'}`, { type: 'button', onclick: () => reply(o.id) }, o.label))));
@@ -177,7 +178,7 @@ net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
 net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });
 $('route').onclick = () => panels.show('gizlilik');
 
-panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); const kose = new Kose(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
+panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); new WebAra(ctx); const kose = new Kose(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
 new ResizeObserver(() => { stream.scrollTop = stream.scrollHeight; }).observe(stream);
 net.connect();
 startOrb();

@@ -18,7 +18,7 @@ from ..core.privacy import PrivacyBlocked
 from ..core.hat import FRAME, SipError
 from ..core.store import read_json, write_json
 from ..core.text import fold
-from ..core.tools import Tool, ToolError
+from ..core.tools import ToolError
 from ..voice.uyan import MODEL
 
 log = logging.getLogger("gamm.telefon")
@@ -359,8 +359,7 @@ def register(app) -> None:
             raise ToolError("telefon hazır değil: " + (why if p.set["on"] else "Panel > GAMM > Beni ara bölümünden bağla"))
         app.spawn(run("Beni istediğiniz için aradım"))
         return "Telefonunuzu arıyorum."
-    app.tools.add(Tool("telefonu_ara", "Kullanıcının kendi telefonunu arar ve onunla konuşur", now, "agent.write", says=((r"(?:gamm[, ]+)?(?:telefonumu ara|(?:beni )?telefon(?:um)?dan (?:beni )?ara|cebimi ara|telefonumu çaldır)[.!?]*", lambda m: {}),), hint=r"telefon"))
-    app.tools._says.sort(key=lambda x: x[2].name != "telefonu_ara")
+    p.call_now = now                                             # söz kalıbı web_ara.py'de; eşleşme yoksa bu yol kullanılır
 
     async def view(d):
         return p.view()

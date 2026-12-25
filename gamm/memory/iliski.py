@@ -16,13 +16,13 @@ from ..core.privacy import PrivacyBlocked
 from ..core.store import read_json, write_json
 from ..core.text import fold
 from ..core.tools import Tool, ToolError
+from .duygu import CARE
 
 log = logging.getLogger("gamm.iliski")
 DAY, GAP = 86400, 6 * 3600                    # bu kadar sessizlikten sonra yazan, konuşmayı başlatmış sayılır
 NEW, OLD = 14, 42                             # son iki hafta, ondan önceki en çok altı haftayla karşılaştırılır
 EVERY, QUIET, MAX = 20 * 3600, 14 * DAY, 12   # günde bir bakış; aynı kişi için iki haftada en çok bir uyarı; en çok kişi
-_ASK = re.compile(r"\b(?!ister |gelir |ne )(?:borc|odunc|iban|havale|eft|\w+[ae]r misin|\w+[iu]r musun|\w+[iu]r misin|\w*bilir misin|\w*bilir musun|lazim|rica et\w*|yardim\w*|bi el at|isin dustu|isim dustu|bana .{0,30}(?:at|gonder|al|getir|yap|bul)(?:sana|iver|ar)?)\b")
-_CARE = re.compile(r"\b(?:nasilsin|naber|ne haber|iyi misin|napiyorsun|ne yapiyorsun|ozledim|gecmis olsun|ne oldu sana|gunun nasil)\b")
+ASK = re.compile(r"\b(?!ister |gelir |ne )(?:borc|odunc|iban|havale|eft|\w+[ae]r misin|\w+[iu]r musun|\w+[iu]r misin|\w*bilir misin|\w*bilir musun|lazim|rica et\w*|yardim\w*|bi el at|isin dustu|isim dustu|bana .{0,30}(?:at|gonder|al|getir|yap|bul)(?:sana|iver|ar)?)\b")
 F = ("his", "mine", "hs", "ms", "ask", "care")
 
 
@@ -49,9 +49,9 @@ def fold_in(card: dict, msgs: list[tuple[bool, str, float]]) -> int:
                 d["wait"] = [*d["wait"], round((ts - prev[1]) / 60)][-40:]
         if opened and not mine and k < 6:                        # yalnızca açılışın ilk mesajları: asıl niye yazdığı
             t = fold(text)
-            if not asked and _ASK.search(t):
+            if not asked and ASK.search(t):
                 asked, _ = True, days[day].__setitem__("ask", days[day]["ask"] + 1) if day in days else None
-            if not cared and _CARE.search(t):
+            if not cared and CARE.search(t):
                 cared, _ = True, days[day].__setitem__("care", days[day]["care"] + 1) if day in days else None
         card["prev"] = [mine, ts, opened, k + (not mine), day, asked, cared]
         card["last"] = ts

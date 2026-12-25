@@ -24,7 +24,7 @@ gamm-v2/
       assistant.py · basics.py    sohbet ve araç döngüsü · temel araçlar
       profil.py · beceri.py       çalışma profilleri · SKILL.md kataloğu
       debate.py · games.py · simulate.py · selfedit.py
-    memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
+    memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · bag.py (yakınlık, uyum, işaretler) · ani.py (Anı Odası) · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
     voice/             session.py · stt.py · tts.py · uyan.py (uyandırma sözü) · baglam.py (hitap ve kelime onarımı)
     eye/               world.py · curiosity.py · room.py · canli.py · brifing.py · ajan.py
     bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · telefon.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
@@ -75,6 +75,9 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `remind.closed` | id | Arama kapandı |
 | `call.state` | id, on | Sesli görüşme başladı ya da bitti |
 | `pool.changed` | busy, done, total | Kişi havuzu ilerledi |
+| `webcall.ring` | id | Telefon hattını hazırla |
+| `webcall.msg` | call | Telefondan şifreli zarf geldi |
+| `webcall.end` | id | Telefon hattını kapat |
 | `setup.progress` | part, text, state | Yerel model kurulumu: run, done, error |
 | `self.changed` | id, status | Yama atölyesinde durum değişti |
 | `state.changed` | state | idle, listening, thinking, speaking, scanning, alert |
@@ -206,6 +209,7 @@ Arka plan işleri (özetleme) yalnızca Ollama kullanır ve asla onay istemez.
 | Güncelleme | GitHub deposundan, izinle denetlenir. Paket özeti doğrulanır, ayrı klasörde boş veriyle sınanır, yeniden başlatmada yerleştirilir. Yeni sürüm açılamazsa eskisi kendiliğinden geri gelir |
 | Uyandırma sözü | Uykuda önce insan sesi aranır, döküm yalnızca yerelde yapılır, söz yoksa metin hiçbir yere yazılmadan atılır. Bulut motoru uykuda kullanılmaz |
 | Oyun modu | Yalnızca öndeki tam ekran pencere ve bilinen oyun klasörü ya da kullanıcının listesi; 8 saniye sabit kalmalı |
+| Telefonla konuşma | bridges/web_ara.py · ui/js/hat.js, web-ara.js · docs/ara (telefonda açılan sayfa). Anahtar karekodla geçer, AES-GCM; ses WebRTC, olmazsa şifreli telsiz |
 | Telefon hattı | core/sip.py (SIP) · core/hat.py (RTP, ICE) · core/srtp.py (şifreleme); yalnızca egress.phone() açar |
 | Telefon | SIP ile yalnızca kayıtlı tek hedef. Linphone: TLS + SRTP + ICE; SIP hizmeti: UDP ya da TLS. Biri konuşmadan neden söylenmez, telesekreterde kapatılır; günde 12 arama, 15 dakika sınırı; izin kalkınca hat kapanır |
 | Arama | Önce bilgisayarda çalar; açılmazsa ntfy bildirimi. İçerik varsayılan olarak gönderilmez, kişi mesajı içeriği hiç gönderilmez |

@@ -109,7 +109,7 @@ class Acc:
     async def ready(self, k):
         pass
 
-    async def inspect(self, k, name, who=""):
+    async def inspect(self, k, name, who="", patience=0):
         self.seen.append(name)
         if name == "Grup":
             return {"choose": ["a", "b"]}

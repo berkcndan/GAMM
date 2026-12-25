@@ -13,6 +13,7 @@ from ..core.privacy import PrivacyBlocked
 from ..core.store import read_json, write_json
 from ..core.text import _STOP, fold
 from ..core.tools import Tool, ToolError
+from .bag import lines as bond_lines
 from .karakter import lines
 
 _COMMON = _STOP | set("""evet hayir tamam simdi sonra once kadar bence aynen peki belki olur oldu olsun olarak degil degilmi falan filan
@@ -102,6 +103,8 @@ class People:
             out.append({"tag": "cikarim", "text": "Andığı yerler: " + ", ".join(sorted(c["places"], key=lambda p: -c["places"][p])[:4])})
         if c.get("character"):
             out += lines(c["character"])
+        if c.get("bond"):
+            out += bond_lines(c["bond"])
         if c["place"]:
             out.append({"tag": "kullanici", "text": f"Yeri: {c['place']}"})
         if c["note"]:

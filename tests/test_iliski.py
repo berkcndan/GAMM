@@ -54,7 +54,7 @@ def test_only_writes_when_needing_something():
     assert "istek" in s
     assert "kullanıyor" not in str(I.read_signs(c, NOW))
     assert "istek" not in signs(talk(his_open="akşam kahve içelim mi"))[0]
-    assert not I._ASK.search("cay ister misin") and not I._ASK.search("iyi misin")
+    assert not I.ASK.search("cay ister misin") and not I.ASK.search("iyi misin")
 
 
 def test_short_history_never_claims_a_trend():

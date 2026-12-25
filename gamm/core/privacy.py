@@ -27,6 +27,7 @@ CLASSES = {
     "screen": "Ekran görüntün",
     "camera": "Kamera karen",
     "contact": "Başkalarının mesaj ve bilgileri",
+    "sticker": "Sohbetlerdeki çıkartma resimleri",
     "query": "Genel sorgu (kişisel veri yok, IP adresin görünür)",
     "place": "Seçtiğin şehrin yaklaşık konumu",
     "account": "Kendi hesabınla açılan oturum",
@@ -41,6 +42,7 @@ DESTS: dict[str, frozenset[str]] = {
     "whatsapp": frozenset({"web.whatsapp.com"}),
     "instagram": frozenset({"www.instagram.com"}),
     "telefon": frozenset({"sip.linphone.org"}),              # kullanıcı başka SIP sunucusu yazarsa gate.hosts'a eklenir
+    "webtel": frozenset({"berkcndan.github.io"}),             # telefonda açılan konuşma sayfası; ses uçtan uca şifreli
     "ntfy": frozenset({"ntfy.sh"}),
     "guncelleme": frozenset({"raw.githubusercontent.com"}),
     "openmeteo": frozenset({"api.open-meteo.com"}),

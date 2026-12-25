@@ -1,7 +1,7 @@
 // Gelen arama ve alarm ekranı. Ses WebAudio ile üretilir, dosya indirmez.
 import { btn, el } from './dom.js';
 export class Arama {
-  constructor(ctx) { this.ctx = ctx; this.n = null; ctx.on('remind.due', (d) => this.show(d)); ctx.on('remind.closed', (d) => d.id === this.id && this.hide()); ctx.on('call.state', (d) => (d.on ? (d.phone ? this.phone() : this.talk()) : this.over())); }
+  constructor(ctx) { this.ctx = ctx; this.n = null; ctx.on('remind.due', (d) => this.show(d)); ctx.on('remind.closed', (d) => d.id === this.id && this.hide()); ctx.on('call.state', (d) => (d.on ? (d.phone === 'web' ? 0 : d.phone ? this.phone() : this.talk()) : this.over())); }
   /** Görüşme: mikrofon ve ses açılır, kapanınca eski hâline döner. */
   talk() {
     const { ctx } = this, t0 = Date.now(), time = el('small', {}, '00:00'), note = el('small', { className: 'bad' }); this.over(); ctx.tts.enabled = true; this.was = ctx.voice.on; ctx.voice.start().then(() => { if (!ctx.voice.on) note.textContent = 'Mikrofon açılamadı, yazarak konuşabilirsin.'; });

@@ -28,10 +28,14 @@ export class CoreVoice {
   }
   /** Şu an çalan sesin bantları (küre bununla hareket eder). */
   sound() { if (!this.meter) return [0, 0, 0]; this.meter.getByteFrequencyData(this.bins); return bands(this.bins, this.ctx.sampleRate); }
+  /** Telefon hattına giden ses yolu. */
+  line() { this.ctx ??= new AudioContext(); return this.ctx.createMediaStreamDestination(); }
+  route(node) { this.out = node; if (this.meter) { this.meter.disconnect(); this.meter.connect(node || this.ctx.destination); } }
   /** -> durdurunca kaldığı saniyeyi veren fonksiyon */
   play(buf, from, onend, pitch = 1) {
+    if (this.relay) { const r = this.relay, t0 = Date.now(); if (!from) r.play(buf); const id = setTimeout(onend, (buf.duration - from) * 1000); return () => { clearTimeout(id); r.stop(); return from + (Date.now() - t0) / 1000; }; }      // telsiz: ses telefona gider, burada çalmaz
     this.ctx.resume();
-    if (!this.meter) { this.meter = this.ctx.createAnalyser(); this.meter.fftSize = 1024; this.meter.smoothingTimeConstant = .55; this.meter.connect(this.ctx.destination); this.bins = new Uint8Array(this.meter.frequencyBinCount); }
+    if (!this.meter) { this.meter = this.ctx.createAnalyser(); this.meter.fftSize = 1024; this.meter.smoothingTimeConstant = .55; this.meter.connect(this.out || this.ctx.destination); this.bins = new Uint8Array(this.meter.frequencyBinCount); }
     const s = this.ctx.createBufferSource(), t0 = this.ctx.currentTime; let live = true;
     s.buffer = buf; s.playbackRate.value = pitch; s.connect(this.meter); s.onended = () => { if (live) { live = false; onend(); } }; s.start(0, from);
     return () => { live = false; s.stop(); return from + (this.ctx.currentTime - t0) * pitch; };

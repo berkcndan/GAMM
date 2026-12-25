@@ -4,6 +4,7 @@ from __future__ import annotations
 from ..core.privacy import PrivacyBlocked
 from ..core.text import fold
 from ..core.tools import Tool, ToolError
+from ..memory.duygu import Msg
 from ..memory.karakter import lines, study
 from .common import draft, summarize
 from .hesap import SITES, Accounts
@@ -45,9 +46,19 @@ def register(app) -> None:
         name, msgs = await a.read(k, kisi)
         return await summarize(app, a.text(msgs), f"{SITES[k][0]}, {name}")
 
-    async def inspect(k: str, chat: str, who: str = "") -> dict:
-        name, msgs = await a.read(k, chat, screens=16, limit=220)
-        return await study(app, k, [("Ben" if m["mine"] else m["who"] or name, m["text"], m["ts"]) for m in msgs], who)
+    async def inspect(k: str, chat: str, who: str = "", patience: float = 45) -> dict:
+        """Sohbeti derinlemesine okur; çıkartma, emoji ve tepkileriyle birlikte değerlendirir. +18 çıkartmalar hiç yokmuş gibi atlanır."""
+        look: dict = {}
+        name, msgs = await a.read(k, chat, screens=48, limit=560, look=look)
+        seen = await app.stickers.learn(list(look.values())) if look else {}
+        out = []
+        for m in msgs:
+            s = seen.get(m["id"], {}) if m["kind"] == "cikartma" else {}
+            if s.get("skip"):
+                continue
+            text = f"[çıkartma: {s['text']}]" if s.get("text") else m["text"]
+            out.append(Msg("Ben" if m["mine"] else m["who"] or name, text, m["ts"], "medya" if m["text"] == "[medya]" else m["kind"], tuple(m["react"]), s.get("mood", "")))
+        return await study(app, k, out, who, patience)
 
     a.inspect = inspect
 
