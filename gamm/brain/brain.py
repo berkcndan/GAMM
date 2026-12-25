@@ -118,6 +118,9 @@ class ThinkFilter:
         return self.buf if self.open and not self.inside else ""
 
 
+OWN = frozenset({"chat", "profile", "archive", "query", "place"})      # “Bir daha sorma” yalnızca bunları kapsar
+
+
 class NoRoute(Exception):
     def __init__(self, trace: list[dict]):
         super().__init__("Hiçbir model cevap veremedi")
@@ -174,13 +177,18 @@ class Brain:
         extras = [{"id": c, "label": CLASSES[c], "preview": redact(t)[:1500]}
                   for c, t in ctx.extras.items() if t and c not in have and c not in ctx.needs]
         what = ", ".join(CLASSES[c].lower() for c in sorted(ctx.needs - have))
-        options = [("session", "Bu oturum"), ("always", "Her zaman"), ("deny", "Hayır"), ("refuse", "Hayır, bu oturumda sorma")]
+        options = [("session", "Bu oturum"), ("always", "Her zaman"), ("all", "Bir daha sorma"), ("deny", "Hayır"), ("refuse", "Hayır, bu oturumda sorma")]
         ans = await self.approvals.ask(
             f"{LABEL[name]} ile cevaplansın mı?",
-            f"Gidecek veri: {what}. İnternet üzerinden {LABEL[name]} sunucularına ulaşır. Hayır dersen Ollama kullanılır.",
+            f"Gidecek veri: {what}. İnternet üzerinden {LABEL[name]} sunucularına ulaşır. Hayır dersen Ollama kullanılır. \n“Bir daha sorma”: mesajların, profilin, eski sohbet ve notların, genel sorgular ve seçtiğin şehir Groq ve Gemini'ye sormadan gidebilir. Ekran, kamera, mikrofon ve başkalarının mesajları yine sorulur.",
             options if ctx.many else [("once", "Yalnızca bu mesaj"), *options], extras=extras, kind="privacy",
             image=(ctx.images or [""])[0], preview="\n\n".join(f"{m['role']}: {m['content']}" for m in msgs)[-4000:])
         classes = set(ctx.needs) | set(ans.extra)
+        if ans.choice == "all":                              # açık ve kapsamı yazılı onay: iki bulut, yalnızca kendi metinleri
+            for c in CLOUD:
+                self.gate.grant(c, set(OWN), "always")
+            self.gate.grant(name, classes, "always")
+            return self.gate.granted(name)
         if ans.choice in ("session", "always"):
             self.gate.grant(name, classes, ans.choice)
             return self.gate.granted(name)

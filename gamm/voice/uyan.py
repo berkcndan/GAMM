@@ -16,6 +16,7 @@ from .baglam import _dist
 MODEL = Path(__file__).with_name("silero_vad.onnx")
 HELLO = ("Hoş geldiniz efendim.", "Buradayım efendim, sizi dinliyorum.", "Sistemler hazır efendim.", "Tekrar hoş geldiniz efendim.")
 SLEEP = re.compile(r"\W*(?:(?:hadi |artık )?(?:uyu|uykuya geç|uyuyabilirsin|dinlenebilirsin|kapanabilirsin)|görüşürüz|şimdilik bu kadar)\W*", re.I)
+BYE = re.compile(r"\W*(?:(?:tamam|peki|hadi|neyse|teşekkürler|teşekkür ederim|sağ ol|eyvallah)\W+)*(?:görüşürüz|görüşmek üzere|kapat|kapatıyorum|kapatabilirsin|telefonu kapat|hoşça kal|bay bay|iyi geceler|bu kadar)(?:\W+(?:gamm|dostum|efendim|sağ ol|teşekkürler))*\W*", re.I)
 STAY, STAY_GAME = 60.0, 12.0
 
 
@@ -67,6 +68,8 @@ def find(text: str, phrase: str) -> str | None:
 class Wake:
     def __init__(self, prefs, bus, clock=time.monotonic):
         self.prefs, self.bus, self.clock = prefs, bus, clock
+        self.on_bye = None
+        self.hold = False                                    # görüşme sürerken söz beklenmez
         self.until, self.game, self._vad, self._was = 0.0, False, None, None
 
     @property
@@ -75,7 +78,7 @@ class Wake:
 
     @property
     def awake(self) -> bool:
-        return not self.on or self.clock() < self.until
+        return not self.on or self.hold or self.clock() < self.until
 
     def touch(self) -> None:
         self.until = self.clock() + (STAY_GAME if self.game else STAY)
@@ -116,16 +119,17 @@ class Wake:
 
     def hear(self, text: str) -> tuple[str, str]:
         """-> ("yok", "") uykuda ve söz değil · ("uyandi", kalan) · ("uyu", "") · ("devam", metin)"""
-        rest = find(text, self.prefs.value["wake_phrase"]) if self.on else None
+        rest = find(text, self.prefs.value["wake_phrase"]) if self.on and not self.hold else None
         if rest is not None:
             self.touch()
             return "uyandi", rest
         if not self.awake:
             return "yok", ""
-        if self.on and SLEEP.fullmatch(text):
+        if (self.on or self.hold) and (SLEEP.fullmatch(text) or self.hold and BYE.fullmatch(text)):
+            self.hold = False
             self.sleep()
             return "uyu", ""
-        self.touch() if self.on else None
+        self.touch() if self.on or self.hold else None
         return "devam", text
 
     def hello(self) -> str:

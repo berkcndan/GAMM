@@ -42,7 +42,7 @@ export class Tts {
   constructor({ synth = globalThis.speechSynthesis, make = (t) => new SpeechSynthesisUtterance(t), core = null, onLine = () => {} } = {}) {
     Object.assign(this, { synth, make, core, onLine }); this.q = []; this.buf = ''; this.cur = null; this.held = false; this.enabled = true; this.rate = 1.05; this.pitch = 1; this.gen = 0; this.lock = null;
   }
-  get voice() { return (this.synth?.getVoices() || []).find((v) => v.localService && v.lang.toLowerCase().startsWith('tr')) || null; }
+  get voice() { const all = (this.synth?.getVoices() || []).filter((v) => v.localService && v.lang.toLowerCase().startsWith('tr')); return all.find((v) => /tolga|ahmet/i.test(v.name)) || all[0] || null; }
   get able() { return this.enabled && (!!this.core?.ready || !!this.voice); }
   get speaking() { return !!this.cur?.on && !this.held; }
   /** Sistem sesinin dalgası okunamaz; o zaman hece hızında yumuşak bir nabız verilir. */

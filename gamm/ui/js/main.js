@@ -170,7 +170,7 @@ net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
 net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });
 $('route').onclick = () => panels.show('gizlilik');
 
-panels.init(ctx); stage.init(ctx); new Arama(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
+panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
 new ResizeObserver(() => { stream.scrollTop = stream.scrollHeight; }).observe(stream);
 net.connect();
 startOrb();

@@ -93,7 +93,7 @@ Tarayıcı testleri Playwright, paketleme `makensis` ve `npm` ister. Yapı ve ku
 
 ## Kullanılan açık kaynaklar
 
-Electron ve Chromium (MIT, BSD), Python (PSF), three.js (MIT) ve Natural Earth haritası (kamu malı) pakettedir. İsteğe bağlı inenler: Whisper (MIT), sherpa-onnx (Apache-2.0), Piper “fettah” sesi (ses verisi CC0), espeak-ng verisi (GPL-3.0), MediaPipe (Apache-2.0), Tesseract (Apache-2.0). WhatsApp sayfa seçicileri webcli (MIT) ve YapYap projelerinin bulgularıyla karşılaştırıldı. Telemetri, iz döngüsü, beceri ve ajan kalıpları OpenJarvis'ten (Apache-2.0) esinlenerek yeniden yazıldı. halilozat/jarvis deposunun lisansı olmadığı için kodu kullanılmadı; yalnızca davranış fikirleri alındı.
+Electron ve Chromium (MIT, BSD), Python (PSF), three.js (MIT) ve Natural Earth haritası (kamu malı) pakettedir. İsteğe bağlı inenler: Whisper (MIT), sherpa-onnx (Apache-2.0), Piper “fahrettin” sesi (ses verisi CC0), espeak-ng verisi (GPL-3.0), MediaPipe (Apache-2.0), Tesseract (Apache-2.0). WhatsApp sayfa seçicileri webcli (MIT) ve YapYap projelerinin bulgularıyla karşılaştırıldı. Telemetri, iz döngüsü, beceri ve ajan kalıpları OpenJarvis'ten (Apache-2.0) esinlenerek yeniden yazıldı. halilozat/jarvis deposunun lisansı olmadığı için kodu kullanılmadı; yalnızca davranış fikirleri alındı.
 
 ## Uyandırma, hatırlatıcı ve arama
 
@@ -103,3 +103,7 @@ Electron ve Chromium (MIT, BSD), Python (PSF), three.js (MIT) ve Natural Earth h
 - **Oyun modu:** yalnızca önde ve tam ekran duran oyunu sayar.
 
 `gamm/voice/silero_vad.onnx`: [Silero VAD](https://github.com/snakers4/silero-vad), MIT lisansı.
+
+## İlişki takibi
+
+Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi takip et`. Günde bir kez sayar: sana eskisinden az mı yazıyor, geç mi cevap veriyor, konuşmayı hep sen mi başlatıyorsun, yalnızca bir şey isterken mi yazıyor. Sorular: `Ece beni kullanıyor mu`, `Ece ile aramız nasıl`, `insanları değerlendir`. Bilgisayarında sayılır, mesaj metni saklanmaz; niyet okumaz. Instagram mesaj tarihi göstermediği için yalnızca WhatsApp.

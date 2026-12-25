@@ -1,12 +1,14 @@
 {
- "surum": "2.4.0",
+ "surum": "2.5.0",
  "taban": 2,
- "sha256": "52b21f26e49fc27b6a1415eefe47483e219375cae8ef50ee9fbe36d2472d6bb6",
- "boyut": 1272221,
+ "sha256": "f5d0b5219f7297ccf05acabc50b790a3860fa400211528ff55ee2d997af44887",
+ "boyut": 1285475,
  "notlar": [
-  "Uyandırma sözü: duymadan hiçbir sese cevap vermez, sözü sen seçersin",
-  "Hatırlatıcı, alarm ve GAMM'ın seni araması",
-  "Oyun modu: yalnızca önde tam ekran duran oyunu sayar",
-  "Pencereyi kapatınca arka planda çalışmaya devam eder"
+  "GAMM arayınca açıp karşılıklı konuşabilirsin",
+  "Kalın erkek sesi (Panel > GAMM > Erkek ses > Kur)",
+  "İlişki takibi: biri sana daha az yazmaya başlarsa söyler",
+  "Ece'ye yaz: geliyorum diyerek WhatsApp mesajı",
+  "Kayıtlı anahtarı ve izni tekrar tekrar sormaz",
+  "Hatırlatmalar artık gerçekten sesli"
  ]
 }

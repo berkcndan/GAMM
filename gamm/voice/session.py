@@ -103,12 +103,12 @@ class VoiceSession:
             text = ""
         if text:
             text = repair(text, self.recent())
-        if self.wake is not None and self.wake.on:
+        if self.wake is not None and (self.wake.on or self.wake.hold):
             kind, text = self.wake.hear(text) if text else ("devam" if not asleep else "yok", "")
             if kind == "uyandi" and not text:
                 self.greet(self.wake.hello())
             elif kind == "uyu":
-                self.greet("İyi dinlenmeler efendim.")
+                self.greet("Görüşürüz efendim." if self.wake.on_bye and self.wake.on_bye() else "İyi dinlenmeler efendim.")
         self.bus.publish("voice.final", {"utt": utt, "text": text, "ms": round((time.monotonic() - t0) * 1000)}, src="voice")
         if STOP.fullmatch(text):
             await self.on_stop()

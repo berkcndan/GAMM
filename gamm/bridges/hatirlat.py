@@ -71,7 +71,7 @@ def when(text: str, now: float) -> tuple[float, str, str] | None:
         t, rep = day.timestamp(), "gun" if daily else ""
         cut += [m.span() for m in (a, d, p, daily) if m]
     keep = [c for i, c in enumerate(text) if not any(s <= i < e for s, e in cut)]
-    rest = re.sub(r"\b(?:bana|beni|bunu|şunu|lütfen|hatırlat\w*|uyandır|uyar|ara|alarm|kur|çaldır|diye|saat|için|olduğunu|haber ver)\b", " ", "".join(keep), flags=re.I)
+    rest = re.sub(r"\b(?:bana|beni|bunu|şunu|lütfen|hatırlat\w*|uyandır|uyar|tekrar|ara|alarm|kur|çaldır|diye|saat|için|olduğunu|haber ver)\b", " ", "".join(keep), flags=re.I)
     return t, rep, " ".join(rest.strip(" ,.:;!?-'’").split())
 
 
@@ -84,6 +84,7 @@ class Reminders:
         c = raw.get("call") if isinstance(raw.get("call"), dict) else {}
         self.call = {"topic": str(c.get("topic") or ""), "details": c.get("details") is True, "people": [str(x) for x in c.get("people", [])][:30], "quiet": c.get("quiet", True) is True, "wait": 25}
         self.ringing: dict[str, dict] = {}
+        self.talk: str | None = None                          # süren görüşmenin kimliği
 
     def save(self) -> None:
         write_json(self._path, {"items": self.items, "call": self.call})
@@ -114,7 +115,7 @@ class Reminders:
 
     def alert(self, text: str) -> None:
         self.app.bus.publish("remind.due", {"id": uuid.uuid4().hex[:8], "text": text, "kind": "hatirlatma"}, src="hatirlat")
-        self.app.assistant.say(f"Hatırlatıyorum: {text}")
+        self.app.assistant.say(f"Hatırlatıyorum: {text}", aloud=True)
 
     def night(self) -> bool:
         return self.call["quiet"] and datetime.fromtimestamp(self.clock()).hour < 8
@@ -133,10 +134,12 @@ class Reminders:
             pass
         self.ringing.pop(rid, None)
         self.app.bus.publish("remind.closed", {"id": rid}, src="hatirlat")
-        self.app.assistant.say(text if ev["how"] == "ac" else f"Aradım, açmadın: {text}", classes=set(classes)) if ev["how"] != "reddet" else None
         if ev["how"] == "ac":
-            self.app.wake.touch()
+            self.begin(rid)
+            self.app.assistant.say(f"Merhaba efendim. {text.rstrip('.')}." + ("" if text.endswith("?") else " Sizi dinliyorum."), classes=set(classes), aloud=True)
             return "acildi"
+        if ev["how"] != "reddet":
+            self.app.assistant.say(f"Aradım, açmadın: {text}", classes=set(classes))
         if ev["how"] == "reddet":
             return "reddedildi"
         try:
@@ -145,6 +148,22 @@ class Reminders:
         except (ValueError, PrivacyBlocked) as e:
             log.info("telefona bildirilemedi: %s", e)
             return "cevapsiz"
+
+    # ---- görüşme: açılınca mikrofon da açılır, iki taraf sırayla değil doğal konuşur ----
+    def begin(self, rid: str) -> None:
+        self.talk, w = rid, self.app.wake
+        w.hold = True
+        w.touch()
+        self.app.bus.publish("call.state", {"id": rid, "on": True}, src="hatirlat")
+
+    def end(self) -> bool:
+        if not self.talk:
+            return False
+        rid, self.talk = self.talk, None
+        self.app.wake.hold = False
+        self.app.wake.sleep()
+        self.app.bus.publish("call.state", {"id": rid, "on": False}, src="hatirlat")
+        return True
 
     async def push(self, text: str = "") -> None:
         if not self.call["topic"]:
@@ -164,6 +183,8 @@ class Reminders:
         while True:
             try:
                 await self.tick()
+                if self.talk and self.app.wake.clock() > self.app.wake.until + 60:       # iki dakikadır ses yok
+                    self.end()
             except Exception:
                 log.exception("hatırlatıcı")
             await asyncio.sleep(1)
@@ -185,6 +206,9 @@ def register(app) -> None:
         if ev.data["who"] and fold(ev.data["who"]) in {fold(p) for p in r.call["people"]}:
             app.spawn(r.ring(f"{ev.data['who']} sana yazdı ({ev.data['where']}).", classes={"contact"}))
 
+    app.wake.on_bye = r.end
+    app.assistant.style = lambda: " Şu an kullanıcıyla sesli telefon görüşmesindesin: en çok iki kısa cümleyle, doğal konuş; liste, başlık ve simge kullanma. Gerekirse tek bir soru sor." if r.talk else ""
+
     async def boot():
         app.spawn(r.loop())
         app.bus.on("bridge.message", handler=on_message, name="arama")
@@ -194,7 +218,7 @@ def register(app) -> None:
         w = when(cumle, r.clock())
         if not w:
             raise ToolError("zamanı anlayamadım. “20 dakika sonra ocağı hatırlat” ya da “yarın 9:30'da toplantıyı hatırlat” gibi yaz")
-        i = r.add(w[0], w[2], w[1], ara)
+        i = r.add(w[0], w[2] or ("Aramamı istemiştiniz" if ara else ""), w[1], ara)
         return f"Tamam, {'her gün ' + datetime.fromtimestamp(w[0]).strftime('%H:%M') if w[1] else spoken(w[0], r.clock())} {'arayacağım' if ara else 'hatırlatacağım'}: {i['text']}."
 
     def person(ad: str) -> str:
@@ -204,16 +228,26 @@ def register(app) -> None:
             r.save()
         return f"Tamam, {ad} yazınca arayacağım. WhatsApp ya da Discord bağlı olmalı."
 
+    def now() -> str:
+        if r.talk or r.ringing:
+            return "Zaten görüşüyoruz efendim."
+        app.spawn(r.ring("Beni istediğiniz için aradım", force=True))
+        return "Arıyorum."
+
     t = r"(?:\d|yarın|bugün|öbür|her |saat|bir |iki |üç |dört |beş |altı |yedi |sekiz |dokuz |on |yirmi |otuz |yarım |pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|sabah|akşam|gece|öğle)"
     app.tools.add(
+        Tool("simdi_ara", "Kullanıcıyı hemen sesli görüşme için arar", now, None, says=((r"(?:gamm,? )?(?:beni (?:şimdi |hemen )?ara|ara beni|konuşalım mı|sesli konuşalım)[.!?]*", lambda m: {}),), hint=r"beni ara|konusalim"),
         Tool("hatirlatici", "Belirli zamanda hatırlatır ya da alarm kurar; ara=true ise arama ekranıyla çaldırır", remind, "agent.write", {"cumle": ("string", "Zaman ve konu, ör. 'yarın 9:30'da toplantı'"), "ara": ("boolean", "Arasın mı")}, ("cumle",),
-             ((rf"(?=.*\b(?:beni ara|ara beni)\b)(?=.*{t})(.+)", lambda m: {"cumle": m[1], "ara": True}), (rf"(?=.*(?:hatırlat|alarm kur|uyandır|alarmı kur))(?=.*{t})(?!hatırla\s*[:,])(.+)", lambda m: {"cumle": m[1]})), hint=r"hatirlat|alarm|uyandir|beni ara"),
+             ((rf"(?=.*\b(?:beni ara|ara beni|tekrar ara|sonra ara)\b)(?=.*{t})(.+)", lambda m: {"cumle": m[1], "ara": True}), (rf"(?=.*(?:hatırlat|alarm kur|uyandır|alarmı kur))(?=.*{t})(?!hatırla\s*[:,])(.+)", lambda m: {"cumle": m[1]})), hint=r"hatirlat|alarm|uyandir|beni ara"),
         Tool("kisi_yazinca_ara", "Seçilen kişi mesaj atınca kullanıcıyı arar", person, "agent.write", {"ad": ("string", "Sohbetteki adı")}, ("ad",), ((r"(.+?) (?:yazınca|yazarsa|mesaj atınca|mesaj atarsa) beni ara[.!?]*", lambda m: {"ad": m[1]}),), hint=r"beni ara"))
     # "Ece yazınca beni ara" zaman içermediği için ilk kalıba düşmez; öne almak yine de güvenli
     app.tools._says.sort(key=lambda x: x[2].name != "kisi_yazinca_ara")
 
     async def view(d):
         return {"items": r.items, "call": {**r.call, "allowed": {"query"} <= app.gate.granted("ntfy")}}
+
+    async def hangup(d):
+        r.end()
 
     async def delete(d):
         r.items = [i for i in r.items if i["id"] != d["id"]]
@@ -246,5 +280,5 @@ def register(app) -> None:
             await r.push()
         else:
             app.spawn(r.ring("Deneme araması. Her şey yolunda efendim.", force=True))
-    for n, f in (("view", view), ("delete", delete), ("answer", answer), ("set", setting), ("test", test)):
+    for n, f in (("view", view), ("delete", delete), ("hangup", hangup), ("answer", answer), ("set", setting), ("test", test)):
         app.command(f"remind.{n}", f)

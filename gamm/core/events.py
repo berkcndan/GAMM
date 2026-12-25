@@ -56,6 +56,7 @@ EVENTS: dict[str, Spec] = {
     "remind.changed": Spec((), "Hatırlatıcı listesi ya da arama ayarı değişti"),
     "remind.due": Spec(("id", "text", "kind"), "Hatırlatma zamanı geldi ya da GAMM arıyor"),
     "remind.closed": Spec(("id",), "Arama kapandı"),
+    "call.state": Spec(("id", "on"), "Sesli görüşme başladı ya da bitti"),
     "setup.progress": Spec(("part", "text", "state"), "Yerel model kurulumu ilerledi: run | done | error"),
     "self.changed": Spec(("id", "status"), "Yama atölyesinde durum değişti"),
     # sistem

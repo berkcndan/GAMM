@@ -9,7 +9,8 @@ import sys
 
 from ..core.config import ROOT
 
-PARTS = {"ses": ("Türkçe konuşma ve dinleme", "yaklaşık 640 MB iner, 400 MB yer kaplar", ("stt/tokens.txt", "tts/tokens.txt")),
+PARTS = {"ses": ("Türkçe konuşma ve dinleme", "yaklaşık 640 MB iner, 400 MB yer kaplar", ("stt/tokens.txt", "tts-erkek/tokens.txt|tts/tokens.txt")),
+         "ses-erkek": ("Erkek ses", "yaklaşık 20 MB iner; GAMM kalın erkek sesiyle konuşur", ("tts-erkek/tokens.txt",)),
          "ocr": ("Ekrandan yazı okuma", "yaklaşık 60 MB iner", ("ocr/eng.traineddata.gz",)),
          "el": ("Kamerayla el takibi", "yaklaşık 20 MB iner", ("el/hand_landmarker.task",))}
 
@@ -22,7 +23,7 @@ def register(app) -> None:
 
     async def view(d):
         m = app.cfg.data / "models"
-        return {"parts": [{"id": k, "label": l, "about": a, "ready": all((m / f).exists() for f in files)} for k, (l, a, files) in PARTS.items()],
+        return {"parts": [{"id": k, "label": l, "about": a, "ready": all(any((m / x).exists() for x in f.split("|")) for f in files)} for k, (l, a, files) in PARTS.items()],
                 "busy": job["part"], "tts": app.tts.problem() is None}
 
     async def run(part: str) -> None:

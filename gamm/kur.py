@@ -26,9 +26,9 @@ def _whisper(size: str, sha: str):
             {f"{n}/{size}-{a}": b for a, b in (("encoder.int8.onnx", "encoder.onnx"), ("decoder.int8.onnx", "decoder.onnx"), ("tokens.txt", "tokens.txt"))})
 
 
-_VOICE = "vits-piper-tr_TR-fettah-medium-int8"
-TTS = (SHERPA + f"tts-models/{_VOICE}.tar.bz2", "4374bfdabb88ada0f3edf9bd46eacf1c5391a8a93bdce364196495891e5bc323", "tts",
-       {f"{_VOICE}/tr_TR-fettah-medium.onnx": "voice.onnx", f"{_VOICE}/tokens.txt": "tokens.txt",
+_VOICE = "vits-piper-tr_TR-fahrettin-medium-int8"      # erkek sesi (ortanca 104 Hz), CC0
+TTS = (SHERPA + f"tts-models/{_VOICE}.tar.bz2", "9897e4da7f26be2bd03dc920d9c698634060832cbdb18b7d2908728db1465089", "tts-erkek",
+       {f"{_VOICE}/tr_TR-fahrettin-medium.onnx": "voice.onnx", f"{_VOICE}/tokens.txt": "tokens.txt",
         f"{_VOICE}/MODEL_CARD": "MODEL_CARD", f"{_VOICE}/espeak-ng-data/": "espeak-ng-data/"})
 _CORE = "package/tesseract-core-"
 # (adres, sha256, hedef klasör, {arşivdeki ad: diskteki ad}); arşiv değilse son alan dosya adıdır
@@ -36,6 +36,7 @@ PARTS: dict[str, list[tuple]] = {
     "ses": [_whisper("small", "486a46afbb7ba798507190ffe02fea2dd726049af212e774537efac6afb210a6"), TTS],
     "ses-hizli": [_whisper("base", "911b2083efd7c0dca2ac3b358b75222660dc09fb716d64fbfc417ba6c99ff3de"), TTS],
     "ses-buyuk": [_whisper("turbo", "b11acbbcd660b44a8e0df33724feb5aaa709cf65668f2823d59f656312544f22"), TTS],
+    "ses-erkek": [TTS],
     "el": [
         (NPM + "@mediapipe/tasks-vision/-/tasks-vision-0.10.35.tgz", "84597a25e13d123b5f4cbe768bb72e97a2c28c7a465f0ace287d8cbe5246bff0", "el",
          {"package/vision_bundle.mjs": "vision_bundle.mjs", "package/wasm/vision_wasm_module_internal.js": "vision_wasm_module_internal.js",

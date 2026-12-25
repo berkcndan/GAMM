@@ -24,7 +24,7 @@ gamm-v2/
       assistant.py · basics.py    sohbet ve araç döngüsü · temel araçlar
       profil.py · beceri.py       çalışma profilleri · SKILL.md kataloğu
       debate.py · games.py · simulate.py · selfedit.py
-    memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · iz.py (öğrenme döngüsü)
+    memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
     voice/             session.py · stt.py · tts.py · uyan.py (uyandırma sözü) · baglam.py (hitap ve kelime onarımı)
     eye/               world.py · curiosity.py · room.py · canli.py · brifing.py · ajan.py
     bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
@@ -73,6 +73,7 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `remind.changed` | | Hatırlatıcı listesi değişti |
 | `remind.due` | id, text, kind | Hatırlatma zamanı ya da gelen arama |
 | `remind.closed` | id | Arama kapandı |
+| `call.state` | id, on | Sesli görüşme başladı ya da bitti |
 | `setup.progress` | part, text, state | Yerel model kurulumu: run, done, error |
 | `self.changed` | id, status | Yama atölyesinde durum değişti |
 | `state.changed` | state | idle, listening, thinking, speaking, scanning, alert |

@@ -181,7 +181,7 @@ async def test_call_rings_then_phone_without_content(make, net):
     t = asyncio.create_task(r.ring("toplantı", force=True))
     ev = await due.get()
     await app.commands["remind.answer"]({"id": ev.data["id"], "ok": True})
-    assert await t == "acildi" and app.archive.messages(app.assistant.session)[-1]["text"] == "toplantı"
+    assert await t == "acildi" and app.archive.messages(app.assistant.session)[-1]["text"] == "Merhaba efendim. toplantı. Sizi dinliyorum."
 
 
 async def test_chosen_person_triggers_call_and_night_is_quiet(make):
@@ -198,3 +198,53 @@ async def test_chosen_person_triggers_call_and_night_is_quiet(make):
     assert len(due._q) == 1
     r.clock = lambda: datetime(2026, 12, 25, 3).timestamp()
     assert await r.ring("x") == "gece" and len(due._q) == 1
+
+
+async def test_call_is_a_real_conversation(make):
+    app = await make()
+    await app.commands["prefs.set"]({"wake": True, "wake_phrase": P})
+    eng = Eng("not al: süt", "10 dakika sonra tekrar ara", "tamam görüşürüz")
+    app.stt.engines = (eng, eng)
+    app.wake.human = lambda pcm: True
+    r, due, st, v, fin = app.reminders, app.bus.open("remind.due"), app.bus.open("call.state"), app.voice(), app.bus.open("voice.final")
+    assert not app.wake.awake and app.assistant.style() == ""
+    await say(app, "beni ara")
+    tok = app.bus.open("chat.token")
+    await app.commands["remind.answer"]({"id": (await asyncio.wait_for(due.get(), 2)).data["id"], "ok": True})
+    assert "Merhaba efendim" in (await asyncio.wait_for(tok.get(), 2)).data["text"]
+    assert (await asyncio.wait_for(st.get(), 2)).data["on"] and app.wake.awake and "iki kısa cümle" in app.assistant.style()
+
+    async def hear():
+        v.start("1"); v.feed(b"\1\0" * 8000); v.end()
+        await asyncio.wait_for(fin.get(), 2)
+        await asyncio.sleep(.1)
+    await hear()                                                 # söz söylemeden konuşulur
+    assert app.archive.notes()[0]["text"] == "süt"
+    await hear()
+    assert r.items[0]["call"] and r.items[0]["text"] == "Aramamı istemiştiniz"
+    await hear()
+    assert not (await asyncio.wait_for(st.get(), 2)).data["on"] and not app.wake.awake and r.talk is None
+    assert app.archive.messages(app.assistant.session)[-1]["text"] == "Görüşürüz efendim."
+
+
+async def test_forgotten_call_hangs_up(make):
+    app = await make()
+    r, t = app.reminders, [100.0]
+    app.wake.clock = lambda: t[0]
+    r.begin("x")
+    t[0] += 121
+    task = asyncio.create_task(r.loop())
+    await asyncio.sleep(.1)
+    task.cancel()
+    assert r.talk is None and not app.wake.hold
+
+
+async def test_male_voice_replaces_old_one_without_restart(make):
+    app = await make()
+    m = app.cfg.data / "models"
+    for d in ("tts", "tts-erkek"):
+        assert app.tts.path.name == "tts"
+        (m / d / "espeak-ng-data").mkdir(parents=True)
+        (m / d / "voice.onnx").write_text("")
+        (m / d / "tokens.txt").write_text("")
+    assert app.tts.path.name == "tts-erkek"

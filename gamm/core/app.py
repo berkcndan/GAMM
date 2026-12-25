@@ -122,7 +122,7 @@ class App:
             await asyncio.sleep(20)
 
     def voice(self) -> VoiceSession:
-        return VoiceSession(self.bus, self.stt, self.assistant.submit, self.assistant.cancel, lambda: self.assistant.last_reply, self.assistant.recent, self.wake, self.assistant.say)
+        return VoiceSession(self.bus, self.stt, self.assistant.submit, self.assistant.cancel, lambda: self.assistant.last_reply, self.assistant.recent, self.wake, lambda t: self.assistant.say(t, aloud=True))
 
     def health(self) -> list[dict]:
         """Temel sağlık: bileşen başına tek satır."""

@@ -4,11 +4,13 @@ import { call } from './net.js';
 import { day } from './panels.js';
 
 const act = (p) => p.catch((e) => toast(e.message));
+let editing = null;
 export async function privacy(ctx, show) {
     const d = await call('privacy.view'), g = d.privacy, again = (p) => act(p.then(() => show('gizlilik')));
     const lv = { allow: 'Sormadan', ask: 'Sor', deny: 'Yasak' }, names = { groq: 'Groq', gemini: 'Gemini', ollama: 'Ollama', discord: 'Discord', usgs: 'USGS deprem', eonet: 'NASA olaylar', whatsapp: 'WhatsApp', instagram: 'Instagram' };
     const key = (p) => { const i = el('input.field', { type: 'password', placeholder: p.has_key ? 'Anahtar kayıtlı' : 'API anahtarı', 'aria-label': `${p.label} API anahtarı` });
-      return el('form.row', { style: 'margin:6px 0', onsubmit: (e) => { e.preventDefault(); i.blur(); again(call('key.set', { provider: p.id, value: i.value }).then((b) => ctx.applyBrain(b))); } }, i, el('button.btn.sm', {}, p.has_key ? 'Değiştir' : 'Kaydet')); };
+      if (p.has_key && !editing === p.id) return el('div.row', { style: 'margin:6px 0' }, el('small.good', {}, 'Anahtar kayıtlı, yeniden girmene gerek yok'), el('button.btn.sm', { onclick: () => { editing = p.id; show('gizlilik'); } }, 'Değiştir'));
+      return el('form.row', { style: 'margin:6px 0', onsubmit: (e) => { e.preventDefault(); i.blur(); editing = null; again(call('key.set', { provider: p.id, value: i.value }).then((b) => ctx.applyBrain(b))); } }, i, el('button.btn.sm', {}, p.has_key ? 'Değiştir' : 'Kaydet')); };
     return [el('div.row', {}, el(`button.btn${g.lock ? '.main' : ''}`, { onclick: () => again(call('privacy.lock', { on: !g.lock })) }, g.lock ? 'Dışarıya kapalı. Yeniden aç' : 'Dışarıya kapat')),
       el('p', { style: 'margin-top:8px' }, g.lock ? 'Hiçbir şey bu bilgisayardan çıkmaz; yalnızca Ollama kullanılır.' : 'Kapatırsan verdiğin bulut izinleri de geçici olarak durur.'),
       el('h3', {}, 'Rota'), seg([['auto', 'Otomatik'], ['groq', 'Groq'], ['gemini', 'Gemini'], ['local', 'Yalnızca yerel']], d.brain.route, (route) => again(call('route.set', { route }).then((b) => ctx.applyBrain(b)))),

@@ -63,13 +63,18 @@ class Assistant:
         self.session = sid
         return self.archive.messages(sid)
 
-    def say(self, text: str, *, classes: set[str] = frozenset({"chat"})) -> None:
+    def style(self) -> str:
+        return ""
+
+    def say(self, text: str, *, classes: set[str] = frozenset({"chat"}), aloud: bool = False) -> None:
         """GAMM'ın kendiliğinden söylediği (köprü özeti, yama sonucu): sohbete yazılır ve arşivlenir."""
         if self.session is None:
             self.session = self.archive.new_session()
         self.archive.add_message(self.session, "assistant", text, classes=classes)
         corr = uuid.uuid4().hex[:12]
         self.bus.publish("chat.start", {"session": self.session}, src="assistant", corr=corr)
+        if aloud:                                            # arayüz yalnızca akan metni seslendirir
+            self.bus.publish("chat.token", {"text": text}, src="assistant", corr=corr)
         self.bus.publish("chat.done", {"session": self.session, "text": text, "status": "ok"}, src="assistant", corr=corr)
 
     def recent(self, n: int = 4) -> list[str]:
@@ -175,7 +180,7 @@ class Assistant:
         prof = "\n".join(x for x in (self.profile.context(text), self.persona.boundaries()) if x)
         hist = [{"role": m["role"], "content": m["text"], "classes": set(m["classes"].split(","))}
                 for m in self.archive.messages(sid, HISTORY)]
-        ctx = Context(f"{self.persona.prompt()} {GUARD}" + time.strftime(" Şu an: %d.%m.%Y %H:%M."), hist,
+        ctx = Context(f"{self.persona.prompt()} {GUARD}{self.style()}" + time.strftime(" Şu an: %d.%m.%Y %H:%M."), hist,
                       {"profile": prof, "archive": self.archive.context(text, sid)},
                       max_tokens=self.persona.max_tokens, tools=self.tools.pick(text))
         if mode := self.modes.get(self.mode_name):
@@ -206,5 +211,13 @@ class Assistant:
 
 def no_route_help(trace: list[dict]) -> str:
     lines = "\n".join(f"- {LABEL[t['provider']]}: {t['why']}" for t in trace)
-    return ("Şu an cevap verebilecek bir model yok.\n" + lines +
-            "\n\nGizlilik panelinden Groq anahtarı ekleyebilir ya da Ollama'yı başlatabilirsin.")
+    why = [t["why"] for t in trace if t["provider"] != "ollama"]
+    if not why:
+        tip = "Ollama'yı başlat ya da rotayı Otomatik yap."
+    elif all(w == "API anahtarı yok" for w in why):
+        tip = "Gizlilik panelinden Groq anahtarı ekleyebilir ya da Ollama'yı başlatabilirsin."
+    elif "anahtar geçersiz" in why:
+        tip = "Kayıtlı anahtar kabul edilmedi. Gizlilik panelinde Değiştir'e basıp yenisini gir."
+    else:                                                        # kayıtlı anahtar varken yeniden anahtar istenmez
+        tip = "Anahtarın kayıtlı, yeniden girmen gerekmiyor. Birazdan tekrar dene ya da Ollama'yı başlat."
+    return f"Şu an cevap verebilecek bir model yok.\n{lines}\n\n{tip}"
