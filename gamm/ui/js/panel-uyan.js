@@ -1,7 +1,6 @@
 // Uyandırma sözü, oyun modu, arka plan, hatırlatıcılar ve arama ayarları.
 import { btn, el, seg, toast } from './dom.js';
 import { call } from './net.js';
-import { Kilit } from './hat.js';
 import qrcode from '../vendor/qrcode.mjs';
 const act = (p) => p.catch((e) => toast(e.message)), ONERI = ['Uyan, işimiz var', 'Sistemleri başlat', 'Neredesin eski dostum', 'Gözlerini aç dostum', 'Uyan bakalım ortak'], day = (t) => new Date(t * 1000).toLocaleString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const LIN = 'https://subscribe.linphone.org';
@@ -11,7 +10,7 @@ function code(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); const
 const WS = { hazirlaniyor: 'Hat hazırlanıyor…', caliyor: 'Telefonuna bildirim gitti, basmanı bekliyorum…', gorusme: 'Görüşme sürüyor' };
 function web(ctx, w, again, redraw) {
   if (w.paired) { link = null; return [el('h3', {}, 'Telefonla konuşma'), el('div.item', {}, el('div', {}, 'Telefonun eşleşti', el('small', { className: w.problem ? 'bad' : 'good' }, WS[w.state] || w.problem || 'Hazır. “Telefonumu ara” de.')), w.state ? btn('Kapat', () => again(call('webcall.hangup')), '.sm') : btn('Şimdi ara', () => again(call('webcall.test')), '.sm.main'), btn('Unut', () => again(call('webcall.forget')), '.sm'))]; }
-  const start = () => act(call('webcall.pair').then(async (p) => { link = p; const k = await Kilit.from(p.key), off = ctx.on('webcall.msg', (d) => { if (d.call !== 'es' || link !== p) return; k.unpack(d.d, 'es', 't').then((m) => { if (m.k === 'merhaba') { off(); link = null; call('webcall.paired').then(() => { toast('Telefonun eşleşti.'); redraw(); }); } }, () => {}); }); redraw(); }));
+  const start = () => act(call('webcall.pair').then((p) => { link = p; redraw(); }));
   return [el('h3', {}, 'Telefonla konuşma'), link ? el('ol', {}, el('li', {}, 'Telefonuna ntfy uygulamasını kur, + işaretine basıp şu kanalı ekle: ', el('code', {}, link.topic)), el('li', {}, 'Telefonunun kamerasıyla bu karekodu okut ve açılan sayfada mikrofona izin ver:', code(link.link))) : el('p', {}, 'GAMM arayınca telefonuna bildirim gelir; basınca açılan sayfada karşılıklı konuşursunuz. Hesap gerekmez.'), link ? '' : btn('Telefonu eşle', start, '.sm.main')];
 }
 let way = null;

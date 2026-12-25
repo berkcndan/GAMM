@@ -1,12 +1,10 @@
 {
- "surum": "2.8.0",
+ "surum": "2.8.1",
  "taban": 2,
- "sha256": "6b512b6857d1ea2ca0598383cd0ccb1a295bdbdbf14facf96d72cb2a935ba084",
- "boyut": 4717871,
+ "sha256": "998ba7e068932e33afcc7a1a0f3612f70930d9dce237ca770c92288d75ac093f",
+ "boyut": 4717862,
  "notlar": [
-  "Telefonla gerçekten konuşma: karekodla eşleş, bildirime bas, konuş",
-  "Anı Odası: herkes bir dal; yakınlık, uyum, ilgi ve baskı işaretleri",
-  "Emoji, tepki ve çıkartmaları anlar; +18 olanı atlar",
-  "Yorumlar kanıtla ve ikinci denetimle yazılır"
+  "Telefonla konuşma düzeldi: iki yönde ses, gerçek sunucularda denendi",
+  "Eşleşirken bağlantı da sınanır"
  ]
 }

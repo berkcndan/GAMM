@@ -1,5 +1,7 @@
-// Telefon hattının ortak parçası: şifreleme, sıkıştırma, telsiz sesi. docs/ara/hat.js bunun birebir kopyasıdır (test denetler).
-export const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+// Telefon hattının ortak parçası: mühür, sıkıştırma, bağlantı ayarları. docs/ara/hat.js bunun birebir kopyasıdır (test denetler).
+// Doğrudan yol bulunamazsa PeerJS'in herkese açık aktarma sunucusu; ses orada da şifrelidir (DTLS-SRTP).
+export const ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }];
+export const MEET = 'wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5';
 export const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 export const un64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const pipe = async (u8, t) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(t)).arrayBuffer()), aad = (call, from) => new TextEncoder().encode(`gamm|${call}|${from}`);
@@ -13,7 +15,5 @@ export class Kilit {
 }
 /** Bağlantı adayları toplanınca (ya da süre dolunca) tek parça SDP. */
 export async function sdp(pc, ms = 2500) { if (pc.iceGatheringState !== 'complete') await new Promise((ok) => { const t = setTimeout(ok, ms); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); }); return pc.localDescription.sdp; }
-// Telsiz sesi: 16 kHz, örnek başına 8 bit (µ-law). Her tarayıcı aynı biçimde açar.
-const enc = (x) => { const s = x < 0 ? 128 : 0; x = Math.min(32635, Math.abs(x)) + 132; const e = 24 - Math.clz32(x); return ~(s | (e << 4) | ((x >> (e + 3)) & 15)) & 255; }, dec = (u) => { u = ~u & 255; const t = (((u & 15) << 3) + 132 << ((u >> 4) & 7)) - 132; return u & 128 ? -t : t; };
-export async function squeeze(buf) { const n = Math.ceil(buf.duration * 16000), o = new OfflineAudioContext(1, Math.max(1, n), 16000), s = o.createBufferSource(); s.buffer = buf; s.connect(o.destination); s.start(); const c = (await o.startRendering()).getChannelData(0); return Uint8Array.from(c, (v) => enc(Math.round(Math.max(-1, Math.min(1, v)) * 32767))); }
-export function stretch(ctx, u8) { const b = ctx.createBuffer(1, Math.max(1, u8.length), 16000), c = b.getChannelData(0); for (let i = 0; i < u8.length; i++) c[i] = dec(u8[i]) / 32768; return b; }
+/** SDP'deki sertifika parmak izi: iki uç bunu mühürlü olarak doğrular, buluşma sunucusu araya giremez. */
+export const mark = (d) => (/^a=fingerprint:(.+)$/m.exec(d)?.[1] || '').trim().toUpperCase();

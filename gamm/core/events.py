@@ -59,7 +59,7 @@ EVENTS: dict[str, Spec] = {
     "call.state": Spec(("id", "on"), "Sesli görüşme başladı ya da bitti"),
     "pool.changed": Spec(("busy", "done", "total"), "Kişi havuzu ilerledi"),
     "webcall.ring": Spec(("id",), "Telefon hattını hazırla"),
-    "webcall.msg": Spec(("call",), "Telefondan şifreli zarf geldi"),
+    "webcall.msg": Spec(("payload",), "Telefondaki sayfa arıyor (mühürlü teklif)"),
     "webcall.end": Spec(("id",), "Telefon hattını kapat"),
     "setup.progress": Spec(("part", "text", "state"), "Yerel model kurulumu ilerledi: run | done | error"),
     "self.changed": Spec(("id", "status"), "Yama atölyesinde durum değişti"),

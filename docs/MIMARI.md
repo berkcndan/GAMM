@@ -76,7 +76,7 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `call.state` | id, on | Sesli görüşme başladı ya da bitti |
 | `pool.changed` | busy, done, total | Kişi havuzu ilerledi |
 | `webcall.ring` | id | Telefon hattını hazırla |
-| `webcall.msg` | call | Telefondan şifreli zarf geldi |
+| `webcall.msg` | payload | Telefondaki sayfa arıyor (mühürlü teklif) |
 | `webcall.end` | id | Telefon hattını kapat |
 | `setup.progress` | part, text, state | Yerel model kurulumu: run, done, error |
 | `self.changed` | id, status | Yama atölyesinde durum değişti |
@@ -209,7 +209,7 @@ Arka plan işleri (özetleme) yalnızca Ollama kullanır ve asla onay istemez.
 | Güncelleme | GitHub deposundan, izinle denetlenir. Paket özeti doğrulanır, ayrı klasörde boş veriyle sınanır, yeniden başlatmada yerleştirilir. Yeni sürüm açılamazsa eskisi kendiliğinden geri gelir |
 | Uyandırma sözü | Uykuda önce insan sesi aranır, döküm yalnızca yerelde yapılır, söz yoksa metin hiçbir yere yazılmadan atılır. Bulut motoru uykuda kullanılmaz |
 | Oyun modu | Yalnızca öndeki tam ekran pencere ve bilinen oyun klasörü ya da kullanıcının listesi; 8 saniye sabit kalmalı |
-| Telefonla konuşma | bridges/web_ara.py · ui/js/hat.js, web-ara.js · docs/ara (telefonda açılan sayfa). Anahtar karekodla geçer, AES-GCM; ses WebRTC, olmazsa şifreli telsiz |
+| Telefonla konuşma | bridges/web_ara.py · ui/js/hat.js, web-ara.js · docs/ara (telefonda açılan sayfa). Anahtar karekodla geçer; teklif ve cevap AES-GCM mühürlü, ses WebRTC (doğrudan ya da PeerJS aktarması) |
 | Telefon hattı | core/sip.py (SIP) · core/hat.py (RTP, ICE) · core/srtp.py (şifreleme); yalnızca egress.phone() açar |
 | Telefon | SIP ile yalnızca kayıtlı tek hedef. Linphone: TLS + SRTP + ICE; SIP hizmeti: UDP ya da TLS. Biri konuşmadan neden söylenmez, telesekreterde kapatılır; günde 12 arama, 15 dakika sınırı; izin kalkınca hat kapanır |
 | Arama | Önce bilgisayarda çalar; açılmazsa ntfy bildirimi. İçerik varsayılan olarak gönderilmez, kişi mesajı içeriği hiç gönderilmez |

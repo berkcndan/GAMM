@@ -42,7 +42,7 @@ DESTS: dict[str, frozenset[str]] = {
     "whatsapp": frozenset({"web.whatsapp.com"}),
     "instagram": frozenset({"www.instagram.com"}),
     "telefon": frozenset({"sip.linphone.org"}),              # kullanıcı başka SIP sunucusu yazarsa gate.hosts'a eklenir
-    "webtel": frozenset({"berkcndan.github.io"}),             # telefonda açılan konuşma sayfası; ses uçtan uca şifreli
+    "webtel": frozenset({"berkcndan.github.io", "0.peerjs.com"}),      # telefonda açılan konuşma sayfası; ses uçtan uca şifreli
     "ntfy": frozenset({"ntfy.sh"}),
     "guncelleme": frozenset({"raw.githubusercontent.com"}),
     "openmeteo": frozenset({"api.open-meteo.com"}),

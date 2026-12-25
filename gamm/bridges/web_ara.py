@@ -1,7 +1,8 @@
 """Telefonla konuşma, hesapsız: bildirime basınca telefonda bir sayfa açılır ve GAMM'la konuşulur.
 
-Tanışma mesajları ntfy üzerinden ŞİFRELİ geçer (anahtar yalnızca karekodla telefona gider). Ses doğrudan iki cihaz arasında akar; olmazsa
-telsiz düzeninde, yine şifreli parçalar hâlinde ntfy'dan geçer. Şifreleme arayüzdedir (hat.js); burası yalnızca kapalı zarfı taşır.
+Bildirimi ntfy getirir. Telefondaki sayfa, tarayıcılar için yapılmış ücretsiz PeerJS buluşma sunucusu üzerinden arar; GAMM açar. Teklif ve
+cevap karekoddaki anahtarla mühürlüdür, yani sunucu araya giremez (hat.js). Ses doğrudan iki cihaz arasında, olmazsa aktarma sunucusundan,
+her durumda uçtan uca şifreli akar.
 """
 from __future__ import annotations
 
@@ -13,17 +14,15 @@ import re
 import secrets
 import time
 
-import httpx
-
 from ..core import consent
-from ..core.egress import Request
 from ..core.privacy import PrivacyBlocked
 from ..core.store import read_json, write_json
 from ..core.tools import Tool, ToolError
 from .telefon import ALL
 
 log = logging.getLogger("gamm.webara")
-NTFY, PAGE = "https://ntfy.sh/", "https://berkcndan.github.io/GAMM/ara/"
+PAGE = "https://berkcndan.github.io/GAMM/ara/"
+MEET = "wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.5"
 RING, MAX_TALK, MAX_CALLS = 75.0, 20 * 60, 20
 b64 = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
 
@@ -33,11 +32,12 @@ class WebCall:
         self.app, self._path = app, app.cfg.data / "web_ara.json"
         raw = read_json(self._path, {})
         raw = raw if isinstance(raw, dict) else {}
-        ok = re.fullmatch(r"[\w-]{43}", str(raw.get("key"))) and re.fullmatch(r"[\w-]{10,64}", str(raw.get("topic")))
+        ok = re.fullmatch(r"[\w-]{43}", str(raw.get("key"))) and re.fullmatch(r"[A-Za-z0-9]{10,64}", str(raw.get("topic")))
         self.key, self.topic, self.paired = (raw["key"], raw["topic"], raw.get("paired") is True) if ok else ("", "", False)
         self.log = [t for t in raw.get("log", []) if isinstance(t, (int, float))][-MAX_CALLS:]
-        self.id, self.state, self.why, self.mode = "", "", "", ""
-        self.offered, self.up, self.stop = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        self.id, self.state, self.why = "", "", ""
+        self.offered, self.up, self.stop, self.met = (asyncio.Event() for _ in range(4))
+        self._send = None
 
     def save(self) -> None:
         write_json(self._path, {"key": self.key, "topic": self.topic, "paired": self.paired, "log": self.log})
@@ -62,49 +62,46 @@ class WebCall:
         return None if ALL <= self.app.gate.granted("webtel") and {"query"} <= self.app.gate.granted("ntfy") else "telefon izni verilmemiş"
 
     def view(self) -> dict:
-        return {"paired": self.paired, "problem": self.problem() if self.paired else None, "state": self.state, "why": self.why, "mode": self.mode, "topic": self.app.reminders.call["topic"]}
+        return {"paired": self.paired, "problem": self.problem() if self.paired else None, "state": self.state, "why": self.why, "topic": self.app.reminders.call["topic"]}
 
-    # ---- zarf taşıma ----
-    async def post(self, body: bytes, headers: dict | None = None) -> None:
-        try:
-            async with self.app.egress.open(Request("ntfy", NTFY + self.topic, body, headers or {}), {"query"}, timeout=25) as r:
-                if r.status_code != 200:
-                    raise ValueError("bildirim sunucusunun günlük sınırı doldu" if r.status_code == 429 else f"bildirim sunucusu hatası {r.status_code}")
-        except httpx.HTTPError as e:
-            raise ValueError(f"bildirim sunucusuna ulaşılamadı ({type(e).__name__})") from None
-
+    # ---- buluşma noktası ----
     async def listen(self) -> None:
-        """Kanaldaki zarfları arayüze verir. Kopunca kaldığı yerden sürer."""
-        since = str(int(time.time()) - 1)
+        """Buluşma noktasında bekler, telefondan gelen zarfları arayüze verir. Kopunca yeniden bağlanır."""
         while True:
             try:
-                async with self.app.egress.open(Request("ntfy", f"{NTFY}{self.topic}/json?since={since}", method="GET"), {"query"}, timeout=80) as r:
-                    async for line in r.aiter_lines():
-                        try:
-                            m = json.loads(line)
-                        except ValueError:
-                            continue
-                        if m.get("event") == "message":
-                            since = str(m["id"])
-                            await self._got(m)
-            except (httpx.HTTPError, ValueError, KeyError) as e:
-                log.info("hat dinlenirken: %r", e)
-            await asyncio.sleep(1)
+                async with self.app.egress.websocket("webtel", f"{MEET}&id={self.topic}p&token={secrets.token_hex(6)}", {"account"}) as (send, ws):
+                    beat = asyncio.create_task(self._beat(send))
+                    try:
+                        async for raw in ws:
+                            m = json.loads(raw)
+                            if m.get("type") == "OPEN":
+                                self._send = send
+                                self.met.set()
+                            elif m.get("type") in ("ID-TAKEN", "ERROR"):
+                                raise ValueError(str(m)[:120])
+                            elif m.get("src") == f"{self.topic}t":
+                                self._got(m.get("type"), m.get("payload"))
+                    finally:
+                        beat.cancel()
+                        self._send = None
+            except PrivacyBlocked:
+                return
+            except Exception as e:                               # ağ kopması, sunucu yanıtı: bir çağrı boyunca denemeye değer
+                log.info("buluşma: %r", e)
+            await asyncio.sleep(2)
 
-    async def _got(self, m: dict) -> None:
-        if a := m.get("attachment"):
-            name = str(a.get("name", "")).split("-")
-            if name[:2] == [self.id, "t"] and str(a.get("url", "")).startswith(NTFY) and int(a.get("size") or 0) < 2_000_000:
-                async with self.app.egress.open(Request("ntfy", a["url"], method="GET"), {"query"}, timeout=25) as r:
-                    data = await r.aread()
-                self.app.bus.publish("webcall.msg", {"call": self.id, "data": b64(data)}, src="web_ara")
-            return
-        try:
-            o = json.loads(m.get("message") or "")
-        except ValueError:
-            return
-        if isinstance(o, dict) and o.get("f") == "t" and o.get("c") in (self.id, "es"):
-            self.app.bus.publish("webcall.msg", {"call": o["c"], "d": str(o.get("d", ""))[:12000]}, src="web_ara")
+    @staticmethod
+    async def _beat(send) -> None:
+        while True:
+            await asyncio.sleep(5)
+            await send('{"type":"HEARTBEAT"}')
+
+    def _got(self, kind, p) -> None:
+        if kind == "LEAVE" and self.state == "caliyor":
+            self.why = "reddedildi"
+            self.stop.set()
+        elif kind == "OFFER" and isinstance(p, dict) and len(json.dumps(p)) < 60_000:
+            self.app.bus.publish("webcall.msg", {"payload": p}, src="web_ara")
 
     # ---- arama ----
     async def _until(self, *events: asyncio.Event, timeout: float) -> bool:
@@ -129,8 +126,8 @@ class WebCall:
             raise ValueError(f"Bugün {MAX_CALLS} kez aradım; daha fazla aramam.")
         app.gate.check("webtel", ALL, PAGE, b"")
         self.log.append(now)
-        self.id, self.mode = secrets.token_hex(8), ""
-        for e in (self.offered, self.up, self.stop):
+        self.id = secrets.token_hex(8)
+        for e in (self.offered, self.up, self.stop, self.met):
             e.clear()
         self._set("hazirlaniyor")
         self.save()
@@ -140,6 +137,8 @@ class WebCall:
             await self._until(self.offered, self.stop, timeout=15)
             if not self.offered.is_set():
                 raise ValueError(self.why or "Telefon hattı hazırlanamadı; GAMM penceresi açık olmalı.")
+            if not await self._until(self.met, timeout=12):
+                raise ValueError("Buluşma sunucusuna ulaşılamadı, internetini denetle.")
             self._set("caliyor", self.why)
             await r.push(click=f"{PAGE}#c={self.id}")
             if not await self._until(self.up, self.stop, timeout=RING):
@@ -205,18 +204,19 @@ def register(app) -> None:
         r = app.reminders
         try:
             await consent.ask(app, "webtel", ALL, "Telefonundan GAMM'la konuşulsun mu?", "Telefonunda açılan sayfayla konuşursun. Sesin ve GAMM'ın söyledikleri uçtan uca şifreli gider: önce doğrudan iki cihaz arasında, "
-                              "olmazsa şifreli parçalar hâlinde ntfy.sh üzerinden. Bağlantı kurulurken Cloudflare ve Google'ın adres bulma sunucuları IP adresini görür.", once=False)
+                              "olmazsa PeerJS'in aktarma sunucusundan. Bağlantı kurulurken PeerJS, Cloudflare ve Google sunucuları IP adresini görür, konuşmayı göremez.", once=False)
             await consent.ask(app, "ntfy", {"query"}, "Telefona bildirim açılsın mı?", "Arama haberi ntfy.sh üzerinden gelir; konuşmanın içeriği yazılmaz.", once=False)
         except PrivacyBlocked as e:
             raise ValueError(f"Açılmadı: {e.reason}") from None
         r.call["topic"] = r.call["topic"] or f"gamm-{secrets.token_urlsafe(15)}"
         r.save()
-        w.key, w.topic, w.paired = b64(secrets.token_bytes(32)), f"gamm-hat-{secrets.token_urlsafe(18)}", False
+        w.key, w.topic, w.paired = b64(secrets.token_bytes(32)), f"gammhat{secrets.token_hex(14)}", False
         w.save()
         if pairing["task"]:
             pairing["task"].cancel()
 
-        async def hear():                                        # karekod okununca sayfa "merhaba" der
+        async def hear():                                        # karekod okununca sayfa bağlanıp bağlantıyı dener
+            app.bus.publish("webcall.ring", {"id": "es", "key": w.key}, src="web_ara")
             try:
                 await asyncio.wait_for(w.listen(), 600)
             except asyncio.TimeoutError:
@@ -224,10 +224,11 @@ def register(app) -> None:
         pairing["task"] = app.spawn(hear())
         return {"link": f"{PAGE}#k={w.key}&t={w.topic}", "key": w.key, "topic": r.call["topic"]}
 
-    async def paired(d):                                         # arayüz "merhaba" zarfını bu anahtarla açabildi
+    async def paired(d):                                         # arayüz telefonla mühürlü bağlantıyı kurdu
         if not w.paired and w.key:
             w.paired = True
             w.save()
+            app.bus.publish("webcall.end", {"id": "es"}, src="web_ara")
             if pairing["task"]:
                 pairing["task"].cancel()
 
@@ -237,23 +238,17 @@ def register(app) -> None:
         app.gate.revoke("webtel")
         w.save()
 
-    async def send(d):
-        if str(d["call"]) == w.id:
-            await w.post(json.dumps({"c": w.id, "f": "p", "d": str(d["d"])}).encode())
-            w.offered.set()
+    async def answer(d):
+        if str(d["id"]) in (w.id, "es") and w._send:
+            await w._send(json.dumps({"type": "ANSWER", "dst": f"{w.topic}t", "payload": d["payload"]}))
 
-    async def audio(d):
-        if str(d["call"]) == w.id:
-            await w.post(base64.urlsafe_b64decode(str(d["data"]) + "=="), {"Filename": f"{w.id}-p-{int(d['n'])}.bin"})
+    async def ready(d):
+        if str(d["id"]) == w.id:
+            w.offered.set()
 
     async def up(d):
         if str(d["id"]) == w.id:
-            w.mode = "telsiz" if d.get("mode") == "telsiz" else "canli"
             w.up.set()
-
-    async def reject(d):
-        w.why = "reddedildi"
-        w.stop.set()
 
     async def fail(d):
         w.stop.set()
@@ -267,5 +262,5 @@ def register(app) -> None:
 
     async def view(d):
         return w.view()
-    for n, f in (("view", view), ("pair", pair), ("paired", paired), ("forget", forget), ("send", send), ("audio", audio), ("up", up), ("reject", reject), ("hangup", fail), ("fail", fail), ("test", test)):
+    for n, f in (("view", view), ("pair", pair), ("paired", paired), ("forget", forget), ("answer", answer), ("ready", ready), ("up", up), ("hangup", fail), ("fail", fail), ("test", test)):
         app.command(f"webcall.{n}", f)

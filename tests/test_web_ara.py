@@ -34,24 +34,29 @@ async def test_pairing_needs_two_consents(w, net):
     assert not w.webcall.key and not net.cloud and "eşleşmemiş" in w.webcall.problem()
     w.approvals.timeout = 2
     link, asked = await pair(w)
-    assert re.fullmatch(re.escape(W.PAGE) + r"#k=[\w-]{43}&t=gamm-hat-[\w-]+", link) and "uçtan uca şifreli" in asked[-2]["detail"]
+    assert re.fullmatch(re.escape(W.PAGE) + r"#k=[\w-]{43}&t=gammhat[0-9a-f]+", link) and "uçtan uca şifreli" in asked[-2]["detail"]
     assert w.webcall.problem() is None and "key" not in w.webcall.view()
 
 
+async def ready(app, ring):
+    cid = (await asyncio.wait_for(ring.get(), 2)).data["id"]
+    app.webcall.met.set()
+    await app.commands["webcall.ready"]({"id": cid})
+    return cid
+
+
 async def test_full_call(w, net):
-    link, _ = await pair(w)
+    await pair(w)
     ring, end, tok = w.bus.open("webcall.ring"), w.bus.open("webcall.end"), w.bus.open("chat.token")
     t = asyncio.create_task(w.webcall.ring("gizli toplantı"))
-    cid = (await asyncio.wait_for(ring.get(), 2)).data["id"]
+    await asyncio.sleep(.1)
     assert not net.cloud                                         # hat hazır olmadan bildirim gitmez
-    await w.commands["webcall.send"]({"call": "baska", "d": "x"})
-    assert not net.cloud
-    await w.commands["webcall.send"]({"call": cid, "d": "ZARF"})
-    while len(net.cloud) < 2:
+    cid = await ready(w, ring)
+    while not net.cloud:
         await asyncio.sleep(.02)
     push = json.loads(net.cloud[-1].content)
-    assert push["click"] == f"{W.PAGE}#c={cid}" and "gizli" not in str(push) and w.webcall.key not in str([r.content for r in net.cloud])
-    await w.commands["webcall.up"]({"id": cid, "mode": "canli"})
+    assert push["click"] == f"{W.PAGE}#c={cid}" and "gizli" not in str(push) and w.webcall.key not in str(push)
+    await w.commands["webcall.up"]({"id": cid})
     assert "gizli toplantı" in (await asyncio.wait_for(tok.get(), 3)).data["text"] and w.wake.hold
     await w.commands["webcall.hangup"]({})
     assert await asyncio.wait_for(t, 3) == "konustu" and not w.wake.hold and len(end._q) == 1
@@ -62,10 +67,11 @@ async def test_reject_and_revoked_permission(w, net):
     for how in ("reject", "revoke"):
         ring = w.bus.open("webcall.ring")
         t = asyncio.create_task(w.webcall.ring("x"))
-        cid = (await asyncio.wait_for(ring.get(), 2)).data["id"]
-        await w.commands["webcall.send"]({"call": cid, "d": "Z"})
+        cid = await ready(w, ring)
         if how == "reject":
-            await w.commands["webcall.reject"]({})
+            while w.webcall.state != "caliyor":
+                await asyncio.sleep(.02)
+            w.webcall._got("LEAVE", None)
             assert await asyncio.wait_for(t, 3) == "reddetti"
             continue
         await w.commands["webcall.up"]({"id": cid})
@@ -74,14 +80,13 @@ async def test_reject_and_revoked_permission(w, net):
         assert await asyncio.wait_for(t, 3) == "konustu" and not w.webcall.state
 
 
-async def test_only_envelopes_from_the_phone_are_passed(w):
+async def test_strangers_and_junk_are_ignored(w):
     await pair(w)
-    w.webcall.id = "a" * 16
     got = w.bus.open("webcall.msg")
-    for m in ({"message": "düz yazı"}, {"message": json.dumps({"c": "a" * 16, "f": "p", "d": "kendi"})}, {"message": json.dumps({"c": "b" * 16, "f": "t", "d": "başka"})},
-              {"attachment": {"name": "a" * 16 + "-t-1.bin", "url": "https://kotu.example/x", "size": 5}}, {"message": json.dumps({"c": "a" * 16, "f": "t", "d": "tamam"})}):
-        await w.webcall._got(m)
-    assert [e.data["d"] for e in got._q] == ["tamam"]
+    w.webcall._got("LEAVE", None)                                # çalmıyorken ret bir şey yapmaz
+    for kind, p in (("OFFER", "düz"), ("ANSWER", {}), ("OFFER", {"x": "y" * 70_000}), ("OFFER", {"sdp": {}})):
+        w.webcall._got(kind, p)
+    assert [e.data["payload"] for e in got._q] == [{"sdp": {}}] and not w.webcall.stop.is_set()
 
 
 async def test_voice_command_explains_pairing(w):

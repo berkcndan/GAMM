@@ -114,7 +114,7 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 
 ## Telefonla konuşma
 
-Panel > GAMM > Beni ara > **Telefonu eşle**: telefonuna ntfy uygulamasını kur, gösterilen kanalı ekle, karekodu telefonunun kamerasıyla okut. Sonra `telefonumu ara` de ya da hatırlatma kur: bildirime basınca açılan sayfada karşılıklı konuşursun. Ses iki cihaz arasında uçtan uca şifreli gider; doğrudan bağlantı kurulamazsa telsiz düzenine geçer. Anahtar yalnızca karekoddadır. Bilgisayarın açık olmalı. Sayfa bu depodan yayınlanır: Settings > Pages > Deploy from a branch > `main`, `/docs`.
+Panel > GAMM > Beni ara > **Telefonu eşle**: telefonuna ntfy uygulamasını kur, gösterilen kanalı ekle, karekodu telefonunun kamerasıyla okut. Sonra `telefonumu ara` de ya da hatırlatma kur: bildirime basınca açılan sayfada karşılıklı konuşursun. Ses iki cihaz arasında uçtan uca şifreli gider; doğrudan bağlantı kurulamazsa PeerJS'in aktarma sunucusundan geçer. Anahtar yalnızca karekoddadır. Bilgisayarın açık olmalı. Sayfa bu depodan yayınlanır: Settings > Pages > Deploy from a branch > `main`, `/docs`.
 
 Başka yol: Linphone ya da SIP hizmetiyle gerçek numara (aynı panelde).
 

@@ -33,7 +33,6 @@ export class CoreVoice {
   route(node) { this.out = node; if (this.meter) { this.meter.disconnect(); this.meter.connect(node || this.ctx.destination); } }
   /** -> durdurunca kaldığı saniyeyi veren fonksiyon */
   play(buf, from, onend, pitch = 1) {
-    if (this.relay) { const r = this.relay, t0 = Date.now(); if (!from) r.play(buf); const id = setTimeout(onend, (buf.duration - from) * 1000); return () => { clearTimeout(id); r.stop(); return from + (Date.now() - t0) / 1000; }; }      // telsiz: ses telefona gider, burada çalmaz
     this.ctx.resume();
     if (!this.meter) { this.meter = this.ctx.createAnalyser(); this.meter.fftSize = 1024; this.meter.smoothingTimeConstant = .55; this.meter.connect(this.out || this.ctx.destination); this.bins = new Uint8Array(this.meter.frequencyBinCount); }
     const s = this.ctx.createBufferSource(), t0 = this.ctx.currentTime; let live = true;
