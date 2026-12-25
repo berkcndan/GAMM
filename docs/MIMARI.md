@@ -24,7 +24,7 @@ gamm-v2/
       assistant.py · basics.py    sohbet ve araç döngüsü · temel araçlar
       profil.py · beceri.py       çalışma profilleri · SKILL.md kataloğu
       debate.py · games.py · simulate.py · selfedit.py
-    memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · bag.py (yakınlık, uyum, işaretler) · ani.py (Anı Odası) · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
+    memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · bag.py (yakınlık, uyum, işaretler) · ani.py (Anı Odası) · isaret.py (açık kalıplar) · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
     voice/             session.py · stt.py · tts.py · uyan.py (uyandırma sözü) · baglam.py (hitap ve kelime onarımı)
     eye/               world.py · curiosity.py · room.py · canli.py · brifing.py · ajan.py
     bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · telefon.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py

@@ -24,7 +24,10 @@ class Quota:
 
 
 class Brain:
-    quota, log = Quota(), []
+    quota = Quota()
+
+    def __init__(self):
+        self.log = []
 
     async def ask(self, prompt, *, system="", needs=(), heavy=False, max_tokens=600, info=None, **_):
         t = time.time()

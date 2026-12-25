@@ -47,7 +47,7 @@ def test_claims_need_her_own_messages():
     m, idx = msgs(), list(range(60))
     ok = {"baslik": "Titiz", "metin": "Tarihleri hep netleştiriyor", "mesajlar": [2, 4, "6"]}
     j = {"ozellikler": [ok, {**ok, "mesajlar": [1, 3]}, {**ok, "mesajlar": [2]}, {**ok, "metin": "Depresif biri"}, {**ok, "mesajlar": list(range(1, 60))}, "bozuk"],
-         "baski": [{"tur": "ısrar", "metin": "Aynı şeyi art arda sormuş", "mesajlar": [2, 4]}, {"metin": "Tam bir manipülatör", "mesajlar": [2, 4]}], "sevgi": [{"metin": "Hastayken her gün nasıl olduğunu sormuş", "mesajlar": [2, 4]}],
+         "baski": [{"tur": "ısrar", "metin": "Aynı şeyi art arda sormuş", "mesajlar": [2, 4]}, {"tur": "ısrar", "metin": "Tam bir manipülatör", "mesajlar": [2, 4]}, {"tur": "Kısaca", "metin": "Sık hatırlatıyor", "mesajlar": [2, 4]}], "sevgi": [{"metin": "Hastayken her gün nasıl olduğunu sormuş", "mesajlar": [2, 4]}],
          "anilar": [{"metin": "Vapur gezisi", "mesajlar": [999]}, {"metin": "Sahilde çay", "mesajlar": [3]}]}
     r = K.check(j, "Ece", m, idx)
     assert [(x["kind"], x["text"]) for x in r] == [("ozellikler", "Tarihleri hep netleştiriyor"), ("baski", "Aynı şeyi art arda sormuş"), ("anilar", "Sahilde çay")] and r[0]["at"] == [1, 3, 5]
@@ -73,7 +73,7 @@ def test_long_chats_read_recent_plus_most_telling():
 
 def test_script_shows_stickers_reactions_and_gaps():
     m = [Msg("Ben", "geldim", NOW - 9 * 86400, "", ("❤️",)), Msg("Ece", "[çıkartma: sarılan ayı]", NOW, "cikartma", (), "sevgi")]
-    assert K.script(m, [0, 1], "Ece") == "1. Ben: geldim (tepki: ❤️)\n— 9 gün sonra —\n2. Ece: [çıkartma: sarılan ayı]"
+    assert K.script(m, [0, 1], "Ece") == "#1 Ben: geldim (tepki: ❤️)\n— 9 gün sonra —\n#2 Ece: [çıkartma: sarılan ayı]"
 
 
 async def test_room_answers_without_verdicts(make, net):
@@ -93,3 +93,15 @@ async def test_room_answers_without_verdicts(make, net):
     assert ui._q[-1].data["stage"] == "anilar"
     await say(app, "Selin'in dalına ekle: vapurda simit")
     assert app.people.cards[key]["memories"] == ["vapurda simit"] and not net.cloud
+
+
+def test_plain_patterns_are_counted_without_a_model():
+    from gamm.memory.isaret import spot
+    got = {w: {(x["kind"], x["tur"]) for x in spot(w, c["msgs"])} for w, c in CHATS.items()}
+    assert ("baski", "suçlu hissettirme") in got["Selin Koç"] and ("mesafe", "") in got["Can Yıldız"] and ("sevgi", "") in got["Zeynep Abla"]
+    for w in ("Mert Aydın", "Deniz", "Kemal Bey", "Zeynep Abla"):
+        assert not {k for k, _ in got[w]} & {"baski", "mesafe"}, w
+
+
+def test_english_summary_is_dropped():
+    assert not K.fine("Can is friendly and shows interest") and K.fine("Eskiden yakındı, son aylarda uzaklaşmış")

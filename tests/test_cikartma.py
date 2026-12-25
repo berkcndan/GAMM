@@ -130,7 +130,7 @@ def fake(app, seen):
         seen.append(prompt)
         if "denetçi" in prompt:
             return json.dumps({"at": [], "kesin": [1], "ozet": "Seninle takılan biri", "yaklasim": "Maça çağır"})
-        nums = [int(l.split(".")[0]) for l in prompt.split("\n") if "Çıkartmacı:" in l and l[0].isdigit()]
+        nums = [int(l[1:].split()[0]) for l in prompt.split("\n") if "Çıkartmacı:" in l and l[:1] == "#"]
         return json.dumps({"ozellikler": [{"baslik": "Neşeli", "metin": "hep maça çağırıyor", "mesajlar": nums[:4]}]})
     return ask
 
