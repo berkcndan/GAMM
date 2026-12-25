@@ -34,7 +34,7 @@ async def test_pairing_needs_two_consents(w, net):
     assert not w.webcall.key and not net.cloud and "eşleşmemiş" in w.webcall.problem()
     w.approvals.timeout = 2
     link, asked = await pair(w)
-    assert re.fullmatch(re.escape(W.PAGE) + r"#k=[\w-]{43}&t=gammhat[0-9a-f]+", link) and "uçtan uca şifreli" in asked[-2]["detail"]
+    assert re.fullmatch(re.escape(W.PAGE) + r"#k=[\w-]{43}&t=gammhat[0-9a-f]+&b=gamm-[\w-]+", link) and "uçtan uca şifreli" in asked[-2]["detail"]
     assert w.webcall.problem() is None and "key" not in w.webcall.view()
 
 

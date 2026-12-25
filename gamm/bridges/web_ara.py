@@ -222,7 +222,7 @@ def register(app) -> None:
             except asyncio.TimeoutError:
                 pass
         pairing["task"] = app.spawn(hear())
-        return {"link": f"{PAGE}#k={w.key}&t={w.topic}", "key": w.key, "topic": r.call["topic"]}
+        return {"link": f"{PAGE}#k={w.key}&t={w.topic}&b={r.call['topic']}", "key": w.key, "topic": r.call["topic"]}
 
     async def paired(d):                                         # arayüz telefonla mühürlü bağlantıyı kurdu
         if not w.paired and w.key:

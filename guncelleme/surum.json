@@ -1,12 +1,10 @@
 {
- "surum": "2.10.0",
+ "surum": "2.11.0",
  "taban": 2,
- "sha256": "bf55d7897ec51be1f6d186db8ac9fd9037f5a724a60e6c2b1cdd873e145dd5f9",
- "boyut": 4774264,
+ "sha256": "7ef7813af5772dbc125fb2883eded76992186cecd36cab8dc9addfdbe5f265b1",
+ "boyut": 4778750,
  "notlar": [
-  "Kamerayla 3B tarama: “bunu tara” de, nesneyi bir tur çevir, renkli 3B modeli çıksın (STL indirilebilir)",
-  "Ekran komutları: “barış manço videosunu aç”, “abone ol'a tıkla”, “ikinci videoya tıkla”, “aşağı kaydır”, “geri dön”",
-  "Satın alma, silme ve gönderme düğmeleri her seferinde onay ister",
-  "Oyun görevi söylersen rehber videosunu açar"
+  "Android uygulaması: GAMM arayınca telefonun kilitliyken bile normal arama gibi çalar",
+  "Telefonu eşle bölümünden karekodu okut, uygulamayı indir, eşle"
  ]
 }

@@ -1,6 +1,7 @@
 // Telefonda açılan arama sayfası. Hesap yok, kayıt yok: anahtar karekodla gelir, bu telefonda kalır, sunucuya hiç gitmez.
 import { ICE, Kilit, MEET, mark, sdp } from './hat.js';
 const $ = (i) => document.getElementById(i), KEY = 'gamm-hat', wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const uygulama = (ne) => globalThis.GammTelefon?.oldu(ne);      // telefon uygulamasının içindeysek ona haber ver
 let kilit, konu, call = '', pc, dc, ac, mic, ws, beat, live = false, over = false, out;
 const show = (durum, baslik, yazi, ...b) => { document.body.dataset.durum = durum; $('baslik').textContent = baslik; $('yazi').textContent = yazi; $('dugmeler').replaceChildren(...b); }, button = (t, fn, c = '') => { const b = document.createElement('button'); b.textContent = t; b.className = c; b.onclick = fn; return b; };
 const parse = (hash) => Object.fromEntries(new URLSearchParams(hash.replace(/^#/, ''))), BAD = 'Buluşma sunucusuna ulaşılamadı. İnternetini denetle.';
@@ -10,9 +11,12 @@ async function boot() {
   if (h.k && h.t) { saved = { k: h.k, t: h.t }; localStorage.setItem(KEY, JSON.stringify(saved)); history.replaceState(null, '', location.pathname); }      // anahtar adres çubuğunda ve geçmişte kalmasın
   if (!saved || !/^[\w-]{43}$/.test(saved.k) || !/^[A-Za-z0-9]{10,64}$/.test(saved.t)) return show('bos', 'Eşleşmemiş', 'Bilgisayarındaki GAMM’da Panel > GAMM > Beni ara bölümünü aç ve karekodu telefonunun kamerasıyla okut.');
   kilit = await Kilit.from(saved.k); konu = saved.t;
-  if (h.k) { show('baglaniyor', 'Eşleşiyor', 'Bağlantı deneniyor…'); await link('es', false); return show('bos', 'Eşleşti', 'Bağlantı çalışıyor. Mikrofona şimdi izin verirsen ilk aramada beklemezsin.', button('Mikrofona izin ver', async () => { try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach((t) => t.stop()); show('bos', 'Hazır', 'GAMM aradığında gelen bildirime bas, bu sayfa açılır.'); } catch { show('bos', 'İzin verilmedi', 'Tarayıcı ayarlarından bu sayfaya mikrofon izni ver.'); } }, 'ac')); }
+  if (h.k && !h.c && !globalThis.GammTelefon && h.b && /Android/.test(navigator.userAgent)) await new Promise((ok) => show('bos', 'Telefonunu eşle', 'Normal arama gibi çalması için GAMM uygulamasını kullan. İndirip kurduktan sonra bu sayfaya dönüp “Uygulamayla eşle”ye bas.', button('Uygulamayla eşle', () => { location.href = `gamm://esles#k=${h.k}&t=${h.t}&b=${h.b}`; }, 'ac'), button('Uygulamayı indir', () => { location.href = 'https://github.com/berkcndan/GAMM/raw/main/indir/GAMM-Telefon.apk'; }), button('Uygulamasız kullan', ok)));
+  if (h.k && !h.c) { show('baglaniyor', 'Eşleşiyor', 'Bağlantı deneniyor…'); await link('es', false); uygulama('eslesti'); return show('bos', 'Eşleşti', 'Bağlantı çalışıyor. Mikrofona şimdi izin verirsen ilk aramada beklemezsin.', button('Mikrofona izin ver', async () => { try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach((t) => t.stop()); show('bos', 'Hazır', 'GAMM aradığında gelen bildirime bas, bu sayfa açılır.'); } catch { show('bos', 'İzin verilmedi', 'Tarayıcı ayarlarından bu sayfaya mikrofon izni ver.'); } }, 'ac')); }
   if (!/^[0-9a-f]{16}$/.test(h.c || '')) return show('bos', 'GAMM', 'Eşleşme tamam. GAMM aradığında gelen bildirime bas.');
-  call = h.c; show('caliyor', 'GAMM arıyor', 'Efendim, sizinle konuşmak istiyor.', button('Reddet', async () => { try { await meet(); ws.send(JSON.stringify({ type: 'LEAVE', dst: `${konu}p` })); await wait(500); } catch { /* ulaşılamadıysa zaten açılmayacak */ } stop('Reddedildi', ''); }), button('Aç', () => open().catch((e) => stop('Bağlanamadı', e.message)), 'ac'));
+  const reddet = async () => { try { await meet(); ws.send(JSON.stringify({ type: 'LEAVE', dst: `${konu}p` })); await wait(500); } catch { /* ulaşılamadıysa zaten açılmayacak */ } stop('Reddedildi', ''); }, ac = () => open().catch((e) => stop('Bağlanamadı', e.message));
+  call = h.c; if (h.red) return reddet(); if (h.ac) return ac();
+  show('caliyor', 'GAMM arıyor', 'Efendim, sizinle konuşmak istiyor.', button('Reddet', reddet), button('Aç', ac, 'ac'));
 }
 /** Buluşma noktası: yalnızca bağlantı teklifi ve cevabı geçer; ses buradan geçmez. */
 const meet = () => new Promise((ok, no) => {
@@ -33,5 +37,5 @@ async function open() {
   show('konusma', 'GAMM', 'Konuşabilirsin.', button('Kapat', () => { if (dc.readyState === 'open') dc.send('kapat'); stop('Görüşme bitti', ''); }, 'kapat'));
 }
 function meter(stream) { const a = ac.createAnalyser(); a.fftSize = 512; ac.createMediaStreamSource(stream).connect(a); const b = new Float32Array(512), f = () => { if (!live) return; a.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; $('kure').style.setProperty('--ses', Math.min(1, Math.sqrt(s / 512) * 6).toFixed(2)); requestAnimationFrame(f); }; f(); }
-function stop(baslik, yazi) { if (over) return; over = true; live = false; clearInterval(beat); mic?.getTracks().forEach((t) => t.stop()); const p = pc, w = ws; setTimeout(() => { p?.close(); w?.close(); ac?.close().catch(() => {}); }, 300); show('bitti', baslik, yazi); }
+function stop(baslik, yazi) { if (over) return; over = true; live = false; clearInterval(beat); mic?.getTracks().forEach((t) => t.stop()); const p = pc, w = ws; setTimeout(() => { p?.close(); w?.close(); ac?.close().catch(() => {}); }, 300); show('bitti', baslik, yazi); uygulama('bitti'); }
 addEventListener('hashchange', () => location.reload()); boot().catch((e) => stop('Olmadı', e.message));

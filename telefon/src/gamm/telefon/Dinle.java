@@ -1,0 +1,81 @@
+package gamm.telefon;
+
+import android.app.*;
+import android.content.*;
+import android.content.pm.ServiceInfo;
+import android.media.*;
+import android.net.*;
+import android.os.*;
+import android.util.Log;
+import java.io.*;
+import java.net.*;
+import org.json.JSONObject;
+
+/** Arka planda GAMM'ın bildirim kanalını dinler; arama gelince telefonu çaldırır. */
+public class Dinle extends Service {
+  static final String BEKLE = "bekle", CAGRI = "cagri", HABER = "haber"; static final int NB = 1, NC = 2; static volatile boolean bagli;
+  private volatile boolean dur; private volatile HttpURLConnection hat; private Thread is_; private ConnectivityManager.NetworkCallback ag;
+
+  static void baslat(Context c) { if (Kayit.var(c)) c.startForegroundService(new Intent(c, Dinle.class)); }
+  @Override public IBinder onBind(Intent i) { return null; }
+
+  static void kanallar(Context c) {
+    NotificationManager n = c.getSystemService(NotificationManager.class);
+    NotificationChannel b = new NotificationChannel(BEKLE, "Aramayı bekleme", NotificationManager.IMPORTANCE_MIN); b.setShowBadge(false);
+    NotificationChannel g = new NotificationChannel(CAGRI, "Gelen arama", NotificationManager.IMPORTANCE_HIGH);
+    g.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE), new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+    g.enableVibration(true); g.setVibrationPattern(new long[]{0, 900, 700, 900, 700}); g.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+    n.createNotificationChannel(b); n.createNotificationChannel(g); n.createNotificationChannel(new NotificationChannel(HABER, "Hatırlatma ve haber", NotificationManager.IMPORTANCE_HIGH));
+  }
+
+  @Override public int onStartCommand(Intent i, int f, int id) {
+    kanallar(this);
+    Notification n = new Notification.Builder(this, BEKLE).setSmallIcon(R.drawable.bildirim).setContentTitle("GAMM aramanı bekliyor").setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, Ana.class), PendingIntent.FLAG_IMMUTABLE)).setOngoing(true).build();
+    if (Build.VERSION.SDK_INT >= 34) startForeground(NB, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(NB, n);
+    if (!Kayit.var(this)) { stopSelf(); return START_NOT_STICKY; }
+    if (is_ == null) {
+      is_ = new Thread(this::dongu, "gamm-dinle"); is_.start();
+      ag = new ConnectivityManager.NetworkCallback() { @Override public void onAvailable(Network x) { kes(); } };      // ağ değişti: ölü bağlantıda bekleme
+      getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(ag);
+    } else if (i != null && i.getBooleanExtra("yenile", false)) kes();
+    return START_STICKY;
+  }
+
+  private void kes() { final HttpURLConnection h = hat; Thread t = is_; if (h != null) new Thread(h::disconnect).start(); if (t != null) t.interrupt(); }
+
+  private void dongu() {
+    long bekle = 2000; String son = null;
+    while (!dur) {
+      try {
+        String b = Kayit.al(this).getString("b", ""); if (b.isEmpty()) return;
+        HttpURLConnection h = hat = (HttpURLConnection) new URL(BuildConfig.NTFY + b + "/json?since=" + (son == null ? String.valueOf(System.currentTimeMillis() / 1000 - 60) : son)).openConnection();
+        h.setConnectTimeout(15000); h.setReadTimeout(100000);
+        if (h.getResponseCode() != 200) throw new IOException("durum " + h.getResponseCode());
+        bagli = true; bekle = 2000;
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(h.getInputStream(), "UTF-8"))) {
+          for (String s; !dur && (s = r.readLine()) != null; ) { JSONObject o = new JSONObject(s); if ("message".equals(o.optString("event"))) { son = o.getString("id"); geldi(o); } }
+        }
+      } catch (Exception e) { Log.i("gamm", "hat: " + e); }
+      bagli = false;
+      try { if (!dur) Thread.sleep(bekle); } catch (InterruptedException e) { bekle = 1000; }
+      bekle = Math.min(bekle * 2, 60000);
+    }
+  }
+
+  private void geldi(JSONObject o) {
+    long yas = System.currentTimeMillis() / 1000 - o.optLong("time"); String click = o.optString("click"), c = click.startsWith(Kayit.SAYFA + "#") ? Kayit.bul(click.substring(Kayit.SAYFA.length() + 1), "c", "[0-9a-f]{16}") : null;
+    if (c != null) { if (yas < 70) cal(this, c); return; }
+    if (yas < 6 * 3600) getSystemService(NotificationManager.class).notify(o.optString("id").hashCode(), new Notification.Builder(this, HABER).setSmallIcon(R.drawable.bildirim).setContentTitle(o.optString("title", "GAMM")).setContentText(o.optString("message")).setStyle(new Notification.BigTextStyle().bigText(o.optString("message"))).setAutoCancel(true).build());
+  }
+
+  static void cal(Context x, String c) {
+    kanallar(x); PendingIntent ekran = git(x, c, "", 1), ac = git(x, c, "ac", 2), red = git(x, c, "red", 3); Person kim = new Person.Builder().setName("GAMM").setImportant(true).build();
+    Notification.Builder n = new Notification.Builder(x, CAGRI).setSmallIcon(R.drawable.bildirim).setContentTitle("GAMM arıyor").setContentText("Sizinle konuşmak istiyor").setCategory(Notification.CATEGORY_CALL).setOngoing(true).setVisibility(Notification.VISIBILITY_PUBLIC).setTimeoutAfter(60000).setContentIntent(ekran).setFullScreenIntent(ekran, true).addPerson(kim);
+    if (Build.VERSION.SDK_INT >= 31) n.setStyle(Notification.CallStyle.forIncomingCall(kim, red, ac)); else n.addAction(new Notification.Action.Builder(null, "Reddet", red).build()).addAction(new Notification.Action.Builder(null, "Aç", ac).build());
+    Notification b = n.build(); b.flags |= Notification.FLAG_INSISTENT;      // açılana ya da süre dolana kadar çalar
+    x.getSystemService(NotificationManager.class).notify(NC, b);
+  }
+  private static PendingIntent git(Context x, String c, String ne, int no) { return PendingIntent.getActivity(x, no, new Intent(x, Cagri.class).putExtra("c", c).putExtra("ne", ne).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT); }
+
+  @Override public void onDestroy() { dur = true; bagli = false; kes(); if (ag != null) getSystemService(ConnectivityManager.class).unregisterNetworkCallback(ag); super.onDestroy(); }
+}

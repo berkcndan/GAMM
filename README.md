@@ -112,9 +112,20 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 
 `havayı sağ üst köşeye koy`, `saati sol alta al`, `köşeye şunu yaz: …`, `köşeleri temizle`. `kamera modu` ekranı yalnızca kameraya çevirir (Esc ya da `kamera modundan çık`). `kendini kapat` uygulamayı kapatır, `arka plana geç` gizler.
 
+## El, ekran ve 3B
+
+- **Elle gezinme:** `el takibini aç`. İşaret parmağı imleç, kısa çimdik tık, açık eli savurmak kaydırma, yumrukla çekmek sayfayı kaydırma. `elle fareyi aç` bunu bütün bilgisayara taşır (Windows). Onaylar elle verilemez.
+- **3B atölye:** `3b atölyeyi aç`, `3b kırmızı araba yap`. Çimdikle tut, iki elle büyüt ve çevir, havada çiz, STL indir.
+- **360° tarama:** `bunu tara`. Boş görüntüyü al, nesneyi koy, halkayla aynı hızda bir tur çevir. İçi görünmeyen çukurlar dolu çıkar; ölçü gerçek boyut değildir.
+- **Elimde ne var:** `elimde ne var`. Fiyat modelin tahminidir.
+- **Ekran komutları (Windows):** `barış manço videosunu aç`, `abone ol'a tıkla`, `ikinci videoya tıkla`, `aşağı kaydır`, `geri dön`. Satın alma, silme ve gönderme düğmeleri onay ister.
+- **Uyku:** `ben uyuyorum` de; gece yeni sürüm çıkarsa kendini günceller, `günaydın` deyince anlatır.
+
 ## Telefonla konuşma
 
-Panel > GAMM > Beni ara > **Telefonu eşle**: telefonuna ntfy uygulamasını kur, gösterilen kanalı ekle, karekodu telefonunun kamerasıyla okut. Sonra `telefonumu ara` de ya da hatırlatma kur: bildirime basınca açılan sayfada karşılıklı konuşursun. Ses iki cihaz arasında uçtan uca şifreli gider; doğrudan bağlantı kurulamazsa PeerJS'in aktarma sunucusundan geçer. Anahtar yalnızca karekoddadır. Bilgisayarın açık olmalı. Sayfa bu depodan yayınlanır: Settings > Pages > Deploy from a branch > `main`, `/docs`.
+**Android (normal arama gibi çalar):** Panel > GAMM > Beni ara > **Telefonu eşle** de, karekodu telefonunun kamerasıyla okut. Açılan sayfadan **Uygulamayı indir**, kur, sayfaya dönüp **Uygulamayla eşle**'ye bas. Uygulamanın istediği izinleri ver. Kaynağı `telefon/` klasöründedir.
+
+**iPhone ya da uygulamasız:** Panel > GAMM > Beni ara > **Telefonu eşle**: telefonuna ntfy uygulamasını kur, gösterilen kanalı ekle, karekodu telefonunun kamerasıyla okut. Sonra `telefonumu ara` de ya da hatırlatma kur: bildirime basınca açılan sayfada karşılıklı konuşursun. Ses iki cihaz arasında uçtan uca şifreli gider; doğrudan bağlantı kurulamazsa PeerJS'in aktarma sunucusundan geçer. Anahtar yalnızca karekoddadır. Bilgisayarın açık olmalı. Sayfa bu depodan yayınlanır: Settings > Pages > Deploy from a branch > `main`, `/docs`.
 
 Başka yol: Linphone ya da SIP hizmetiyle gerçek numara (aynı panelde).
 
