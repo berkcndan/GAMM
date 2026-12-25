@@ -1,6 +1,6 @@
 // GAMM masaüstü uygulaması. Python çekirdeğini gizli çalıştırır, arayüzü kendi penceresinde gösterir.
 // Çekirdekle stdin/stdout üzerinden konuşur (gamm/core/kabuk.py); uzaktan denetim portu açılmaz.
-const { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, nativeTheme, session, shell, globalShortcut } = require('electron');
+const { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, nativeTheme, Tray, session, shell, globalShortcut } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs'), net = require('node:net'), path = require('node:path'), readline = require('node:readline');
 
@@ -8,6 +8,7 @@ const WIN = process.platform === 'win32', RES = process.resourcesPath, MARK = '@
 const CODE = process.env.GAMM_KOD || path.join(RES, 'kod'), PYTHON = process.env.GAMM_PYTHON || path.join(RES, 'python', WIN ? 'python.exe' : 'bin/python3');
 const ICON = path.join(__dirname, WIN ? 'gamm.ico' : 'gamm.png'), LINKS = new Set(['wa.me', 'ig.me', 'www.instagram.com', 'instagram.com', 'console.groq.com', 'aistudio.google.com', 'ollama.com', 'github.com', 'discord.com', 'www.aa.com.tr', 'www.trthaber.com', 'www.ntv.com.tr', 'www.hurriyet.com.tr', 'www.sozcu.com.tr', 'www.cnnturk.com']);
 const UP = global.GAMM_GUNCELLEME || { state: '', ok() {}, pending: () => false, rollback: () => false };
+let tray = null, back = { on: true, login: false }, exiting = false;
 let main = null, core = null, url = '', quitting = false, logFile = null, tail = [];
 
 app.setName('GAMM'); if (WIN) app.setAppUserModelId('GAMM.Asistan');
@@ -29,11 +30,13 @@ async function start() {
   logFile = fs.createWriteStream(lp, { flags: 'a' }); if (UP.state) log(`güncelleme: ${UP.state}`); log(`--- ${new Date().toISOString()} GAMM ${app.getVersion()}`);
   const port = await freePort(); url = `http://127.0.0.1:${port}`; guard();
   main = new BrowserWindow({ width: 1280, height: 820, minWidth: 420, minHeight: 560, backgroundColor: '#0b0c0f', show: false, icon: ICON, title: 'GAMM', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false } });
-  main.once('ready-to-show', () => main.show()); main.on('closed', () => { main = null; app.quit(); }); main.on('page-title-updated', (e) => e.preventDefault());
+  main.once('ready-to-show', () => { if (!process.argv.includes('--gizli')) main.show(); });
+  main.on('close', (e) => { if (back.on && tray && !exiting && !quitting && !failed) { e.preventDefault(); main.hide(); if (!told) { told = true; tray.displayBalloon?.({ iconType: 'none', title: 'GAMM çalışmaya devam ediyor', content: 'Sağ alttaki simgeden açabilir ya da çıkabilirsin.' }); } } }); main.on('closed', () => { main = null; app.quit(); }); main.on('page-title-updated', (e) => e.preventDefault());
   main.webContents.setWindowOpenHandler(({ url: u }) => { try { const p = new URL(u); if (p.protocol === 'https:' && LINKS.has(p.hostname)) shell.openExternal(u); } catch {} return { action: 'deny' }; });
   main.webContents.on('will-navigate', (e, u) => { if (!own(u)) e.preventDefault(); });
   main.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') main.setFullScreen(!main.isFullScreen()); });
   main.webContents.on('render-process-gone', (_, d) => { log(`arayüz düştü: ${d.reason}`); if (!quitting && main) main.loadURL(url); });
+  makeTray();
   await main.loadFile(path.join(__dirname, 'acilis.html'));
   globalShortcut.register('Control+Alt+G', () => (main?.isFocused() ? main.minimize() : raise()));
   launch(port, data, home);
@@ -51,6 +54,11 @@ function launch(port, data, home) {
   core.on('error', fail); core.stdin.on('error', () => {});
   readline.createInterface({ input: core.stdout }).on('line', (l) => (l.startsWith(MARK) ? serve(l) : log(l))); readline.createInterface({ input: core.stderr }).on('line', log);
   core.on('exit', (c) => { core = null; log(`çekirdek kapandı (${c})`); if (!quitting) fail(new Error(`Çekirdek beklenmedik şekilde kapandı (${c}).`)); });
+}
+let told = false;
+function makeTray() {
+  try { tray = new Tray(ICON); } catch { return; }
+  tray.setToolTip('GAMM'); tray.on('click', raise); tray.setContextMenu(Menu.buildFromTemplate([{ label: 'GAMM’ı aç', click: raise }, { type: 'separator' }, { label: 'Çık', click: () => { exiting = true; app.quit(); } }]));
 }
 let failed = false;
 function fail(e) {
@@ -105,7 +113,9 @@ const OPS = {
   },
   type: ({ k, text }) => cdp(k, 'Input.insertText', { text }).then(() => null),
   async key({ k, name }) { const n = name.replace('Shift+', ''), q = { ...KEYS[n], modifiers: name.startsWith('Shift+') ? 8 : 0 }; if (!KEYS[n]) throw new Error('bilinmeyen tuş'); await cdp(k, 'Input.dispatchKeyEvent', { type: 'keyDown', ...q }); await cdp(k, 'Input.dispatchKeyEvent', { type: 'keyUp', ...q }); return null; },
-  restart() { setTimeout(() => { app.relaunch(); app.quit(); }, 300); return null; },
+  background({ on, login }) { back = { on: !!on, login: !!login }; if (WIN && app.isPackaged) app.setLoginItemSettings({ name: 'GAMM', openAtLogin: back.login, args: ['--gizli'] }); return null; },
+  front() { if (!main) return null; main.show(); main.setAlwaysOnTop(true); main.setAlwaysOnTop(false); main.flashFrame(true); return null; },
+  restart() { exiting = true; setTimeout(() => { app.relaunch(); app.quit(); }, 300); return null; },
   show({ k }) { const w = wins.get(k); w?.show(); w?.focus(); return null; },
   close({ k }) { const w = wins.get(k); wins.delete(k); w?.destroy(); return null; },
   async forget({ k }) { OPS.close({ k }); if (!TITLES[k]) throw new Error('bilinmeyen hesap'); await part(k).clearStorageData(); await part(k).clearCache(); return null; },

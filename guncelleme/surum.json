@@ -1,9 +1,12 @@
 {
- "surum": "2.3.1",
+ "surum": "2.4.0",
  "taban": 2,
- "sha256": "7f9e170f4419942e1f698dc2510ef3457d52352267e015ee103a4ce84ae56f3b",
- "boyut": 743715,
+ "sha256": "52b21f26e49fc27b6a1415eefe47483e219375cae8ef50ee9fbe36d2472d6bb6",
+ "boyut": 1272221,
  "notlar": [
-  "Küre artık sese göre hareket ediyor: GAMM konuşurken onun sesine, sen konuşurken seninkine"
+  "Uyandırma sözü: duymadan hiçbir sese cevap vermez, sözü sen seçersin",
+  "Hatırlatıcı, alarm ve GAMM'ın seni araması",
+  "Oyun modu: yalnızca önde tam ekran duran oyunu sayar",
+  "Pencereyi kapatınca arka planda çalışmaya devam eder"
  ]
 }

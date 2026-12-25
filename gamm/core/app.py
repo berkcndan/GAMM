@@ -18,6 +18,7 @@ from ..memory.profile import Profile
 from ..voice.session import VoiceSession
 from ..voice.stt import GroqWhisper, LocalWhisper, Stt
 from ..voice.tts import LocalTts
+from ..voice.uyan import Wake, valid
 from .approvals import Approvals
 from .bus import Bus
 from .config import KEYS, Config
@@ -58,6 +59,7 @@ class App:
         self.hellos: dict[str, Callable[[], Any]] = {}
         basics.register(self)
         self.tts = LocalTts(cfg)
+        self.wake = Wake(self.prefs, self.bus)
         self.stt = Stt(cfg, LocalWhisper(cfg), GroqWhisper(cfg, self.gate, self.egress, self.approvals, self.assistant.recent_for))
         self.keeper = Keeper(self.archive, self.profile, self.brain.local_text)
         self._bg: list[asyncio.Task] = []
@@ -120,7 +122,7 @@ class App:
             await asyncio.sleep(20)
 
     def voice(self) -> VoiceSession:
-        return VoiceSession(self.bus, self.stt, self.assistant.submit, self.assistant.cancel, lambda: self.assistant.last_reply, self.assistant.recent)
+        return VoiceSession(self.bus, self.stt, self.assistant.submit, self.assistant.cancel, lambda: self.assistant.last_reply, self.assistant.recent, self.wake, self.assistant.say)
 
     def health(self) -> list[dict]:
         """Temel sağlık: bileşen başına tek satır."""
@@ -139,7 +141,7 @@ class App:
         s = self.assistant.session
         return {"session": s, "messages": self.archive.messages(s, 200) if s else [], "prefs": self.prefs.value,
                 "choices": CHOICES, "privacy": self.gate.snapshot(), "brain": self.brain.status(),
-                "approvals": self.approvals.pending(), "health": self.health(), "tts": self.tts.problem() is None,
+                "approvals": self.approvals.pending(), "health": self.health(), "tts": self.tts.problem() is None, "wake": self.wake.view(),
                 **{k: fn() for k, fn in self.hellos.items()},
                 "persona": {"value": self.persona.value, "sliders": SLIDERS, "presets": {k: v["label"] for k, v in PRESETS.items()}}}
 
@@ -224,7 +226,11 @@ class App:
         return self.persona.update(d)
 
     async def cmd_prefs__set(self, d):
-        return self.prefs.update(d)
+        if "wake_phrase" in d:
+            d = {**d, "wake_phrase": valid(d["wake_phrase"])}
+        v = self.prefs.update(d)
+        self.wake.report()
+        return v
 
     async def cmd_privacy__view(self, d):
         return {"privacy": self.gate.snapshot(), "audit": self.gate.audit(), "permissions": self.perms.table(),

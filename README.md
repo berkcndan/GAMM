@@ -94,3 +94,12 @@ Tarayıcı testleri Playwright, paketleme `makensis` ve `npm` ister. Yapı ve ku
 ## Kullanılan açık kaynaklar
 
 Electron ve Chromium (MIT, BSD), Python (PSF), three.js (MIT) ve Natural Earth haritası (kamu malı) pakettedir. İsteğe bağlı inenler: Whisper (MIT), sherpa-onnx (Apache-2.0), Piper “fettah” sesi (ses verisi CC0), espeak-ng verisi (GPL-3.0), MediaPipe (Apache-2.0), Tesseract (Apache-2.0). WhatsApp sayfa seçicileri webcli (MIT) ve YapYap projelerinin bulgularıyla karşılaştırıldı. Telemetri, iz döngüsü, beceri ve ajan kalıpları OpenJarvis'ten (Apache-2.0) esinlenerek yeniden yazıldı. halilozat/jarvis deposunun lisansı olmadığı için kodu kullanılmadı; yalnızca davranış fikirleri alındı.
+
+## Uyandırma, hatırlatıcı ve arama
+
+- **Uyandırma sözü:** Panel > GAMM > Uyandırma sözü. Mikrofon açıkken söz duyulmadan hiçbir şeye cevap verilmez; Türkçe konuşma ve dinleme kurulu olmalı. İki üç kelimelik söz seç, tek kelime çoğu zaman duyulmaz.
+- **Hatırlatıcı:** `20 dakika sonra ocağı hatırlat`, `her gün sabah 8'de ilacımı hatırlat`.
+- **Arama:** `yarın 9'da beni ara: toplantı`, `Ece yazınca beni ara`. Önce bilgisayarda çalar; açılmazsa ve bağladıysan telefona [ntfy](https://ntfy.sh) bildirimi gider. Bu gerçek bir telefon araması değildir.
+- **Oyun modu:** yalnızca önde ve tam ekran duran oyunu sayar.
+
+`gamm/voice/silero_vad.onnx`: [Silero VAD](https://github.com/snakers4/silero-vad), MIT lisansı.

@@ -25,9 +25,9 @@ gamm-v2/
       profil.py · beceri.py       çalışma profilleri · SKILL.md kataloğu
       debate.py · games.py · simulate.py · selfedit.py
     memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · iz.py (öğrenme döngüsü)
-    voice/             session.py · stt.py · tts.py · baglam.py (hitap ve kelime onarımı)
+    voice/             session.py · stt.py · tts.py · uyan.py (uyandırma sözü) · baglam.py (hitap ve kelime onarımı)
     eye/               world.py · curiosity.py · room.py · canli.py · brifing.py · ajan.py
-    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · doktor.py · kurulum.py · common.py
+    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
     beceriler/         paketteki hazır beceriler (*.md)
     ui/                index.html · app.css · data/world.json · vendor/three
       js/              çekirdek arayüz · stages/ (ekranlar) · games/ (motorlar)
@@ -69,6 +69,10 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `debate.turn` | id, n, side, text | Tartışmada sıradaki söz hazır |
 | `debate.done` | id, text | Tartışma bitti ya da neden durdu |
 | `update.changed` | now, new, state | Yeni sürüm bulundu ya da güncelleme ilerledi |
+| `wake.changed` | on, awake, game | Uyandırma ya da oyun modu durumu |
+| `remind.changed` | | Hatırlatıcı listesi değişti |
+| `remind.due` | id, text, kind | Hatırlatma zamanı ya da gelen arama |
+| `remind.closed` | id | Arama kapandı |
 | `setup.progress` | part, text, state | Yerel model kurulumu: run, done, error |
 | `self.changed` | id, status | Yama atölyesinde durum değişti |
 | `state.changed` | state | idle, listening, thinking, speaking, scanning, alert |
@@ -198,6 +202,9 @@ Arka plan işleri (özetleme) yalnızca Ollama kullanır ve asla onay istemez.
 | Telemetri ve iz | İkisi de metin tutmaz. Öneri en az 3 tekrar ve 0,6 ortalama puan ister; uygulamak kullanıcı onayıdır |
 | Beceriler | Yetki vermez, yalnızca yönerge ve araç önerisi taşır. Kaydetmeden önce tam metin gösterilir |
 | Güncelleme | GitHub deposundan, izinle denetlenir. Paket özeti doğrulanır, ayrı klasörde boş veriyle sınanır, yeniden başlatmada yerleştirilir. Yeni sürüm açılamazsa eskisi kendiliğinden geri gelir |
+| Uyandırma sözü | Uykuda önce insan sesi aranır, döküm yalnızca yerelde yapılır, söz yoksa metin hiçbir yere yazılmadan atılır. Bulut motoru uykuda kullanılmaz |
+| Oyun modu | Yalnızca öndeki tam ekran pencere ve bilinen oyun klasörü ya da kullanıcının listesi; 8 saniye sabit kalmalı |
+| Arama | Önce bilgisayarda çalar; açılmazsa ntfy bildirimi. İçerik varsayılan olarak gönderilmez, kişi mesajı içeriği hiç gönderilmez |
 | MCP | Her başlatma komutu onaylanır; anahtarlar ortamdan silinir; dönen metin yabancı veridir. Kilit açılınca durdurulur |
 | Ajanlar | Arka planda onay sormaz: izni yoksa çalışmaz ve nedenini yazar. Yalnızca yeni bulguyu bildirir |
 | Simülasyon | Model yalnızca taslak kurar. Formüller aritmetikle sınırlıdır; aynı tohum aynı sonucu verir. Sayı senin cümlende geçmiyorsa “varsayım”dır |

@@ -40,6 +40,7 @@ DESTS: dict[str, frozenset[str]] = {
     "discord": frozenset({"discord.com", "gateway.discord.gg"}),
     "whatsapp": frozenset({"web.whatsapp.com"}),
     "instagram": frozenset({"www.instagram.com"}),
+    "ntfy": frozenset({"ntfy.sh"}),
     "guncelleme": frozenset({"raw.githubusercontent.com"}),
     "openmeteo": frozenset({"api.open-meteo.com"}),
     "tcmb": frozenset({"www.tcmb.gov.tr"}),

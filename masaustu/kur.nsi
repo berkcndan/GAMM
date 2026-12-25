@@ -66,6 +66,7 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
   Delete "$SMPROGRAMS\GAMM.lnk"
   Delete "$DESKTOP\GAMM.lnk"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "GAMM"
   DeleteRegKey HKCU "${KAYIT}"
   MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Sohbetlerin, notların ve ayarların da silinsin mi?" /SD IDNO IDNO kalsin
   RMDir /r "$APPDATA\GAMM"

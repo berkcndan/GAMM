@@ -1,6 +1,6 @@
 [project]
 name = "gamm"
-version = "2.3.1"
+version = "2.4.0"
 requires-python = ">=3.11"
 dependencies = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "httpx>=0.27"]
 [project.optional-dependencies]
@@ -14,7 +14,7 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["gamm*"]
 [tool.setuptools.package-data]
-gamm = ["ui/**/*", "bridges/*.js", "beceriler/*.md"]
+gamm = ["ui/**/*", "bridges/*.js", "beceriler/*.md", "voice/*.onnx"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]

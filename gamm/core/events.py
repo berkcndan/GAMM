@@ -52,6 +52,10 @@ EVENTS: dict[str, Spec] = {
     "debate.turn": Spec(("id", "n", "side", "text"), "Tartışmada bir tur hazır"),
     "debate.done": Spec(("id", "text"), "Tartışma bitti: özet ya da neden durduğu"),
     "update.changed": Spec(("now", "new", "state"), "Yeni sürüm bulundu ya da güncelleme ilerledi"),
+    "wake.changed": Spec(("on", "awake", "game"), "Uyandırma ya da oyun modu durumu değişti"),
+    "remind.changed": Spec((), "Hatırlatıcı listesi ya da arama ayarı değişti"),
+    "remind.due": Spec(("id", "text", "kind"), "Hatırlatma zamanı geldi ya da GAMM arıyor"),
+    "remind.closed": Spec(("id",), "Arama kapandı"),
     "setup.progress": Spec(("part", "text", "state"), "Yerel model kurulumu ilerledi: run | done | error"),
     "self.changed": Spec(("id", "status"), "Yama atölyesinde durum değişti"),
     # sistem

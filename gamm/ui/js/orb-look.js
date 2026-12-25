@@ -14,4 +14,4 @@ export function bands(bins, rate) {
 }
 // Kare hızından bağımsız yumuşatma: 30 ve 144 fps'te aynı süre.
 export const ease = (from, to, dt, tau = .25) => to + (from - to) * Math.exp(-dt / tau);
-export const targetFps = (state, docked, hidden) => (hidden ? 0 : state === 'idle' ? 30 : docked ? 30 : 60);
+export const targetFps = (state, docked, hidden, game = false) => (hidden || game ? 0 : state === 'idle' ? 30 : docked ? 30 : 60);

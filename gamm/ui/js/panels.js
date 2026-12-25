@@ -2,6 +2,7 @@
 import { seal, unseal } from './tasima.js';
 import { $, btn, el, seg, toast } from './dom.js';
 import { call, on } from './net.js';
+import { uyan } from './panel-uyan.js';
 import { privacy } from './panel-privacy.js';
 import { bridges, people } from './panel-people.js';
 
@@ -21,6 +22,7 @@ export function init(c) {
     if (same && t && m) { t.textContent = p.text; m.style.width = `${p.percent || 0}%`; } else refresh(['gamm']);
     if (p.state !== 'run') { toast(p.text); act(call('setup.view').then((d) => { ctx.tts.core.ready = d.tts; })); }
   });
+  on('remind.changed', () => refresh(['gamm']));
   on('update.changed', setUpdate); $('update').onclick = () => show('gamm');
   on('people.changed', () => refresh(['kisiler'])); on('bridge.status', () => refresh(['kopruler']));
 }
@@ -102,7 +104,7 @@ const TABS = {
       ...Object.entries(p.sliders).map(([k, label]) => el('label.slide', {}, label, el('input', { type: 'range', min: 0, max: 100, step: 5, value: v[k], onchange: (e) => set({ [k]: +e.target.value }) }))),
       el('h3', {}, 'Sınırlar'), area,
       el('h3', {}, 'Ses'), seg([[true, 'Cevapları oku'], [false, 'Sessiz']], s.speak, (speak) => pref({ speak })), el('div', { style: 'height:8px' }), seg([[true, 'Altyazı açık'], [false, 'Altyazı kapalı']], s.subtitle, (subtitle) => pref({ subtitle })),
-      ...(await setup(ctx)),
+      ...(await setup(ctx)), ...(await uyan(ctx, show)),
       ...row('Küre çekirdeği', 'core'), ...row('Halka', 'ring'), ...row('Hareket', 'motion'),
       el('h3', {}, 'Renk'), el('input', { type: 'color', value: s.color, 'aria-label': 'Renk', onchange: (e) => pref({ color: e.target.value }) }),
       el('h3', {}, 'Durum tepkisini dene'), seg([['idle', 'Bekleme'], ['listening', 'Dinleme'], ['thinking', 'Düşünme'], ['speaking', 'Konuşma'], ['scanning', 'Tarama'], ['alert', 'Uyarı']], null, ctx.demoState)];

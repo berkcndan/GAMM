@@ -28,14 +28,18 @@ def is_echo(heard: str, spoken: str) -> bool:
 class VoiceSession:
     def __init__(self, bus: Bus, stt: Stt, on_text: Callable[[str], Awaitable[None]],
                  on_stop: Callable[[], Awaitable[None]], spoken: Callable[[], str],
-                 recent: Callable[[], list[str]] = list):
+                 recent: Callable[[], list[str]] = list, wake=None, greet: Callable[[str], None] = lambda t: None):
         self.bus, self.stt, self.on_text, self.on_stop, self.spoken = bus, stt, on_text, on_stop, spoken
-        self.recent = recent
+        self.recent, self.wake, self.greet = recent, wake, greet
         self.utt: str | None = None
         self._buf = bytearray()
         self._early: asyncio.Task | None = None
         self._during_tts = False
         self._jobs: set[asyncio.Task] = set()
+
+    @property
+    def asleep(self) -> bool:
+        return self.wake is not None and not self.wake.awake
 
     def feed(self, pcm: bytes) -> None:
         if self.utt and len(self._buf) + len(pcm) <= MAX_BYTES:
@@ -44,10 +48,11 @@ class VoiceSession:
     def start(self, utt: str, during_tts: bool = False) -> None:
         self.cancel()
         self.utt, self._during_tts = utt, during_tts
-        self._state("listening")
+        if not self.asleep:
+            self._state("listening")
 
     def pause(self) -> None:
-        e = self.stt.pick()
+        e = self.stt.pick() if not self.asleep else None         # uykudayken önce insan sesi mi diye bakılır
         if self.utt and self._buf and e and e.speculative and not self._early:
             self._early = asyncio.create_task(e.transcribe(bytes(self._buf)))
             self._early.add_done_callback(lambda t: t.cancelled() or t.exception())
@@ -59,7 +64,7 @@ class VoiceSession:
 
     def cancel(self) -> None:
         self.resume()
-        if self.utt:
+        if self.utt and not self.asleep:
             self._state("idle")
         self.utt = None
         self._buf.clear()
@@ -75,14 +80,20 @@ class VoiceSession:
         self._buf.clear()
 
     async def _finish(self, utt: str, pcm: bytes, early: asyncio.Task | None, during_tts: bool) -> None:
-        t0, text = time.monotonic(), ""
+        t0, text, asleep = time.monotonic(), "", self.asleep
         try:
             engine = self.stt.pick()
+            if asleep:                                       # uyurken bulut ASLA: yalnızca yerel motor, yalnızca insan sesi
+                engine = self.stt.engines[0]
+                if engine.problem():
+                    raise SttError("Uyandırma sözü için Panel > GAMM bölümünden Türkçe konuşma ve dinleme'yi kur.")
+                if not await asyncio.to_thread(self.wake.human, pcm):
+                    pcm = b""
             if early:
                 text = await early
             elif engine and pcm:
                 text = await engine.transcribe(pcm)
-            elif not engine:
+            elif not engine and not asleep:
                 raise SttError("Ses tanıma hazır değil: " + (self.stt.problem() or ""))
         except Exception as e:
             self.bus.publish("voice.error", {"message": str(e) or type(e).__name__}, src="voice")
@@ -92,13 +103,19 @@ class VoiceSession:
             text = ""
         if text:
             text = repair(text, self.recent())
+        if self.wake is not None and self.wake.on:
+            kind, text = self.wake.hear(text) if text else ("devam" if not asleep else "yok", "")
+            if kind == "uyandi" and not text:
+                self.greet(self.wake.hello())
+            elif kind == "uyu":
+                self.greet("İyi dinlenmeler efendim.")
         self.bus.publish("voice.final", {"utt": utt, "text": text, "ms": round((time.monotonic() - t0) * 1000)}, src="voice")
         if STOP.fullmatch(text):
             await self.on_stop()
             self._state("idle")
         elif text:
             await self.on_text(text)
-        else:
+        elif not asleep:
             self._state("idle")
 
     def _state(self, s: str) -> None:

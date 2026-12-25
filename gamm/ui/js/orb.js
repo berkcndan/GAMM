@@ -65,7 +65,7 @@ export class Orb {
   setState(s) { this.state = STATES[s] ? s : 'idle'; }
   _loop(ms) {
     requestAnimationFrame(this._loop);
-    const fps = targetFps(this.state, this.docked, document.hidden), dt = Math.min((ms - this.last) / 1000, .1);
+    const fps = targetFps(this.state, this.docked, document.hidden, this.game), dt = Math.min((ms - this.last) / 1000, .1);
     if (!fps || this.lost || dt < 1 / fps - .003) return;
     this.last = ms;
     const s = STATES[this.state], k = this.calm ? .35 : 1, n = this.now;

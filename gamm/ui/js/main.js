@@ -6,6 +6,7 @@ import { CoreVoice, Tts } from './tts.js';
 import { Voice } from './voice.js';
 import * as stage from './stage.js';
 import { Hands } from './hands.js';
+import { Arama } from './arama.js';
 import { Altyazi } from './altyazi.js';
 
 const B = document.body.dataset;
@@ -15,13 +16,13 @@ let orb = null, live = null, session = null, core = 'idle', approvals = [], last
 // ---------- durum: çekirdek + yerel ses + kamera tek yerde birleşir ----------
 const altyazi = new Altyazi();
 const tts = new Tts({ core: new CoreVoice(net.call), onLine: (l) => altyazi.show(l) });
-let demo = null;
+let demo = null, wake = { on: false, awake: true, game: false, phrase: '' };
 function paint() {
   document.body.classList.toggle('asking', approvals.length > 0);
-  const s = demo || (core === 'alert' ? 'alert' : voice.vad.active && voice.on ? 'listening' : tts.speaking ? 'speaking' : core === 'idle' && live ? 'thinking' : core);
+  const s = demo || (core === 'alert' ? 'alert' : voice.vad.active && voice.on && wake.awake ? 'listening' : tts.speaking ? 'speaking' : core === 'idle' && live ? 'thinking' : core);
   B.state = s; orb?.setState(s);
   document.body.classList.toggle('busy', !!live);
-  $('status').textContent = !net.online ? 'Çekirdeğe bağlanılıyor…' : { listening: 'Dinliyorum', thinking: 'Düşünüyorum', speaking: '', scanning: 'Tarıyorum', alert: '', idle: voice.on ? 'Konuşabilirsin' : '' }[s];
+  $('status').textContent = !net.online ? 'Çekirdeğe bağlanılıyor…' : { listening: 'Dinliyorum', thinking: 'Düşünüyorum', speaking: '', scanning: 'Tarıyorum', alert: '', idle: !voice.on ? '' : wake.awake ? 'Konuşabilirsin' : `Uykuda. “${wake.phrase}” de` }[s];
 }
 ctx.demoState = (s, ms = 3500) => { demo = s; paint(); clearTimeout(ctx.demoT); ctx.demoT = setTimeout(() => { demo = null; paint(); }, ms); };
 
@@ -33,7 +34,7 @@ async function startOrb() {
       onLost: () => { B.orb = 'css'; report('orb', false, 'WebGL bağlamı kayboldu'); },
       onBack: () => { B.orb = 'gl'; report('orb', true); },
     });
-    orb.sound = () => (tts.speaking ? tts.sound() : voice.on && voice.vad.active ? [orb.level * .7, orb.level, orb.level * .6] : null);
+    orb.sound = () => (tts.speaking ? tts.sound() : voice.on && wake.awake && voice.vad.active ? [orb.level * .7, orb.level, orb.level * .6] : null);
     B.orb = 'gl'; orb.setLook({ core: 'kure', ring: 'halka', color: '#ff9d5c', ...ctx.prefs }); paint();
   } catch (e) { orb = null; B.orb = 'css'; console.warn('3B küre yok, sade küre kullanılıyor:', e.message); report('orb', false, e.message); }
 }
@@ -115,6 +116,8 @@ net.on('chat.done', (d, ev) => {
 });
 net.on('route.decided', (d, ev) => { lastRoute = { ...d, corr: ev.corr }; chip(); });
 net.on('state.changed', (d) => { core = d.state; paint(); if (d.state === 'alert') setTimeout(() => { if (core === 'alert') { core = 'idle'; paint(); } }, 4000); });
+const setWake = (w) => { wake = w; voice.asleep = !w.awake; if (orb) orb.game = w.game; document.body.classList.toggle('oyunda', w.game); paint(); };
+net.on('wake.changed', setWake);
 net.on('voice.error', (d) => toast(d.message));
 net.on('agent.report', (d) => { if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification(d.title, { body: d.text, silent: true }); });
 net.on('settings.changed', (d) => { if (d.what === 'mode') panels.refreshGamm(); });
@@ -157,6 +160,7 @@ ctx.applyPrefs = (p) => { ctx.prefs = p; document.documentElement.style.setPrope
 ctx.applyPersona = () => { tts.rate = .95 + ctx.persona.value.pace / 400; };
 ctx.hasVoice = () => !!tts.core.ready || !!tts.voice;
 net.on('hello', (d) => {
+  if (d.wake) setWake(d.wake);
   if (d.update) panels.setUpdate(d.update);
   ctx.mode = d.mode; ctx.choices = d.choices; tts.core.ready = !!d.tts; ctx.persona = d.persona; locked = d.privacy.lock; approvals = d.approvals;
   $('approval').dataset.id = ''; ctx.applyPrefs(d.prefs); ctx.applyPersona(); ctx.applyBrain(d.brain); ctx.loadChat(d.session, d.messages); drawApproval(); paint();
@@ -166,7 +170,7 @@ net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
 net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });
 $('route').onclick = () => panels.show('gizlilik');
 
-panels.init(ctx); stage.init(ctx);
+panels.init(ctx); stage.init(ctx); new Arama(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
 new ResizeObserver(() => { stream.scrollTop = stream.scrollHeight; }).observe(stream);
 net.connect();
 startOrb();
