@@ -1,13 +1,12 @@
 {
- "surum": "2.9.0",
+ "surum": "2.10.0",
  "taban": 2,
- "sha256": "7d11ef71e4b723975b54a80d3c57a9f3248fb6f6e6350ed85c47ce7bad93aef8",
- "boyut": 4754312,
+ "sha256": "bf55d7897ec51be1f6d186db8ac9fd9037f5a724a60e6c2b1cdd873e145dd5f9",
+ "boyut": 4774264,
  "notlar": [
-  "Elle kontrol: menüde gez, savurarak kaydır, “elle fareyi aç” deyince bütün bilgisayarda fare",
-  "Eski el efektleri kalktı; yerine parmakları izleyen ince renkli oklar geldi",
-  "3B atölye: elinle tut, büyüt, çevir, havada çiz; “3b kırmızı araba yap” de",
-  "“Elimde ne var”: özelliklerini ve tahmini fiyatını söyler",
-  "“Ben uyuyorum” de: gece yeni sürüm çıkarsa kendini günceller"
+  "Kamerayla 3B tarama: “bunu tara” de, nesneyi bir tur çevir, renkli 3B modeli çıksın (STL indirilebilir)",
+  "Ekran komutları: “barış manço videosunu aç”, “abone ol'a tıkla”, “ikinci videoya tıkla”, “aşağı kaydır”, “geri dön”",
+  "Satın alma, silme ve gönderme düğmeleri her seferinde onay ister",
+  "Oyun görevi söylersen rehber videosunu açar"
  ]
 }

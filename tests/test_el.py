@@ -108,3 +108,20 @@ async def test_held_object_is_read_and_price_is_bounded(make, monkeypatch):
     assert eldeki.clean({"nesne": "", "fiyat": {"en_az": "x"}}) == {"name": "", "sure": "dusuk", "price": None, "features": [], "search": ""}
     for t in ("elimde ne var", "bu ne kadar", "elimdekinin fiyatı ne"):
         assert app.tools.match(t)[0].name == "elimde_ne_var", t
+
+
+async def test_scanned_mesh_is_kept_and_checked(make):
+    import base64
+    app = await make()
+    e = lambda n: base64.b64encode(bytes(n)).decode()
+    good = {"pos": e(18), "col": e(9), "idx": e(12)}
+    i = await app.commands["shape.mesh_put"](good)
+    assert await app.commands["shape.mesh_get"]({"id": i}) == good
+    assert sekil.clean([{"t": "tarama", "id": i}])[0]["id"] == i and not sekil.clean([{"t": "tarama", "id": "../../x"}])
+    for bad in ({**good, "col": e(6)}, {**good, "pos": "!"}, {}):
+        with pytest.raises(ValueError):
+            await app.commands["shape.mesh_put"](bad)
+    with pytest.raises(ValueError):
+        await app.commands["shape.mesh_get"]({"id": "../sekil"})
+    for t in ("bunu tara", "kamerayla tara", "bunu 3b tara", "elimdekinin 3d modelini çıkar"):
+        assert app.tools.match(t)[0].name == "nesne_tara", t

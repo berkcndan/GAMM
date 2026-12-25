@@ -34,6 +34,8 @@ ACTIONS: dict[str, Action] = {
     "pc.volume":      Action("Ses ve medya", "allow", "allow", "ask"),
     "pc.app":         Action("Uygulama/pencere yönet", "allow", "ask", "deny"),
     "pc.mouse":       Action("Elle fare ve kaydırma", "allow", "deny", "deny"),
+    "pc.click":       Action("Söylediğin düğmeye tıkla", "allow", "deny", "deny"),
+    "pc.click.risk":  Action("Satın alma, silme, gönderme düğmesine bas", "ask", "deny", "deny", floor="ask"),
     "pc.command":     Action("Komut çalıştır", "ask", "ask", "deny", floor="ask"),
     "screen.read":    Action("Ekranı oku", "allow", "ask", "deny"),
     "world.write":    Action("Haritaya işaret koy", "allow", "allow", "ask"),
