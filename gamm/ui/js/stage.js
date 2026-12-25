@@ -1,0 +1,43 @@
+// Sahne: dünya, oda, merak penceresi, simülasyon, tartışma, oyun. Aynı anda tek sahne; kod ancak açılınca yüklenir.
+import { $, el, toast } from './dom.js';
+import { kare } from './kare.js';
+
+export const STAGES = {
+  brifing: ['Aydınlat beni', 'Günün görsel özeti'], dunya: ['Dünya', 'Olaylar, işaretler, tarama'], merak: ['Merak penceresi', 'Ekrandan bir bölge seç'], oda: ['3B oda', 'Kamera ve cihaz yerleşimi'],
+  sim: ['Simülasyon', 'Varsayımlarla dene'], tartisma: ['Tartışma', 'Kısa, sesli turlar'], uzay: ['Uzay', 'Gezegenleri elinle fırlat'], oyun: ['Oyunlar', 'Satranç ve oyun öğretmeni'], ajan: ['Beceriler ve ajanlar', 'Zamanlı özet, izleme, MCP'], atolye: ['Yama atölyesi', 'GAMM’ı güvenle geliştir'], durum: ['Sorun gider', 'Denetim ve kullanım'],
+};
+let current = null, close_ = null, gen = 0, ctx = null;
+export const name = () => current;
+export const api = () => close_?.api;
+
+export function init(c) {
+  ctx = c; $('stage-close').onclick = () => close();
+  const menu = $('menu'), plus = $('plus');
+  const toggle = (on) => { menu.hidden = !on; plus.setAttribute('aria-expanded', String(on)); };
+  plus.onclick = () => {
+    if (!menu.hidden) return toggle(false);
+    const w = ctx.prefer().widget ? kare(ctx) : el('button.kare-ac', { type: 'button', onclick: () => ctx.setPref({ widget: true }) }, 'Bilgi kutusunu göster');
+    menu.classList.toggle('kareli', ctx.prefer().widget); menu.replaceChildren(el('div.menu-liste', {}, ...Object.entries(STAGES).map(([id, [label, hint]]) => el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(id === current), onclick: () => { toggle(false); open(id); } }, label, el('small', {}, hint))),
+      el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(ctx.hands.on), onclick: () => { toggle(false); ctx.hands.toggle(); } }, 'El takibi', el('small', {}, ctx.hands.on ? 'Açık' : 'Kamerayla işaret et'))), w);
+    toggle(true); menu.querySelector('button').focus();
+  };
+  ctx.redrawMenu = () => { if (!menu.hidden) { menu.hidden = true; plus.click(); } }; ctx.on('live.changed', () => menu.querySelector('.kare')?.refresh());
+  addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !plus.contains(e.target)) toggle(false); });
+}
+export async function open(id, arg) {
+  if (!STAGES[id]) return;
+  if (id === current) return close_?.api?.show?.(arg);
+  close(); const g = ++gen; current = id;
+  const root = $('stage-root'); root.replaceChildren(el('p', { style: 'padding:60px 24px' }, 'Açılıyor…')); $('stage').hidden = false; document.body.classList.add('staged'); document.body.dataset.stage = id; ctx.onStage();
+  try {
+    const m = await import(`./stages/${id}.js`);
+    if (g !== gen) return;
+    root.replaceChildren(); close_ = (await m.default(root, ctx, arg)) || (() => {});
+    if (g !== gen) { close_(); close_ = null; }
+  } catch (e) { if (g === gen) { console.error(e); close(); toast(`${STAGES[id][0]} açılamadı: ${e.message}`); } }      // sahne çökerse asistan sürer
+}
+export function close() {
+  gen++; if (!current) return;
+  try { close_?.(); } catch (e) { console.error(e); }
+  close_ = null; current = null; $('stage-root').replaceChildren(); $('stage').hidden = true; document.body.classList.remove('staged', 'wide'); delete document.body.dataset.stage; ctx.onStage();
+}

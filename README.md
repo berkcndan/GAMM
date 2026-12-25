@@ -1,1 +1,96 @@
-# GAMM
+# GAMM v2
+
+Bilgisayarında çalışan kişisel asistan. Verin, sen izin vermeden dışarı çıkmaz.
+
+## Kur
+
+1. [GAMM-Kur.exe](https://github.com/berkcndan/GAMM/raw/main/indir/GAMM-Kur.exe) dosyasını indirip çalıştır. Kalan parçaları kendisi indirir, internetin açık olsun. Python ya da başka bir şey gerekmez, yönetici izni istemez.
+2. Windows “bilinmeyen yayıncı” uyarısı verebilir, çünkü dosya ücretli bir sertifikayla imzalı değil: **Ek bilgi > Yine de çalıştır**.
+3. Masaüstündeki **GAMM** simgesiyle aç. `Ctrl+Alt+G` pencereyi öne getirir ya da küçültür, `F11` tam ekran yapar.
+4. Bir model bağla (en az biri):
+   - **Groq** ya da **Gemini**: Panel > Gizlilik bölümüne API anahtarını yapıştır.
+   - **Ollama** (yerel): [ollama.com](https://ollama.com) üzerinden kur, sonra `ollama pull gemma3:4b` çalıştır.
+
+Ses, ekrandan yazı okuma ve el takibi için **Panel > GAMM > Yerel özellikler** bölümünde **Kur** düğmesine bas.
+
+**Güncelleme:** bir kez kurman yeter. Panel > GAMM > **Denetle** deyip “Her zaman” izni ver; yeni sürüm çıkınca üstte “Güncelleme var” görünür, **Güncelle** düğmesi üstüne kurup yeniden açar. Sohbetlerin ve ayarların durur; yeni sürüm açılamazsa eskisi geri gelir. Yama atölyesiyle kendi yaptığın kod değişiklikleri ise silinir. Kaldırmak için Windows Ayarlar > Uygulamalar.
+
+## Neler söyleyebilirsin?
+
+| | |
+|---|---|
+| Hafıza | `not al: süt` · `karar: açılış cuma` · `hatırla: kahve sevmem` · `unut: kahve` |
+| Harita | `haritada İzmir'i göster` · `İzmir'e işaret koy: tatil` · `İzmir çevresini tara` |
+| Bilgisayar | `sesi kıs` · `Spotify'ı aç` · `bilgisayar nasıl` · `komut: ipconfig` (her seferinde onay ister) |
+| Discord | `discord genel özetle` · `discord genel yaz: geliyorum` (her seferinde onay ister) |
+| Mesajlar | `whatsapp kim yazmış` · `whatsapp Ece özetle` · `whatsapp Ece nasıl biri` · `instagram deniz yaz: harika` (her seferinde onay ister) |
+| Canlı bilgi | `aydınlat beni` · `dolar kaç` · `Ankara'da hava nasıl` · `gündemde ne var` |
+| Ajanlar | `her sabah 8:30 özet ver` · `dolar 50 geçince haber ver` · `hızlı tren haberlerini izle` |
+| Beceriler | `beceriler` · `#karar-analizi …` · `araştırma moduna geç` |
+| Ekranlar | `satranç oynayalım` · `tavla oynamayı öğret` · `tartış: …` · `simüle et: …` · `odayı aç` |
+| Diğer | `kamerayı aç` · `saat kaç` · `dur` · `gizli mod` · `kendine şunu ekle: …` |
+
+Hepsi yazıyla ve sesle çalışır. Diğer ekranlar **+** menüsündedir. `Esc` cevabı keser ya da ekranı kapatır.
+
+## Köprüler
+
+**Discord:** [Geliştirici sayfasında](https://discord.com/developers/applications) kendi botunu oluştur, **Message Content Intent** ayarını aç, botu sunucuna davet et. Anahtarı Panel > Köprüler'e yapıştır ve dinlenecek kanalları seç.
+
+**WhatsApp ve Instagram:** Panel > Köprüler > **Bağlan**. GAMM ayrı bir penceresinde gerçek siteyi açar. WhatsApp'ta QR kodunu telefonundan okutursun, Instagram'da orada giriş yaparsın; GAMM şifreni görmez. Oturum hatırlanır.
+
+- **Özetle, taslak yaz, gönder:** gönderim her seferinde metni gösterip onay ister.
+- **Nasıl biri?** Seçtiğin sohbetteki son 220 mesaja kadar okur; konuşma tarzını, neye önem verdiğini ve ona nasıl yazmanın iyi gideceğini çıkarır. Her yorumda kaç mesaja dayandığı yazar. Sonuç Kişiler sekmesine kaydedilir, mesajlar kaydedilmez.
+- **Risk:** iki site de otomasyonu yasaklar; hesabın kısıtlanabilir ya da kapatılabilir. GAMM bu yüzden yalnızca istediğin sohbeti açar, toplu mesaj atmaz.
+- Sohbet açılınca karşı tarafta “okundu” görünebilir. “Kim yazmış” sorusu sohbet açmaz.
+- Pencereyi kapatınca gizlenir, bağlantı sürer. Kesmek için Köprüler'de **Kapat** de. Sesli mesaj ve fotoğraf içerikleri okunmaz.
+- Bağlanmak istemezsen aynı yerden dışa aktarılmış sohbet dosyası da yükleyebilirsin.
+
+## Canlı bilgi kutusu
+
+**+** menüsünün yanında açılır: hava, USD/TRY, EUR/TRY, manşetler ve son notun. **Canlı veriyi aç** deyince Open-Meteo, TCMB ve haber sitelerine bağlanır; giden tek bilgi seçtiğin şehrin yaklaşık konumudur. Anahtar istemez. Veri çekilemezse son bilinen değer “Güncellenemedi” notuyla kalır. **Demo göster** internetsiz örnek veri açar.
+
+## El hareketleri
+
+Avucunu aç: mühür ve alev. Yumruğunu birden aç: dalga. Çimdik: tut, sürükle, **Uzay** ekranında gezegeni fırlat. Başparmak (1 sn): aydınlat beni. Zafer (0,9 sn): mikrofon. Yumruk (1,6 sn): sustur. Yenisini eklemek için `gamm/ui/js/kontroller.js` dosyasına bir satır yaz. Onaylar elle verilemez.
+
+## Başka bilgisayarda sürdürmek
+
+Panel > Arşiv > **Başka cihazda sürdür**: açık sohbeti parolanla şifreli tek dosyaya çevirir. Diğer bilgisayarda aynı yerden aç. GAMM ağa kapı açmadığı için iki cihaz kendiliğinden eşitlenmez.
+
+## Gizlilik
+
+- Buluta gidecek her veri türü için ayrı izin istenir. Cevap vermezsen “hayır” sayılır.
+- Panel > Gizlilik > **Dışarıya kapat**: hiçbir şey çıkmaz, yalnızca Ollama kullanılır.
+- Neyin ne zaman gittiği aynı paneldeki çıkış defterinde görünür.
+- Verin `%APPDATA%\GAMM` klasöründedir. Yedeklemek için kopyala.
+- Uygulama penceresi internete hiç çıkamaz; dışarıya yalnızca izin kapısından geçen istekler ve senin açtığın WhatsApp/Instagram pencereleri gider.
+
+## Sorun olursa
+
+| Belirti | Çözüm |
+|---|---|
+| “Model kurulu değil” | Panel > Gizlilik bölümünde her modelin sorunu yazar |
+| Ses tanıma cümleyi yanlış yazıyor | Mikrofona yaklaş, gürültüyü azalt |
+| WhatsApp/Instagram “okuyamadım” diyor | Site görünümünü değiştirmiş olabilir; düzeltilecek tek dosya `gamm/bridges/sayfa.js` |
+| El takibi durdu | Işığı artır |
+| Bir şey çalışmıyor | **+ > Sorun gider**: hepsini denetler, düzeltme yerine götürür |
+| GAMM açılmıyor | Çıkan penceredeki **Günlüğü aç** ile `gamm.log` dosyasına bak |
+
+## Geliştirici
+
+```
+pip install -e ".[ses,pc,hesap,test]"
+python -m gamm --kontrol
+pytest -q
+node --test "tests/js/*.mjs"
+node tests/e2e/arayuz.mjs
+node tests/e2e/sahneler.mjs
+ELECTRON=<electron> node tests/e2e/uygulama.mjs
+python3 masaustu/paketle.py <önbellek klasörü> GAMM-Kur.exe
+```
+
+Tarayıcı testleri Playwright, paketleme `makensis` ve `npm` ister. Yapı ve kurallar: [docs/MIMARI.md](docs/MIMARI.md)
+
+## Kullanılan açık kaynaklar
+
+Electron ve Chromium (MIT, BSD), Python (PSF), three.js (MIT) ve Natural Earth haritası (kamu malı) pakettedir. İsteğe bağlı inenler: Whisper (MIT), sherpa-onnx (Apache-2.0), Piper “fettah” sesi (ses verisi CC0), espeak-ng verisi (GPL-3.0), MediaPipe (Apache-2.0), Tesseract (Apache-2.0). WhatsApp sayfa seçicileri webcli (MIT) ve YapYap projelerinin bulgularıyla karşılaştırıldı. Telemetri, iz döngüsü, beceri ve ajan kalıpları OpenJarvis'ten (Apache-2.0) esinlenerek yeniden yazıldı. halilozat/jarvis deposunun lisansı olmadığı için kodu kullanılmadı; yalnızca davranış fikirleri alındı.

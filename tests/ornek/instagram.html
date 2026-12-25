@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Instagram</title><style>body{margin:0}main{display:flex;height:700px}[role=navigation]{width:360px}.t{height:72px;display:flex}.t img{width:44px;height:44px}#c{flex:1;display:flex;flex-direction:column}#h{height:70px}#s{height:480px;overflow-y:auto;display:flex;flex-direction:column}.r{display:flex}.b{font-weight:700}</style>
+<main role=main><div role=navigation aria-label="Thread list"></div><div id=c></div></main>
+<script>
+const P = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; window.sent = [];
+const D = { 'deniz.k': Array.from({ length: 24 }, (_, i) => [i % 4 === 3, `fotoğraf ${i} harika`]), 'Selin': [[false, 'selam']] };
+const list = () => { document.querySelector('[role=navigation]').innerHTML = Object.keys(D).map((n, i) => `<div role=button tabindex=0 class=t><img src="${P}"><div><span dir=auto class="${i ? 'b' : ''}">${n}</span><div><span dir=auto>son mesaj</span><span>· 2s</span></div></div></div>`).join(''); document.querySelectorAll('.t').forEach((e) => { e.onclick = () => show(e.querySelector('span').textContent); }); };
+function show(n) { history.pushState({}, '', '/direct/t/123/'); document.getElementById('c').innerHTML = `<div id=h><img src="${P}" width=40><h2><span dir=auto>${n}</span></h2><span dir=auto>Şimdi aktif</span></div><div data-pagelet="IGDMessagesList"><div id=s><div id=in></div></div></div><div contenteditable=true role=textbox aria-label="Mesaj"></div>`; fill(n);
+  document.querySelector('[role=textbox]').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const t = e.target.innerText.trim(); e.target.textContent = ''; window.sent.push([n, t]); D[n].push([true, t]); fill(n); } }; }
+function fill(n) { document.getElementById('in').innerHTML = D[n].map(([me, t]) => `<div><div><div class=r style="justify-content:${me ? 'flex-end' : 'flex-start'}"><div role=presentation><span><div dir=auto>${t}</div></span></div></div></div></div>`).join(''); const s = document.getElementById('s'); s.scrollTop = s.scrollHeight; }
+list();
+</script>

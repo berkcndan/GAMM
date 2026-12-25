@@ -1,0 +1,121 @@
+// GAMM masaüstü uygulaması. Python çekirdeğini gizli çalıştırır, arayüzü kendi penceresinde gösterir.
+// Çekirdekle stdin/stdout üzerinden konuşur (gamm/core/kabuk.py); uzaktan denetim portu açılmaz.
+const { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, nativeTheme, session, shell, globalShortcut } = require('electron');
+const { spawn } = require('node:child_process');
+const fs = require('node:fs'), net = require('node:net'), path = require('node:path'), readline = require('node:readline');
+
+const WIN = process.platform === 'win32', RES = process.resourcesPath, MARK = '@@GAMM ';
+const CODE = process.env.GAMM_KOD || path.join(RES, 'kod'), PYTHON = process.env.GAMM_PYTHON || path.join(RES, 'python', WIN ? 'python.exe' : 'bin/python3');
+const ICON = path.join(__dirname, WIN ? 'gamm.ico' : 'gamm.png'), LINKS = new Set(['wa.me', 'ig.me', 'www.instagram.com', 'instagram.com', 'console.groq.com', 'aistudio.google.com', 'ollama.com', 'github.com', 'discord.com', 'www.aa.com.tr', 'www.trthaber.com', 'www.ntv.com.tr', 'www.hurriyet.com.tr', 'www.sozcu.com.tr', 'www.cnnturk.com']);
+const UP = global.GAMM_GUNCELLEME || { state: '', ok() {}, pending: () => false, rollback: () => false };
+let main = null, core = null, url = '', quitting = false, logFile = null, tail = [];
+
+app.setName('GAMM'); if (WIN) app.setAppUserModelId('GAMM.Asistan');
+if (process.env.GAMM_KULLANICI) app.setPath('userData', process.env.GAMM_KULLANICI);
+nativeTheme.themeSource = 'dark'; Menu.setApplicationMenu(null);
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+for (const s of ['disable-component-update', 'disable-background-networking', 'disable-domain-reliability', 'no-pings']) app.commandLine.appendSwitch(s);      // Chromium kendi başına Google'a bağlanmasın
+app.on('session-created', (s) => { s.setSpellCheckerLanguages([]); s.setSpellCheckerEnabled(false); s.setSpellCheckerDictionaryDownloadURL('http://127.0.0.1:9/'); });      // yoksa açılışta sözlük indirir
+if (!app.requestSingleInstanceLock()) app.quit(); else { app.on('second-instance', raise); app.whenReady().then(start).catch(fail); }
+
+function raise() { if (!main) return; if (main.isMinimized()) main.restore(); main.show(); main.focus(); }
+function log(line) { tail.push(line); if (tail.length > 60) tail.shift(); logFile?.write(line + '\n'); }
+const own = (u) => { try { return new URL(u).origin === url; } catch { return false; } };
+const freePort = () => new Promise((ok, no) => { const s = net.createServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+
+async function start() {
+  const home = app.getPath('userData'), data = path.join(home, 'veri'); fs.mkdirSync(data, { recursive: true });
+  const lp = path.join(home, 'gamm.log'); try { if (fs.statSync(lp).size > 2e6) fs.renameSync(lp, lp + '.eski'); } catch {}
+  logFile = fs.createWriteStream(lp, { flags: 'a' }); if (UP.state) log(`güncelleme: ${UP.state}`); log(`--- ${new Date().toISOString()} GAMM ${app.getVersion()}`);
+  const port = await freePort(); url = `http://127.0.0.1:${port}`; guard();
+  main = new BrowserWindow({ width: 1280, height: 820, minWidth: 420, minHeight: 560, backgroundColor: '#0b0c0f', show: false, icon: ICON, title: 'GAMM', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false } });
+  main.once('ready-to-show', () => main.show()); main.on('closed', () => { main = null; app.quit(); }); main.on('page-title-updated', (e) => e.preventDefault());
+  main.webContents.setWindowOpenHandler(({ url: u }) => { try { const p = new URL(u); if (p.protocol === 'https:' && LINKS.has(p.hostname)) shell.openExternal(u); } catch {} return { action: 'deny' }; });
+  main.webContents.on('will-navigate', (e, u) => { if (!own(u)) e.preventDefault(); });
+  main.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') main.setFullScreen(!main.isFullScreen()); });
+  main.webContents.on('render-process-gone', (_, d) => { log(`arayüz düştü: ${d.reason}`); if (!quitting && main) main.loadURL(url); });
+  await main.loadFile(path.join(__dirname, 'acilis.html'));
+  globalShortcut.register('Control+Alt+G', () => (main?.isFocused() ? main.minimize() : raise()));
+  launch(port, data, home);
+  for (let i = 0; i < 480; i++) {
+    if (!core || quitting) return; try { if ((await fetch(url + '/health')).ok) { if (UP.pending()) { UP.ok(); log('güncelleme tamam'); } if (main) await main.loadURL(url); return; } } catch {}
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  fail(new Error('Çekirdek iki dakikada açılmadı.'));
+}
+
+function launch(port, data, home) {
+  const env = { ...process.env, GAMM_PORT: String(port), GAMM_DATA: data, GAMM_ENV: path.join(home, 'anahtarlar.env'), PYTHONUTF8: '1', PYTHONUNBUFFERED: '1', PYTHONNOUSERSITE: '1' };
+  for (const k of ['PYTHONHOME', 'PYTHONPATH', 'ELECTRON_RUN_AS_NODE']) delete env[k];
+  core = spawn(PYTHON, ['-m', 'gamm', '--uygulama'], { cwd: CODE, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+  core.on('error', fail); core.stdin.on('error', () => {});
+  readline.createInterface({ input: core.stdout }).on('line', (l) => (l.startsWith(MARK) ? serve(l) : log(l))); readline.createInterface({ input: core.stderr }).on('line', log);
+  core.on('exit', (c) => { core = null; log(`çekirdek kapandı (${c})`); if (!quitting) fail(new Error(`Çekirdek beklenmedik şekilde kapandı (${c}).`)); });
+}
+let failed = false;
+function fail(e) {
+  if (failed || quitting) return; failed = true; log(`HATA ${e.stack || e}`);
+  if (UP.pending()) { quitting = true; core?.kill(); setTimeout(() => { let ok = false; try { ok = UP.rollback(); } catch (x) { log(`geri alınamadı: ${x.message}`); } log(`yeni sürüm açılamadı, eskiye dönüş: ${ok}`); app.relaunch(); app.exit(); }, 1500); return; }      // bozuk güncelleme kendiliğinden geri alınır
+  const n = dialog.showMessageBoxSync({ type: 'error', title: 'GAMM', message: 'GAMM açılamadı', detail: `${e.message}\n\n${tail.slice(-8).join('\n')}`, buttons: ['Yeniden dene', 'Günlüğü aç', 'Kapat'], defaultId: 0, cancelId: 2, noLink: true });
+  if (n === 1) shell.showItemInFolder(path.join(app.getPath('userData'), 'gamm.log')); if (n === 0) app.relaunch(); app.quit();
+}
+
+// ---------- arayüz oturumu: yalnızca kendi adresi ----------
+function guard() {
+  const s = session.defaultSession, may = new Set(['media', 'display-capture', 'clipboard-read', 'clipboard-sanitized-write', 'notifications', 'fullscreen']);
+  s.setPermissionRequestHandler((wc, p, cb, d) => cb(own(d.requestingUrl || wc.getURL()) && may.has(p))); s.setPermissionCheckHandler((_, p, origin) => own(origin) && may.has(p));
+  s.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(file|data|blob|devtools):/.test(d.url) && !own(d.url.replace(/^ws:/, 'http:')) }));      // arayüz internete hiç çıkmaz
+  s.setDisplayMediaRequestHandler((_, cb) => pickScreen().then((v) => (v ? cb({ video: v }) : cb(null))).catch(() => cb(null)));
+}
+async function pickScreen() {
+  let src = [];
+  for (let i = 0; i < 8 && !src.length; i++) {                                             // liste ilk istekte bazen boş döner
+    if (i) await new Promise((r) => setTimeout(r, 250));
+    src = (await desktopCapturer.getSources({ types: ['window', 'screen'], thumbnailSize: { width: 320, height: 200 } }).catch(() => [])).filter((x) => x.name !== 'GAMM');
+  }
+  const w = new BrowserWindow({ parent: main, modal: true, width: 760, height: 560, backgroundColor: '#14161b', title: 'Pencere seç', icon: ICON, webPreferences: { sandbox: true, contextIsolation: true, preload: path.join(__dirname, 'secici-onyukleme.js') } });
+  return new Promise((ok) => {
+    const got = (e, id) => { if (e.sender === w.webContents) { ok(src.find((x) => x.id === id) || null); w.close(); } }; ipcMain.on('secildi', got);
+    w.on('closed', () => { ipcMain.off('secildi', got); ok(null); }); w.webContents.once('did-finish-load', () => w.webContents.send('kaynaklar', src.map((x) => ({ id: x.id, name: x.name, img: x.thumbnail.isEmpty() ? '' : x.thumbnail.toDataURL() })))); w.loadFile(path.join(__dirname, 'secici.html'));
+  });
+}
+
+// ---------- hesap pencereleri: çekirdeğin izin kapısından geçen istekler ----------
+const TITLES = { whatsapp: 'WhatsApp', instagram: 'Instagram' }, HOSTS = { whatsapp: /(^|\.)whatsapp\.com$/, instagram: /(^|\.)(instagram|facebook)\.com$/ }, wins = new Map(), KEYS = { Enter: { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' }, Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 } };
+const part = (k) => session.fromPartition(`persist:hesap-${k}`);
+const cdp = (k, m, p) => { const w = wins.get(k); if (!w) throw new Error('pencere kapalı'); return w.webContents.debugger.sendCommand(m, p); };
+async function run(k, expression) { const r = await cdp(k, 'Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description?.split('\n')[0] || 'sayfa hatası'); return r.result.value; }
+const OPS = {
+  async open({ k, url: u }) {
+    if (!TITLES[k] || !HOSTS[k].test(new URL(u).hostname)) throw new Error('bilinmeyen hesap'); if (wins.has(k)) return OPS.show({ k });
+    const s = part(k); s.setPermissionRequestHandler((_, p, cb) => cb(false)); s.setPermissionCheckHandler(() => false); s.removeAllListeners('will-download'); s.on('will-download', (e) => e.preventDefault());
+    s.setUserAgent(s.getUserAgent().replace(/ (?:gamm|GAMM|Electron)\/\S+/g, ''));                       // Electron adı görünürse WhatsApp Web “tarayıcı desteklenmiyor” diyip açılmıyor
+    const w = new BrowserWindow({ width: 1080, height: 760, title: `${TITLES[k]} · GAMM`, icon: ICON, backgroundColor: '#14161b', webPreferences: { session: s, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false } });
+    wins.set(k, w); w.on('page-title-updated', (e) => e.preventDefault());
+    w.on('close', (e) => { if (!quitting && wins.get(k) === w) { e.preventDefault(); w.hide(); } });      // kullanıcı kapatınca gizlenir; bağlantı sürer
+    w.webContents.on('render-process-gone', () => { if (wins.get(k) === w) { wins.delete(k); w.destroy(); tell({ event: 'closed', k }); } });
+    w.webContents.setWindowOpenHandler(({ url: x }) => { if (x.startsWith('https://')) shell.openExternal(x); return { action: 'deny' }; });
+    w.webContents.on('will-navigate', (e, x) => { if (!HOSTS[k].test(new URL(x).hostname)) { e.preventDefault(); if (x.startsWith('https://')) shell.openExternal(x); } });
+    try { await w.loadURL(u); w.webContents.debugger.attach('1.3'); await cdp(k, 'Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) { wins.delete(k); w.destroy(); throw e; }
+  },
+  js: ({ k, code }) => run(k, code),
+  async click({ k, code }) {
+    const p = await run(k, `(() => { const n = ${code}; if (!n) return null; n.scrollIntoView({ block: 'nearest' }); const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`); if (!p) return false;
+    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await cdp(k, 'Input.dispatchMouseEvent', { type, ...p, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }); return true;
+  },
+  type: ({ k, text }) => cdp(k, 'Input.insertText', { text }).then(() => null),
+  async key({ k, name }) { const n = name.replace('Shift+', ''), q = { ...KEYS[n], modifiers: name.startsWith('Shift+') ? 8 : 0 }; if (!KEYS[n]) throw new Error('bilinmeyen tuş'); await cdp(k, 'Input.dispatchKeyEvent', { type: 'keyDown', ...q }); await cdp(k, 'Input.dispatchKeyEvent', { type: 'keyUp', ...q }); return null; },
+  restart() { setTimeout(() => { app.relaunch(); app.quit(); }, 300); return null; },
+  show({ k }) { const w = wins.get(k); w?.show(); w?.focus(); return null; },
+  close({ k }) { const w = wins.get(k); wins.delete(k); w?.destroy(); return null; },
+  async forget({ k }) { OPS.close({ k }); if (!TITLES[k]) throw new Error('bilinmeyen hesap'); await part(k).clearStorageData(); await part(k).clearCache(); return null; },
+};
+const tell = (m) => core?.stdin.write(JSON.stringify(m) + '\n');
+async function serve(line) { let m; try { m = JSON.parse(line.slice(MARK.length)); } catch { return; } try { if (!Object.hasOwn(OPS, m.op)) throw new Error('bilinmeyen işlem'); tell({ id: m.id, ok: true, data: (await OPS[m.op](m)) ?? null }); } catch (e) { tell({ id: m.id, ok: false, error: e.message }); } }
+
+// ---------- kapanış: çekirdek verisini kapatsın, sonra çık ----------
+app.on('window-all-closed', () => app.quit());
+app.on('before-quit', (e) => {
+  if (quitting) return; quitting = true; globalShortcut.unregisterAll(); for (const w of wins.values()) w.destroy(); wins.clear(); if (!core) return;
+  e.preventDefault(); const t = setTimeout(() => core?.kill(), 6000), c = core; c.once('exit', () => { clearTimeout(t); app.quit(); }); c.stdin.end();
+});

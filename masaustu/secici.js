@@ -1,0 +1,2 @@
+secici.al((l) => { const d = document.getElementById('l'); if (!l.length) d.textContent = 'Seçilebilecek pencere yok.'; for (const s of l) { const b = document.createElement('button'), i = document.createElement('img'), t = document.createElement('span'); if (s.img) i.src = s.img; i.alt = ''; t.textContent = s.name; b.append(i, t); b.onclick = () => secici.sec(s.id); d.append(b); } d.querySelector('button')?.focus(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') secici.sec(null); });

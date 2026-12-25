@@ -1,0 +1,27 @@
+"""İsteğe bağlı katmanlar çekirdeğe BURADAN takılır; çekirdek onları tanımaz.
+
+Bir modül yüklenemezse yalnızca o özellik kapanır ve sağlık listesinde görünür; asistan çalışmaya devam eder.
+Her modül `register(app)` sunar: app.command(ad, fn), app.tools.add(Tool), app.checks, app.starts, app.stops.
+"""
+from __future__ import annotations
+
+import importlib
+import logging
+
+log = logging.getLogger("gamm.eklenti")
+MODULES = {
+    "eye.world": "Dünya", "eye.canli": "Canlı veri", "eye.brifing": "Brifing", "eye.curiosity": "Merak penceresi", "eye.room": "3B oda",
+    "memory.people": "Kişiler", "brain.simulate": "Simülasyon", "brain.debate": "Tartışma",
+    "brain.games": "Oyun öğretmeni", "brain.profil": "Profiller", "brain.beceri": "Beceriler", "memory.iz": "Öğrenme döngüsü", "eye.ajan": "Ajanlar", "bridges.mcp": "MCP", "brain.selfedit": "Kendini geliştirme",
+    "bridges.discord": "Discord", "bridges.hesap_komut": "WhatsApp ve Instagram hesabı", "bridges.exports": "Sohbet dosyaları", "bridges.pc": "Bilgisayar kontrolü", "bridges.kurulum": "Kurulum", "bridges.doktor": "Sorun giderici", "bridges.guncelle": "Güncelleme",
+}
+
+
+def attach(app, modules: dict[str, str] = MODULES) -> None:
+    for name, label in modules.items():
+        try:
+            importlib.import_module(f"gamm.{name}").register(app)
+        except Exception as e:
+            log.exception("%s yüklenemedi", name)
+            why = f"yüklenemedi: {type(e).__name__}: {e}"
+            app.checks.append((name, label, lambda why=why: why))

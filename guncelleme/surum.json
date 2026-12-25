@@ -1,0 +1,10 @@
+{
+ "surum": "2.3.0",
+ "taban": 2,
+ "sha256": "0d05548b175c81c00ce5f3ccfd67b1e708158c308db2c553da258d7653c6852c",
+ "boyut": 742082,
+ "notlar": [
+  "Uygulama içinden güncelleme",
+  "Yeni sürüm açılamazsa eskisi kendiliğinden geri gelir"
+ ]
+}

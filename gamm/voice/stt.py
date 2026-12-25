@@ -1,0 +1,156 @@
+"""Konuşmayı yazıya çevirme. Önce yerel (sherpa-onnx), yoksa onayla Groq."""
+from __future__ import annotations
+
+import asyncio
+import importlib.util
+import io
+import json
+import os
+import re
+import uuid
+import wave
+from pathlib import Path
+
+import httpx
+
+from ..core.approvals import Approvals
+from ..core.config import Config
+from ..core.egress import Egress, Request
+from ..core.privacy import PrivacyGate, redact
+from ..core.text import fold
+
+RATE = 16000
+_GHOST = re.compile(r"^(?:altyaz[ıi].*|abone ol.*|izlediğiniz için teşekkür.*|\W*)$", re.I)     # Whisper'ın sessizlikte uydurdukları
+
+
+def clean(text: str) -> str:
+    """Boşlukları düzeltir; Whisper'ın cümle sonunda başa sarıp tekrarladığı kuyruğu atar ("Kahve öner. Kahve")."""
+    t = " ".join(text.split())
+    s = re.split(r"(?<=[.!?…])\s+", t)
+    if len(s) > 1 and t[-1] not in ".!?…" and len(s[-1]) < len(s[0]) and fold(s[0]).startswith(fold(s[-1])):
+        s = s[:-1]
+    t = " ".join(x for i, x in enumerate(s) if i < 2 or not x == s[i - 1] == s[i - 2])
+    return "" if _GHOST.match(t) else t
+
+
+def to_wav(pcm: bytes) -> bytes:
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(pcm)
+    return b.getvalue()
+
+
+class SttError(Exception):
+    pass
+
+
+class LocalWhisper:
+    """sherpa-onnx + Whisper. Model yalnızca `python -m gamm.kur ses` ile iner; çalışırken ağa çıkmaz."""
+    speculative = True
+
+    def __init__(self, cfg: Config):
+        self.cfg, self._model, self._lock = cfg, None, asyncio.Lock()
+
+    @property
+    def path(self) -> Path:
+        return self.cfg.data / "models" / "stt"
+
+    def problem(self) -> str | None:
+        if not (self.path / "encoder.onnx").exists():
+            return "yerel ses modeli kurulu değil"
+        return None if importlib.util.find_spec("sherpa_onnx") else "sherpa-onnx kurulu değil"
+
+    def _load(self):
+        if self._model is None:
+            import sherpa_onnx
+            p = self.path
+            self._model = sherpa_onnx.OfflineRecognizer.from_whisper(
+                encoder=str(p / "encoder.onnx"), decoder=str(p / "decoder.onnx"), tokens=str(p / "tokens.txt"),
+                language="tr", task="transcribe", num_threads=min(4, os.cpu_count() or 2),
+                tail_paddings=-1 if (p / "encoder.onnx").stat().st_size > 5e8 else 80)     # kısa dolgu: small/base'de daha hızlı
+        return self._model
+
+    def _run(self, pcm: bytes) -> str:
+        import numpy as np
+        m = self._load()
+        st = m.create_stream()
+        st.accept_waveform(RATE, np.frombuffer(pcm, np.int16).astype(np.float32) / 32768)
+        m.decode_stream(st)
+        return st.result.text
+
+    async def warm(self) -> None:
+        """Mikrofon açılınca model belleğe alınır; ilk cümle beklemesin."""
+        if self.problem() is None:
+            async with self._lock:
+                await asyncio.to_thread(self._load)
+
+    async def transcribe(self, pcm: bytes) -> str:
+        async with self._lock:
+            return clean(await asyncio.to_thread(self._run, pcm))
+
+
+class GroqWhisper:
+    speculative = False         # her deneme ağa ses yollar; yalnızca konuşma kesin bitince
+
+    def __init__(self, cfg: Config, gate: PrivacyGate, egress: Egress, approvals: Approvals, context=lambda allowed: ""):
+        self.cfg, self.gate, self.egress, self.approvals = cfg, gate, egress, approvals
+        self.context = context
+
+    def problem(self) -> str | None:
+        if not self.cfg.key("groq"):
+            return "Groq anahtarı yok"
+        if self.gate.lock:
+            return "gizlilik kilidi açık"
+        return "Groq bu oturumda reddedildi" if "groq" in self.gate.refused else None
+
+    async def transcribe(self, pcm: bytes) -> str:
+        b = uuid.uuid4().hex
+        fields = {"model": self.cfg.get("GROQ_STT_MODEL", "whisper-large-v3"), "language": "tr", "temperature": "0"}
+        # Son 4 mesaj ipucu olarak YALNIZCA sohbet verisi için Groq'a zaten kalıcı/oturumluk izin varsa eklenir.
+        classes = {"audio"}
+        if "chat" in self.gate.granted("groq") and (hint := self.context(self.gate.granted("groq"))):
+            fields["prompt"] = redact(hint)[-600:]
+            classes.add("chat")
+        body = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
+        body += (f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\n'
+                 "Content-Type: audio/wav\r\n\r\n").encode() + to_wav(pcm) + f"\r\n--{b}--\r\n".encode()
+        ticket = None
+        if "audio" not in self.gate.granted("groq"):
+            ans = await self.approvals.ask(
+                "Sesin Groq'a gitsin mi?",
+                f"{len(pcm) / 2 / RATE:.1f} saniyelik kaydın yazıya çevrilmek için Groq'a yüklenecek. "
+                "Yerel ses modelini kurarsan buna gerek kalmaz.",
+                [("once", "Yalnızca bu kayıt"), ("session", "Bu oturum"), ("always", "Her zaman"), ("deny", "Hayır")], kind="privacy")
+            if ans.choice == "deny":
+                raise SttError("Ses gönderilmedi.")
+            if ans.choice == "once":
+                ticket = self.gate.ticket("groq", classes, body)
+            else:
+                self.gate.grant("groq", {"audio"}, ans.choice)
+        req = Request("groq", "https://api.groq.com/openai/v1/audio/transcriptions", body,
+                      {"Authorization": f"Bearer {self.cfg.key('groq')}", "Content-Type": f"multipart/form-data; boundary={b}"})
+        try:
+            async with self.egress.open(req, classes, timeout=10, ticket=ticket) as r:
+                raw = await r.aread()
+                if r.status_code != 200:
+                    raise SttError(f"Groq ses hatası: HTTP {r.status_code}")
+                return clean(json.loads(raw).get("text", ""))
+        except (httpx.HTTPError, ValueError) as e:
+            raise SttError(f"Groq'a ulaşılamadı ({type(e).__name__})") from None
+
+
+class Stt:
+    def __init__(self, cfg: Config, *engines):
+        self.cfg, self.engines = cfg, engines
+
+    def pick(self):
+        for e in self.engines:
+            if e.problem() is None:
+                return e
+        return None
+
+    def problem(self) -> str | None:
+        return None if self.pick() else "; ".join(e.problem() for e in self.engines)

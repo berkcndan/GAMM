@@ -1,0 +1,172 @@
+import { $, el, rich, toast } from './dom.js';
+import * as net from './net.js';
+import * as panels from './panels.js';
+import { Camera } from './camera.js';
+import { CoreVoice, Tts } from './tts.js';
+import { Voice } from './voice.js';
+import * as stage from './stage.js';
+import { Hands } from './hands.js';
+import { Altyazi } from './altyazi.js';
+
+const B = document.body.dataset;
+const ctx = { prefs: {}, choices: {}, persona: null };
+let orb = null, live = null, session = null, core = 'idle', approvals = [], lastRoute = null, brain = null;
+
+// ---------- durum: çekirdek + yerel ses + kamera tek yerde birleşir ----------
+const altyazi = new Altyazi();
+const tts = new Tts({ core: new CoreVoice(net.call), onLine: (l) => altyazi.show(l) });
+let demo = null;
+function paint() {
+  document.body.classList.toggle('asking', approvals.length > 0);
+  const s = demo || (core === 'alert' ? 'alert' : voice.vad.active && voice.on ? 'listening' : tts.speaking ? 'speaking' : core === 'idle' && live ? 'thinking' : core);
+  B.state = s; orb?.setState(s);
+  document.body.classList.toggle('busy', !!live);
+  $('status').textContent = !net.online ? 'Çekirdeğe bağlanılıyor…' : { listening: 'Dinliyorum', thinking: 'Düşünüyorum', speaking: '', scanning: 'Tarıyorum', alert: '', idle: voice.on ? 'Konuşabilirsin' : '' }[s];
+}
+ctx.demoState = (s, ms = 3500) => { demo = s; paint(); clearTimeout(ctx.demoT); ctx.demoT = setTimeout(() => { demo = null; paint(); }, ms); };
+
+// ---------- küre: yüklenemezse/bozulursa CSS küre; asistan etkilenmez ----------
+async function startOrb() {
+  try {
+    const { Orb } = await import('./orb.js');
+    orb = new Orb($('orb-canvas'), {
+      onLost: () => { B.orb = 'css'; report('orb', false, 'WebGL bağlamı kayboldu'); },
+      onBack: () => { B.orb = 'gl'; report('orb', true); },
+    });
+    B.orb = 'gl'; orb.setLook({ core: 'kure', ring: 'halka', color: '#ff9d5c', ...ctx.prefs }); paint();
+  } catch (e) { orb = null; B.orb = 'css'; console.warn('3B küre yok, sade küre kullanılıyor:', e.message); report('orb', false, e.message); }
+}
+const report = (part, ok, why = '') => net.call('visual.report', { part, ok, why }).catch(() => {});
+
+// ---------- kamera ----------
+const dock = () => { if (orb) orb.docked = camera.state !== 'off' || !!stage.name(); };
+const camera = new Camera($('cam'), { onState(state, error) {
+  B.cam = state; dock(); if (state !== 'live') hands.stop();
+  $('cam-live').hidden = state !== 'live'; $('cam-btn').setAttribute('aria-pressed', String(state !== 'off'));
+  if (error) toast(error);
+  report('camera', !error, error);
+} });
+async function openCamera() {
+  if (camera.state !== 'off') return camera.state === 'live';
+  try { if (!await net.call('camera.request')) { toast('Kamera izni kapalı. Gizlilik panelinden açabilirsin.'); return false; } } catch (e) { toast(e.message); return false; }
+  await camera.open(); return camera.state === 'live';
+}
+$('cam-btn').onclick = () => (camera.state === 'off' ? openCamera() : camera.close());
+const hands = new Hands({ video: $('cam'), openCamera, onError: toast, target: () => stage.api(), onAction(k) {
+  toast(k.ad); if (k.eylem.soyle) net.call('chat.send', { text: k.eylem.soyle }).catch((e) => toast(e.message));
+  if (k.eylem.yap === 'sustur') stop(); if (k.eylem.yap === 'mikrofon') $('mic').click();
+} });
+
+// ---------- ses ----------
+const voice = new Voice(tts, {
+  onState(on, error) { $('mic').setAttribute('aria-pressed', String(on)); if (error) toast(error); paint(); },
+  onLevel(l) { if (orb) orb.level = l; },
+});
+$('mic').onclick = () => (voice.on ? voice.stop() : voice.start());
+setInterval(paint, 120);
+
+// ---------- sohbet ----------
+const stream = $('stream');
+const atEnd = () => stream.scrollHeight - stream.scrollTop - stream.clientHeight < 80;
+const WHY = { uzun: 'Çok uzun', kisa: 'Çok kısa', resmi: 'Fazla resmî', yanlis: 'Yanlış bilgi', arac: 'Yanlış iş yaptı' };
+function votes(mid) {
+  const send = (good, reason) => net.call('trace.vote', { mid, good, reason }).then(() => box.replaceChildren(el('small', {}, good ? 'Teşekkürler.' : 'Not ettim.')), (e) => toast(e.message)), b = (t, l, f) => el('button', { type: 'button', title: l, 'aria-label': l, onclick: f }, t), box = el('span.oy', {}, b('👍', 'İyi cevap', () => send(true)), b('👎', 'Kötü cevap', () => box.replaceChildren(...Object.entries(WHY).map(([k, l]) => b(l, l, () => send(false, k)))))); return box;
+}
+function add(role, text, { status = 'ok', provider, mid } = {}) {
+  const stick = atEnd(), n = el(`div.msg.${role}${status === 'ok' ? '' : `.${status}`}`, {}, role === 'user' ? text : rich(text));
+  if (provider) n.append(via(provider)); if (mid && role === 'assistant' && NAMES[provider]) n.append(votes(mid));
+  stream.append(n); if (stick || role === 'user') stream.scrollTop = stream.scrollHeight;
+  return n;
+}
+const NAMES = { groq: 'Groq', gemini: 'Gemini', ollama: 'Ollama, yerel' };
+const via = (p) => (NAMES[p] ? el('span.via', {}, NAMES[p]) : '');
+ctx.loadChat = (id, msgs) => { session = id; live = null; tts.stop(); stream.replaceChildren(); msgs.forEach((m) => add(m.role, m.text, { ...m, mid: m.id })); stream.scrollTop = stream.scrollHeight; };
+
+function send() {
+  const text = $('input').value.trim();
+  if (!text) return;
+  tts.stop();
+  net.call('chat.send', { text }).then(() => { $('input').value = ''; grow(); }, (e) => toast(e.message));
+}
+$('bar').onsubmit = (e) => { e.preventDefault(); if (live && !$('input').value.trim()) stop(); else send(); };
+const stop = () => { tts.stop(); net.call('chat.stop').catch(() => {}); };
+const grow = () => { const i = $('input'); i.style.height = 'auto'; i.style.height = `${i.scrollHeight}px`; };
+$('input').oninput = grow;
+$('input').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (live || tts.busy) stop(); else if (document.body.classList.contains('drawer')) panels.show(null, false); else stage.close(); } });
+$('new').onclick = () => net.call('chat.new').then(() => ctx.loadChat(null, []), (e) => toast(e.message));
+
+net.on('chat.user', (d) => { tts.stop(); if (session !== null && d.session !== session) stream.replaceChildren(); session = d.session; add('user', d.text); });
+net.on('chat.start', (d, ev) => { live = { id: ev.corr, text: '', node: null, due: false }; paint(); });
+net.on('chat.token', (d, ev) => {
+  if (live?.id !== ev.corr) return;
+  live.text += d.text; tts.feed(d.text);
+  if (live.due) return;                                      // kare başına en çok bir çizim
+  live.due = true; const l = live;
+  requestAnimationFrame(() => { l.due = false; if (l.done) return; const stick = atEnd(); l.node ??= add('assistant', ''); l.node.replaceChildren(...rich(l.text)); if (stick) stream.scrollTop = stream.scrollHeight; });
+});
+net.on('chat.done', (d, ev) => {
+  if (live?.id !== ev.corr) return;
+  const l = live; l.done = true; live = null; l.node?.remove();
+  if (d.text) add('assistant', d.text, { status: d.status, mid: d.mid, provider: lastRoute?.corr === ev.corr ? lastRoute.provider : null });
+  if (d.status === 'ok') tts.flush(); else tts.stop();
+  paint();
+});
+net.on('route.decided', (d, ev) => { lastRoute = { ...d, corr: ev.corr }; chip(); });
+net.on('state.changed', (d) => { core = d.state; paint(); if (d.state === 'alert') setTimeout(() => { if (core === 'alert') { core = 'idle'; paint(); } }, 4000); });
+net.on('voice.error', (d) => toast(d.message));
+net.on('agent.report', (d) => { if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification(d.title, { body: d.text, silent: true }); });
+net.on('settings.changed', (d) => { if (d.what === 'mode') panels.refreshGamm(); });
+net.on('bridge.message', (d) => { const t = `${d.who} sana yazdı (${d.where})`; toast(t); if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification('GAMM', { body: t, silent: true }); });
+net.on('ui.command', (d) => {
+  if (document.hidden) return;
+  if (d.name === 'camera.open') camera.open(); if (d.name === 'stage.open') stage.open(d.stage, d.arg); if (d.name === 'camera.close') camera.close(); if (d.name === 'panel.open') panels.show(d.panel);
+});
+
+// ---------- onay ----------
+function drawApproval() {
+  const a = approvals[0], box = $('approval');
+  box.hidden = !a; if (!a) return;
+  if (box.dataset.id === a.id) return;
+  box.dataset.id = a.id;
+  const picks = (a.extras || []).map((x) => { const c = el('input', { type: 'checkbox', value: x.id }); return [c, el('label', { style: 'display:block' }, c, ` Şunu da ekle: ${x.label}`), el('details', {}, el('summary', {}, 'Ne eklenecek?'), el('pre', {}, x.preview))]; });
+  const reply = (choice) => { net.call('approval.answer', { id: a.id, choice, extra: picks.filter(([c]) => c.checked).map(([c]) => c.value) }).catch((e) => toast(e.message)); };
+  box.replaceChildren(el('h2', {}, a.title), el('p', {}, a.detail),
+    a.image ? el('img', { src: `data:image/jpeg;base64,${a.image}`, alt: 'Gidecek görüntü', style: 'max-width:100%;max-height:160px;border-radius:8px' }) : '',
+    a.preview ? el('details', { open: a.kind === 'send' || a.kind === 'diff' }, el('summary', {}, { send: 'Gönderilecek mesaj', diff: 'Değişiklik' }[a.kind] || 'Gidecek metni gör'), el('pre', {}, a.preview)) : '',
+    ...picks.flatMap(([, l, d]) => [l, d]),
+    el('div.row', { style: 'margin-top:12px' }, a.options.map((o, i) => el(`button.btn${i || a.kind === 'privacy' ? '' : '.main'}`, { type: 'button', onclick: () => reply(o.id) }, o.label))));
+}
+net.on('approval.request', (d, ev) => { approvals.push({ ...d, id: ev.id }); drawApproval(); });
+net.on('approval.closed', (d) => { approvals = approvals.filter((a) => a.id !== d.id); drawApproval(); });
+
+// ---------- eşitleme ----------
+let locked = false;
+function chip() {
+  const ready = brain?.providers.some((p) => !p.problem), c = $('route');
+  const p = lastRoute?.provider;
+  c.dataset.kind = !net.online || !ready ? 'bad' : locked || brain.route === 'local' || p === 'ollama' ? 'local' : 'cloud';
+  $('route-text').textContent = !net.online ? 'Bağlantı yok' : !ready ? 'Model kurulu değil' : locked ? 'Kilitli, yalnızca yerel' : p ? NAMES[p] : { auto: 'Otomatik', local: 'Yalnızca yerel', groq: 'Groq', gemini: 'Gemini' }[brain.route];
+}
+ctx.applyBrain = (b) => { brain = b; lastRoute = null; chip(); };
+Object.assign(ctx, { provider: (p) => ({ groq: 'Groq', gemini: 'Gemini', ollama: 'Ollama' }[p] || 'Model'), call: net.call, on: net.on, toast, camera, openCamera, hands, tts, stage, prefer: () => ctx.prefs, setPref: (d) => net.call('prefs.set', d).then((p) => { ctx.applyPrefs(p); ctx.redrawMenu(); }, (e) => toast(e.message)),
+  subtitle: (text, dur) => altyazi.show(text ? { text, dur, at: 0 } : null),
+  scan: (ms = 2500) => ctx.demoState('scanning', ms), onStage: () => { dock(); }, openPanel: (t) => panels.show(t) });
+ctx.applyPrefs = (p) => { ctx.prefs = p; document.documentElement.style.setProperty('--accent', p.color); tts.enabled = p.speak; altyazi.on = p.subtitle; if (!p.subtitle) altyazi.show(null); if (!p.speak) tts.stop(); orb?.setLook(p); };
+ctx.applyPersona = () => { tts.rate = .95 + ctx.persona.value.pace / 400; };
+ctx.hasVoice = () => !!tts.core.ready || !!tts.voice;
+net.on('hello', (d) => {
+  if (d.update) panels.setUpdate(d.update);
+  ctx.mode = d.mode; ctx.choices = d.choices; tts.core.ready = !!d.tts; ctx.persona = d.persona; locked = d.privacy.lock; approvals = d.approvals;
+  $('approval').dataset.id = ''; ctx.applyPrefs(d.prefs); ctx.applyPersona(); ctx.applyBrain(d.brain); ctx.loadChat(d.session, d.messages); drawApproval(); paint();
+});
+net.on('offline', () => { approvals = []; drawApproval(); live = null; chip(); paint(); });
+net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
+net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });
+$('route').onclick = () => panels.show('gizlilik');
+
+panels.init(ctx); stage.init(ctx);
+new ResizeObserver(() => { stream.scrollTop = stream.scrollHeight; }).observe(stream);
+net.connect();
+startOrb();
+$('input').focus();

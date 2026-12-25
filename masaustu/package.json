@@ -1,0 +1,1 @@
+{ "name": "gamm", "productName": "GAMM", "version": "2.3.0", "description": "GAMM kişisel asistan", "main": "onyukle.js", "private": true }

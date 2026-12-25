@@ -1,0 +1,65 @@
+// Mikrofon -> VAD -> çekirdek. Ses konuşma sırasında akar; "bitti" denince yüklenecek bir şey kalmaz.
+// Gürültü cevabı iptal ETMEZ: önce susulur, döküm gelince karar verilir (metin varsa kes, yoksa kaldığın yerden sür).
+import { Vad, Barge } from './vad.js';
+import * as net from './net.js';
+
+const PREROLL = 15;                     // 300 ms: ilk hece yutulmasın
+export class Voice {
+  constructor(tts, { onState, onLevel }) {
+    Object.assign(this, { tts, onState, onLevel });
+    this.on = false; this.vad = new Vad(); this.barge = new Barge(tts); this.pre = []; this.utt = 0; this.sending = false; this.waiting = null;
+    net.on('voice.final', (d) => { if (d.utt === this.waiting) this._settle(!!d.text); });
+    net.on('voice.error', () => this._settle(false));
+  }
+  _settle(heard) { clearTimeout(this.timer); this.waiting = null; if (heard) this.tts.stop(); else if (!this.sending) this.tts.release(); }
+  async start() {
+    if (this.on) return;
+    this.on = true;
+    net.call('voice.warm').catch(() => {});
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      let src;
+      try { this.ctx = new AudioContext({ sampleRate: 16000, latencyHint: 'interactive' }); src = this.ctx.createMediaStreamSource(this.stream); }
+      catch { this.ctx?.close(); this.ctx = new AudioContext({ latencyHint: 'interactive' }); src = this.ctx.createMediaStreamSource(this.stream); }   // Firefox
+      await this.ctx.audioWorklet.addModule('js/mic-worklet.js');
+      if (!this.on) return this.stop();
+      const hp = new BiquadFilterNode(this.ctx, { type: 'highpass', frequency: 90 });
+      this.node = new AudioWorkletNode(this.ctx, 'mic', { numberOfOutputs: 0 });
+      this.node.port.onmessage = ({ data }) => this.frame(data.rms, data.pcm);
+      src.connect(hp).connect(this.node);
+      this.stream.getAudioTracks()[0].onended = () => this.stop('Mikrofon bağlantısı kesildi.');
+      this.onState(true);
+    } catch (e) {
+      this.stop({ NotAllowedError: 'Mikrofon izni verilmedi.', NotFoundError: 'Mikrofon bulamadım.' }[e.name] || `Mikrofon açılamadı (${e.name}).`);
+    }
+  }
+  stop(error = '') {
+    this.on = false;
+    if (this.sending) { net.voice('cancel'); this.sending = false; }
+    this.barge.on = false; if (!this.waiting) this.tts.release();
+    this.stream?.getTracks().forEach((t) => { t.onended = null; t.stop(); });
+    this.ctx?.close().catch(() => {}); this.ctx = this.stream = this.node = null;
+    this.vad.reset(); this.pre = []; this.onLevel(0); this.onState(false, error);
+  }
+  frame(rms, pcm) {
+    if (!this.on) return;
+    this.onLevel(this.vad.active ? Math.min(1, rms * 7) : 0);
+    const speaking = this.tts.speaking, ev = this.vad.push(rms, speaking);
+    if (ev === 'start') {
+      this.sending = true;
+      net.voice('start', { utt: String(++this.utt), during_tts: speaking || this.tts.held });
+      for (const p of this.pre) net.audio(p);
+      this.pre = [];
+      if (speaking) this.barge.begin(); else this.tts.hold();        // konuşurken üstüne yeni cümle başlamasın
+    }
+    if (ev !== 'start' && this.barge.push(this.vad.isVoice(rms)) === 'echo') { net.voice('cancel'); this.sending = false; this.vad.falseAlarm(); }
+    if (this.sending) net.audio(pcm);
+    else { this.pre.push(pcm); if (this.pre.length > PREROLL) this.pre.shift(); }
+    if (this.sending && (ev === 'pause' || ev === 'resume')) net.voice(ev);
+    if (this.sending && (ev === 'end' || ev === 'drop')) {
+      this.barge.on = false; this.sending = false;
+      if (ev === 'end') { this.waiting = String(this.utt); clearTimeout(this.timer); this.timer = setTimeout(() => this._settle(false), 15000); net.voice('end'); }
+      else { net.voice('cancel'); if (!this.waiting) this.tts.release(); }
+    }
+  }
+}

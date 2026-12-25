@@ -1,0 +1,49 @@
+// Kişiler ve Köprüler sekmeleri.
+import { btn, el, toast } from './dom.js';
+import { call } from './net.js';
+const act = (p) => p.catch((e) => toast(e.message)), SRC = { discord: 'Discord', whatsapp: 'WhatsApp', instagram: 'Instagram' }, TAG = { veri: 'Veri', cikarim: 'Tahmin', kullanici: 'Senin notun' };
+export async function people(ctx, show) {
+  const list = await call('people.view');
+  return [el('p', {}, 'Köprülerden gelen kişiler. Mesajların kendisi saklanmaz; yalnızca sayılar, çıkarımlar ve senin notların.'), list.length ? '' : el('p', {}, 'Henüz kişi yok. Köprüler sekmesinden Discord’u bağla ya da bir sohbet dosyası yükle.'),
+    ...list.map((p) => { const note = el('input.field', { value: p.note, placeholder: 'Not', 'aria-label': `${p.name} için not` }), place = el('input.field', { value: p.place, placeholder: 'Yeri (haritada görünür)', 'aria-label': `${p.name} için yer` });
+      return el('details', { style: 'padding:10px 0;border-bottom:1px solid var(--line)' }, el('summary', {}, p.name, ' ', el('span.tag', {}, SRC[p.source] || p.source)), ...p.facts.map(fact),
+        el('form.row', { style: 'margin-top:10px', onsubmit: (e) => { e.preventDefault(); note.blur(); place.blur(); act(call('people.edit', { key: p.key, note: note.value, place: place.value }).then(() => { toast('Kaydedildi.'); show('kisiler'); })); } }, note, place, el('button.btn.sm', {}, 'Kaydet'), btn('Sil', () => act(call('people.delete', { key: p.key, name: p.name }).then(() => show('kisiler'))), '.sm'))); })];
+}
+const fact = (f) => el('div', { style: 'margin:8px 0 0' }, el(`span.tag.${f.tag}`, {}, TAG[f.tag]), ' ', f.text);
+const open = new Set();
+/** Özet + taslak + gönderim alanı; her üç köprüde aynı. */
+function desk(ctx, id, { summary, draft, send, study, label, user }) {
+  const out = el('div'), ask = el('input.field', { placeholder: 'Taslakta ne diyeyim? (isteğe bağlı)', 'aria-label': 'Taslak isteği' }), text = el('textarea.field', { rows: 3, placeholder: 'Mesaj', 'aria-label': 'Mesaj', style: 'margin:8px 0' }), who = user ? el('input.field', { placeholder: user, 'aria-label': user, style: 'margin-bottom:8px' }) : null;
+  const wait = (b, p) => { b.disabled = true; return act(p).finally(() => { b.disabled = false; }); };
+  const profile = async (name) => { const r = await study(name); if (r.choose) return out.replaceChildren(el('p', { style: 'margin-top:8px' }, 'Hangisi?'), el('div.row', {}, r.choose.map((n) => btn(n, (e) => wait(e.target, profile(n)), '.sm'))));
+    out.replaceChildren(el('h3', {}, r.name), ...r.stats.map((t) => fact({ tag: 'veri', text: t })), ...r.traits.map((t) => fact({ tag: 'cikarim', text: `${t.title}: ${t.text} (${t.n} mesaja dayanıyor)` })), r.tip ? fact({ tag: 'cikarim', text: `Ona yazarken: ${r.tip}` }) : '', el('p', { style: 'margin-top:8px' }, `${r.from} mesajına bakıldı. Kişiler sekmesine kaydedildi.`)); };
+  return el('details', { open: open.has(id), ontoggle: (e) => (e.target.open ? open.add(id) : open.delete(id)), style: 'margin:6px 0 10px' }, el('summary', {}, 'Özet, taslak, nasıl biri'), el('div', { style: 'margin-top:8px' }, btn('Özetle', (e) => wait(e.target, summary().then((s) => out.replaceChildren(el('p', { style: 'color:var(--text);white-space:pre-line' }, s)))), '.sm'), ' ', btn('Nasıl biri?', (e) => wait(e.target, profile()), '.sm'), out),
+    el('div.row', { style: 'margin-top:8px' }, ask, btn('Taslak yaz', (e) => wait(e.target, draft(ask.value).then((s) => { text.value = s; })), '.sm')), text, who, btn(label, (e) => wait(e.target, send(text.value, who?.value).then((ok) => { if (ok) { text.value = ''; toast(typeof ok === 'string' ? ok : 'Gönderildi.'); } })), '.sm'));
+}
+export async function bridges(ctx, show) {
+  const d = await call('discord.view'), x = await call('exports.view'), acc = await call('account.view'), again = (p) => act(p.then(() => show('kopruler'))), ST = { off: 'Kapalı', connecting: 'Bağlanıyor', on: 'Bağlı', error: 'Bağlanamadı' };
+  const key = el('input.field', { type: 'password', placeholder: d.has_key ? 'Bot anahtarı kayıtlı' : 'Bot anahtarı', 'aria-label': 'Discord bot anahtarı' });
+  const discord = [el('h3', {}, 'Discord'), el('div.item', {}, el('div', {}, 'Kendi botun', el('small', { className: d.state === 'on' ? 'good' : d.state === 'error' ? 'bad' : '' }, `${ST[d.state]}${d.why ? `: ${d.why}` : ''}`)), btn(d.enabled ? 'Kapat' : 'Aç', () => again(call('discord.enable', { on: !d.enabled })), '.sm'), d.enabled && d.state === 'error' ? btn('Yeniden dene', () => again(call('discord.enable', { on: true })), '.sm') : ''),
+    el('form.row', { style: 'margin:8px 0', onsubmit: (e) => { e.preventDefault(); key.blur(); again(call('key.set', { provider: 'discord', value: key.value }).then(() => toast('Kaydedildi.'))); } }, key, el('button.btn.sm', {}, 'Kaydet')),
+    d.state === 'on' ? el('p', {}, 'Dinlenecek kanalları seç. Mesajlar yalnızca bellekte durur.') : '',
+    ...d.channels.map((c) => el('div', {}, el('div.check', {}, el('input', { type: 'checkbox', id: `c${c.id}`, checked: c.on, onchange: (e) => again(call('discord.listen', { id: c.id, on: e.target.checked })) }), el('label', { htmlFor: `c${c.id}` }, `${c.guild} #${c.name}${c.on ? ` (${c.count} mesaj)` : ''}`)),
+      c.on ? desk(ctx, c.id, { summary: () => call('discord.summary', { id: c.id }), study: (who) => call('discord.study', { id: c.id, who: who || '' }), draft: (ask) => call('discord.draft', { id: c.id, ask }), send: (text) => call('discord.send', { id: c.id, text }), label: 'Gönder (onay ister)' }) : ''))];
+  const account = (k, risk) => {
+    const a = acc[k], ok = a.state === 'hazir', busy = a.on && !ok && !['off', 'hata'].includes(a.state);
+    return [el('h3', {}, a.label), el('div.item', {}, el('div', {}, ok ? 'Bağlı' : a.on ? (busy ? 'Bekliyor' : 'Pencere kapalı') : 'Kapalı', el('small', { className: ok ? 'good' : a.state === 'hata' || a.state === 'engel' ? 'bad' : '' }, a.why || (a.on ? '' : risk))),
+      a.on && !busy && !ok ? btn('Yeniden aç', () => act(call('account.enable', { kind: k, on: true })), '.sm.main') : '', a.on && a.state !== 'off' && a.state !== 'hata' ? btn('Pencere', () => act(call('account.show', { kind: k })), '.sm') : '', btn(a.on ? 'Kapat' : 'Bağlan', () => again(call('account.enable', { kind: k, on: !a.on })), a.on ? '.sm' : '.sm.main')),
+    ok && !a.chats.length ? el('p', { style: 'margin-top:8px' }, 'Sohbet listesi boş görünüyor.') : '',
+    ...a.chats.map((c) => el('div', { style: 'margin-top:8px' }, c.name, c.unread ? el('span.tag.cikarim', { style: 'margin-left:6px' }, k === 'whatsapp' ? `${c.unread} yeni` : 'yeni') : '', desk(ctx, `${k}:${c.name}`, { summary: () => call('account.summary', { kind: k, chat: c.name }), study: (who) => call('account.study', { kind: k, chat: c.name, who: who || '' }), draft: (ask) => call('account.draft', { kind: k, chat: c.name, ask }), send: (text) => call('account.send', { kind: k, chat: c.name, text }), label: 'Gönder (onay ister)' }))),
+    a.chats.length ? el('p', { style: 'margin-top:8px' }, 'Özet ve taslak sohbeti açar; karşı tarafta “okundu” görünebilir.') : '', a.saved ? btn('Oturumu bu bilgisayardan sil', () => again(call('account.forget', { kind: k })), '.sm') : ''];
+  };
+  const app = (k, how, user) => {
+    const on = x.on[k], file = el('input', { type: 'file', accept: k === 'whatsapp' ? '.txt,.zip' : '.json,.zip', style: 'display:none', onchange: () => file.files[0] && act(load(file.files[0])) }), pick = el('div');
+    const load = async (f) => { if (f.size > 30e6) throw new Error('Dosya 30 MB’tan büyük. Sohbeti medyasız dışa aktar.'); const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); }), r = await call('exports.load', { kind: k, name: f.name, data }), me = el('select.field', { 'aria-label': 'Sen hangisisin?' }, r.people.map((p) => el('option', { value: p, selected: p === r.me }, p)));
+      pick.replaceChildren(el('p', { style: 'margin-top:8px' }, `${r.count} mesaj bulundu. Bunlardan hangisi sensin?`), el('div.row', {}, me, btn('Kartları oluştur', () => again(call('exports.finish', { token: r.token, me: me.value })), '.sm.main'))); };
+    const send = async (text, u) => { if (k === 'instagram') await navigator.clipboard.writeText(text).catch(() => {}); const url = await call('exports.open', { kind: k, text, user: u || '' }); if (!url) return false; window.open(url, '_blank', 'noopener'); return k === 'whatsapp' ? 'WhatsApp’ta açıldı; göndermek sende.' : 'Metin panoda; Instagram’da yapıştırıp gönderebilirsin.'; };
+    return [el('details', { open: on || open.has(`f${k}`), ontoggle: (e) => (e.target.open ? open.add(`f${k}`) : open.delete(`f${k}`)), style: 'margin-top:10px' }, el('summary', {}, 'Bunun yerine dosyadan yükle'), el('div.item', {}, el('div', {}, on ? 'Açık' : 'Kapalı', el('small', {}, how)), btn(on ? 'Kapat' : 'Aç', () => again(call('exports.enable', { kind: k, on: !on })), '.sm')), on ? el('div', { style: 'margin-top:8px' }, btn('Sohbet dosyası yükle', () => file.click(), '.sm'), file, pick) : '',
+      ...x.chats.filter((c) => c.kind === k).map((c) => el('div', { style: 'margin-top:8px' }, `${c.name} (${c.count} mesaj)`, desk(ctx, c.id, { summary: () => call('exports.summary', { id: c.id }), study: (who) => call('exports.study', { id: c.id, who: who || '' }), draft: (ask) => call('exports.draft', { id: c.id, ask }), send, label: 'Uygulamada aç (onay ister)', user }))))];
+  };
+  return [...discord, ...account('whatsapp', 'Kendi hesabınla: açılan pencerede QR kodunu telefonundan okut.'), ...app('whatsapp', 'Telefondan “Dışa aktar” dosyası. Hesaba bağlanmaz.', 'Telefon, ülke koduyla (boşsa kişiyi sen seçersin)'),
+    ...account('instagram', 'Kendi hesabınla: açılan pencerede giriş yap. Şifreni GAMM görmez.'), ...app('instagram', '“Bilgilerini indir” (JSON) dosyası. Hesaba bağlanmaz.', 'Kullanıcı adı (isteğe bağlı)')];
+}
