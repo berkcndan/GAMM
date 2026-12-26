@@ -147,6 +147,8 @@ body.staged.wide #stream { display: none; } body.staged.wide #ui { pointer-event
 .sol-ust { left: 20px; top: 68px; } .sag-ust { right: 20px; top: 68px; } .sol-alt { left: 20px; bottom: 20px; } .sag-alt { right: 20px; bottom: 20px; }
 body[data-cam="live"] .sag-ust, body[data-cam="opening"] .sag-ust, body.staged .sag-ust { top: calc(var(--orb) * .34 + 96px); } body.staged .kose { display: none; } body.drawer .sag-ust, body.drawer .sag-alt { visibility: hidden; }
 @media (max-width: 1240px) { body:not([data-mode="kamera"]) .sol-alt, body:not([data-mode="kamera"]) .sag-alt { bottom: 110px; } } @media (max-width: 900px) { body:not([data-mode="kamera"]) .kose { width: 150px; font-size: 12px; } }
+body.kaskli #ui > #subtitle { top: 14px !important; bottom: auto !important; }
+#kask { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; display: none; } body.kaskli #kask { display: block; cursor: crosshair; } body.kaskli .kose { display: none; }
 #mode-exit { display: none; position: fixed; z-index: 5; left: 50%; bottom: 18px; transform: translateX(-50%); background: #14161bcc; opacity: 0; transition: opacity .25s; }
 body[data-mode="kamera"] #mode-exit { display: block; } body[data-mode="kamera"]:hover #mode-exit { opacity: .85; } #mode-exit:focus-visible { opacity: 1; }
 body[data-mode="kamera"] :is(header, #stream, #bar, #status, #menu) { visibility: hidden; } body[data-mode="kamera"] #cam-shade { opacity: 0 !important; } body[data-mode="kamera"] #subtitle { text-shadow: 0 1px 8px #000; } body[data-mode="kamera"] :is(.sol-ust, .sag-ust) { top: 20px; }

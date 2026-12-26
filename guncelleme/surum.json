@@ -1,11 +1,11 @@
 {
- "surum": "2.17.0",
+ "surum": "2.18.0",
  "taban": 2,
- "sha256": "a5131e2bd54a52304adc849fb4db504931eac75ec0c3429284fa91a0442a4198",
- "boyut": 4858009,
+ "sha256": "74d7ab33220922f630fe6c44b1bb13ae2ee50402712cc255b9e5bef37725e0f6",
+ "boyut": 4878118,
  "notlar": [
-  "Telefonundan GAMM'ı arayabilirsin (telefon uygulamasını da güncelle)",
-  "Görüşürken “kamerayı aç” ve “analiz modunu aç”: nesneler kutucuklarla görünür, dokununca ya da “bu ne” deyince anlatır",
-  "Eşleşmeden hemen sonra yapılan aramada hattın kopması düzeldi"
+  "Analiz modu artık bilgisayarın kamerasında da var: “analiz modunu aç” de ya da + menüsünden seç",
+  "Kask gibi kapanıp açılan yeni açılış, nesneye kilitlenen halka ve çevresinde bilgi kutucukları",
+  "Telefonda da aynısı için telefon uygulamasını güncelle"
  ]
 }

@@ -1,5 +1,5 @@
 // Telefonda açılan arama sayfası. Hesap yok, kayıt yok: anahtar karekodla gelir, bu telefonda kalır, sunucuya hiç gitmez.
-import { Goz } from './goz.js';
+import { Kask } from './kask.js';
 import { ICE, Kilit, MEET, mark, sdp } from './hat.js';
 const $ = (i) => document.getElementById(i), KEY = 'gamm-hat', wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const uygulama = (ne) => globalThis.GammTelefon?.oldu(ne);      // telefon uygulamasının içindeysek ona haber ver
@@ -50,7 +50,7 @@ function dugmeler() {
 }
 /** Kamera: görüntü yalnızca açıkken ve yalnızca kendi bilgisayarına gider. */
 async function kamera(ac, yuz = false) {
-  goz ??= new Goz($('goruntu'), $('cizim'), (i) => yolla({ t: 'dokun', i })); kam?.getTracks().forEach((t) => t.stop()); kam = null;
+  goz ??= new Kask({ video: $('goruntu'), canvas: $('cizim'), onTap: (i) => yolla({ t: 'dokun', i }), alan: () => [16, $('kure').getBoundingClientRect().bottom + 14, innerWidth - 16, $('dugmeler').getBoundingClientRect().top - 54] }); kam?.getTracks().forEach((t) => t.stop()); kam = null;
   if (ac) { try { kam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: yuz ? 'user' : { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24 } } }); } catch { on_ = false; await vt?.sender.replaceTrack(null); goz.stop(); dugmeler(); yolla({ t: 'kamera', on: false, hata: 'Telefonda kamera izni verilmedi.' }); return; } }
   if (over) { kam?.getTracks().forEach((t) => t.stop()); return; } on_ = !!kam; goz.yuz = yuz; await vt.sender.replaceTrack(kam?.getVideoTracks()[0] || null); if (on_) goz.start(kam); else goz.stop(); dugmeler(); yolla({ t: 'kamera', on: on_ }); uygulama(on_ ? 'kamera' : 'kamerasiz');
 }

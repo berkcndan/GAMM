@@ -93,10 +93,10 @@ async def test_frame_needs_camera_consent_and_people_stay_people(make, net):
 
     async def ask(prompt, *, needs, only, images, max_tokens):
         seen.update(needs=needs, only=only, images=images, prompt=prompt)
-        return json.dumps({"kutular": [{"i": 1, "ad": "Dağ bisikleti", "not": "yaklaşık 9.000 TL"}, {"i": 2, "ad": "Ünlü oyuncu X", "not": "40 yaşında"}, {"i": 9, "ad": "yok"}], "ayrica": ["Ağaç", 5]})
+        return json.dumps({"kutular": [{"i": 1, "ad": "Dağ bisikleti", "bilgi": [["Malzeme", "Alüminyum"], ["Fiyatı", "yaklaşık 9.000 TL"], "bozuk", ["", "x"]]}, {"i": 2, "ad": "Ünlü oyuncu X", "bilgi": [["Yaş", "40"]]}, {"i": 9, "ad": "yok"}], "ayrica": ["Ağaç", 5]})
     app.brain.ask = ask
     r = await app.commands["eye.name"]({"image": KARE, "boxes": KUTU})
-    assert r["names"] == {1: {"ad": "Dağ bisikleti", "not": "yaklaşık 9.000 TL"}, 2: {"ad": "İnsan", "not": ""}} and r["also"][0] == "Ağaç"
+    assert r["names"] == {1: {"ad": "Dağ bisikleti", "bilgi": [["Malzeme", "Alüminyum"], ["Fiyatı", "yaklaşık 9.000 TL"]], "not": "yaklaşık 9.000 TL"}, 2: {"ad": "İnsan", "bilgi": [], "not": ""}} and r["also"][0] == "Ağaç"
     assert seen["needs"] == {"camera"} and seen["only"] and seen["images"] == [KARE]
     with pytest.raises(ValueError):
         await app.commands["eye.name"]({"image": base64.b64encode(b"GIF89a").decode(), "boxes": []})
@@ -109,7 +109,14 @@ async def test_phone_camera_words_only_in_a_call(make, net):
     (app.cfg.data / "models" / "nesne").mkdir(parents=True)
     (app.cfg.data / "models" / "nesne" / "nesne.tflite").write_bytes(b"x")
     await say(app, "kamerayı aç")
-    assert "görüşüyor olmamız" in (await say(app, "analiz modunu aç"))["text"]
+    assert "Sistemler yükleniyor" in (await say(app, "analiz modunu aç"))["text"]
+    await asyncio.sleep(.05)
+    assert ("pc.scan", True) in got                              # görüşme yoksa bu bilgisayarın kamerası
+    await app.commands["eye.state"]({"cam": True, "yer": "pc"})
+    await say(app, "bu ne")
+    await asyncio.sleep(.05)
+    assert got[-1] == ("pc.look", "bu ne")
+    await app.commands["eye.state"]({"cam": False, "yer": "pc"})
     assert not [g for g in got if g[0].startswith("phone.")]      # görüşme yokken "kamerayı aç" bilgisayarın kamerasıdır
     app.webcall.state = "gorusme"
     assert "Kamerayı açıyorum" in (await say(app, "kamerayı aç"))["text"]

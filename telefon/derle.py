@@ -18,7 +18,7 @@ run = lambda *a: subprocess.run([str(x) for x in a], check=True)
 with tempfile.TemporaryDirectory() as t:
     t = Path(t)
     (t / "a/ara").mkdir(parents=True)
-    for f in ("index.html", "ara.js", "ara.css", "hat.js", "goz.js"):
+    for f in ("index.html", "ara.js", "ara.css", "hat.js", "kask.js", "kask-cizgi.js"):
         shutil.copy(ROOT / "docs/ara" / f, t / "a/ara" / f)
         if deneme:                                               # öykünücü: adresler `adb reverse` ile bu bilgisayara bağlanır
             x = (t / "a/ara" / f).read_text(encoding="utf-8").replace("wss://0.peerjs.com/", f"ws://{deneme}:11994/").replace("connect-src wss://0.peerjs.com", "connect-src ws:")

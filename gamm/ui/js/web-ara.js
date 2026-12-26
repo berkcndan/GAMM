@@ -13,8 +13,8 @@ export class WebAra {
   ask(a) { this.post({ t: 'onay', id: a.id, title: a.title, detail: a.detail + (a.image ? '\n(Bu onayda bir görüntü var; bilgisayarda görünür.)' : ''), preview: (a.kind === 'send' || a.kind === 'diff' ? a.preview || '' : '').slice(0, 12000), options: a.options }); }
   /** Telefondaki düğmeler ve kameranın durumu. */
   phone(m) {
-    if (!this.goz) return; if (m.t === 'kamera') { this.goz.camera(m.on === true); if (m.on && this.scanNext) this.goz.analyse(true); this.scanNext = false; if (m.hata) this.ctx.tts.say(String(m.hata).slice(0, 120)); }
-    if (m.t === 'analiz') this.ctx.call('eye.scan', { on: m.on === true }).catch((e) => { this.ctx.tts.say(e.message); this.post({ t: 'analiz', on: false }); }); if (m.t === 'dokun') this.goz.touch(+m.i);
+    if (!this.goz) return; if (m.t === 'kamera') { this.goz.camera(m.on === true, this.scanNext); if (m.on && this.scanNext) this.goz.analyse(true); this.scanNext = false; if (m.hata) this.ctx.tts.say(String(m.hata).slice(0, 120)); }
+    if (m.t === 'analiz') this.ctx.call('eye.scan', { on: m.on === true }).then(() => { if (m.on) this.ctx.tts.say('Sistemler yükleniyor efendim.'); }).catch((e) => { this.ctx.tts.say(e.message); this.post({ t: 'analiz', on: false }); }); if (m.t === 'dokun') this.goz.touch(+m.i);
   }
   /** id: arama kimliği ya da eşleşirken "es". */
   async ring({ id, key }) { this.end(); if (id !== 'es' && !this.ctx.tts.core.ready) throw new Error('önce GAMM’ın kendi sesini kur (Panel > GAMM > Erkek ses)'); this.k = await Kilit.from(key); this.id = id; await this.ctx.call('webcall.ready', { id }); }

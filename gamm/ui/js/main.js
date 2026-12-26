@@ -10,6 +10,7 @@ import { Hands } from './hands.js';
 import { WebAra } from './web-ara.js';
 import { Arama } from './arama.js';
 import { Kose } from './kose.js';
+import { PcGoz } from './goz.js';
 import { Altyazi } from './altyazi.js';
 
 const B = document.body.dataset;
@@ -46,7 +47,7 @@ const report = (part, ok, why = '') => net.call('visual.report', { part, ok, why
 // ---------- kamera ----------
 const dock = () => { if (orb) orb.docked = camera.state !== 'off' || !!stage.name(); };
 const camera = new Camera($('cam'), { onState(state, error) {
-  B.cam = state; dock(); if (state !== 'live') hands.stop();
+  B.cam = state; dock(); if (state !== 'live') { hands.stop(); goz?.kapat(false); }
   $('cam-live').hidden = state !== 'live'; $('cam-btn').setAttribute('aria-pressed', String(state !== 'off'));
   if (error) toast(error);
   report('camera', !error, error);
@@ -59,8 +60,9 @@ async function openCamera() {
 // Kamera modu: ekranda yalnızca görüntü, köşede küre ve köşe kartları kalır. Esc ya da "kamera modundan çık".
 async function cameraMode(on) {
   if (on) { stage.close(); panels.show(null, false); await camera.open(); if (camera.state !== 'live') return; }
-  B.mode = on ? 'kamera' : ''; net.call('shell.full', { on }).catch(() => {}); if (!on) camera.close();
+  if (!on) goz?.kapat(false); B.mode = on ? 'kamera' : ''; net.call('shell.full', { on }).catch(() => {}); if (!on) camera.close();
 }
+let goz = null;
 $('mode-exit').onclick = () => cameraMode(false);
 $('cam-btn').onclick = () => (camera.state === 'off' ? openCamera() : camera.close());
 const hands = new Hands({ video: $('cam'), openCamera, onError: toast, target: () => stage.api(), call: net.call, onChange: () => ctx.redrawMenu?.(), onAction(k) {
@@ -137,7 +139,7 @@ net.on('ui.command', (d) => {
   if (d.name === 'held.look') held.look();
   if (d.name === 'hands.set') { if (!d.on) hands.stop(); else hands.start(d.desk); }
   if (document.hidden) return;
-  if (d.name === 'camera.open') camera.open(); if (d.name === 'stage.open') stage.open(d.stage, d.arg); if (d.name === 'camera.close') camera.close(); if (d.name === 'camera.mode') cameraMode(d.on); if (d.name === 'corner.set') kose.set(d.corners); if (d.name === 'panel.open') panels.show(d.panel);
+  if (d.name === 'camera.open') camera.open(); if (d.name === 'stage.open') stage.open(d.stage, d.arg); if (d.name === 'camera.close') camera.close(); if (d.name === 'camera.mode') cameraMode(d.on); if (d.name === 'pc.scan') { if (d.on) goz?.ac(); else goz?.kapat(); } if (d.name === 'pc.look') goz?.look(d.q); if (d.name === 'corner.set') kose.set(d.corners); if (d.name === 'panel.open') panels.show(d.panel);
 });
 
 // ---------- onay ----------
@@ -186,7 +188,7 @@ net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
 net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });
 $('route').onclick = () => panels.show('gizlilik');
 
-panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); ctx.webara = new WebAra(ctx); ctx.inCall = () => (ctx.webara.live && ctx.webara.id !== 'es') || document.body.classList.contains('gorusmede'); const kose = new Kose(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
+panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); ctx.webara = new WebAra(ctx); ctx.inCall = () => (ctx.webara.live && ctx.webara.id !== 'es') || document.body.classList.contains('gorusmede'); const kose = new Kose(ctx); goz = new PcGoz(ctx, cameraMode); ctx.shellFront = () => net.call('shell.front').catch(() => {});
 new ResizeObserver(() => { stream.scrollTop = stream.scrollHeight; }).observe(stream);
 net.connect();
 startOrb();
