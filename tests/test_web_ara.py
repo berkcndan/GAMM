@@ -55,7 +55,7 @@ async def test_full_call(w, net):
     while not net.cloud:
         await asyncio.sleep(.02)
     push = json.loads(net.cloud[-1].content)
-    assert push["click"] == f"{W.PAGE}#c={cid}" and "gizli" not in str(push) and w.webcall.key not in str(push)
+    assert push["click"] == f"{W.PAGE}#c={cid}&v=2" and "gizli" not in str(push) and w.webcall.key not in str(push)
     await w.commands["webcall.up"]({"id": cid})
     assert "gizli toplantı" in (await asyncio.wait_for(tok.get(), 3)).data["text"] and w.wake.hold
     await w.commands["webcall.hangup"]({})

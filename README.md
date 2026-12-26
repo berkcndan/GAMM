@@ -130,6 +130,10 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 
 **Android (normal arama gibi çalar):** Panel > GAMM > Beni ara > **Telefonu eşle** de, karekodu telefonunun kamerasıyla okut. Açılan sayfadan **Uygulamayı indir**, kur, sayfaya dönüp **Uygulamayla eşle**'ye bas. Uygulamanın istediği izinleri ver. Kaynağı `telefon/` klasöründedir.
 
+**Sen GAMM'ı ara:** Telefondaki uygulamada **GAMM'ı ara**. Bilgisayar açık ve GAMM çalışıyor olmalı. Panel > GAMM > Beni ara > *Telefonumdan GAMM'ı arayabileyim* açıkken GAMM, PeerJS buluşma sunucusuna bağlı kalır; yalnızca eşleşmiş telefonun arayabilir.
+
+**Telefonun kamerası:** Görüşürken `kamerayı aç`, sonra `analiz modunu aç` de ya da düğmelere bas. Nesneler telefonda kutucukla görünür; birine dokun ya da `bu ne` de, anlatsın. Kutuları bilgisayarındaki model bulur (ilk seferde yaklaşık 20 MB iner). Tam ad, kısa bilgi ve "bu ne" için tek kareler, yalnızca izin verdiğin modele gider. İnsanlar tanınmaz, yalnızca "İnsan" yazar.
+
 **iPhone ya da uygulamasız:** Panel > GAMM > Beni ara > **Telefonu eşle**: telefonuna ntfy uygulamasını kur, gösterilen kanalı ekle, karekodu telefonunun kamerasıyla okut. Sonra `telefonumu ara` de ya da hatırlatma kur: bildirime basınca açılan sayfada karşılıklı konuşursun. Ses iki cihaz arasında uçtan uca şifreli gider; doğrudan bağlantı kurulamazsa PeerJS'in aktarma sunucusundan geçer. Anahtar yalnızca karekoddadır. Bilgisayarın açık olmalı. Sayfa bu depodan yayınlanır: Settings > Pages > Deploy from a branch > `main`, `/docs`.
 
 Başka yol: Linphone ya da SIP hizmetiyle gerçek numara (aynı panelde).

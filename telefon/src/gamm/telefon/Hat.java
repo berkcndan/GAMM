@@ -11,7 +11,10 @@ import java.util.*;
 final class Hat {
   interface Olay { void oldu(String ne); }
   private static final Map<String, String> TUR = Map.of("html", "text/html", "js", "text/javascript", "css", "text/css");
+  static final int KAMERA = 7; private static PermissionRequest bekleyen;
   private Hat() {}
+  /** Kamera ilk açıldığında Android'in kendi izni sorulur; cevap buraya gelir. */
+  static void sonuc(boolean verildi) { PermissionRequest r = bekleyen; bekleyen = null; if (r != null) { if (verildi) r.grant(r.getResources()); else r.deny(); } }
   @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
   static WebView kur(Activity a, Olay o) {
     WebView w = new WebView(a); WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setGeolocationEnabled(false);
@@ -28,7 +31,11 @@ final class Hat {
         catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", 404, "Yok", Map.of(), null); }
       }
     });
-    w.setWebChromeClient(new WebChromeClient() { @Override public void onPermissionRequest(PermissionRequest r) { a.runOnUiThread(() -> { if (r.getOrigin().toString().startsWith("https://berkcndan.github.io") && Arrays.equals(r.getResources(), new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE})) r.grant(r.getResources()); else r.deny(); }); } });
+    w.setWebChromeClient(new WebChromeClient() { @Override public void onPermissionRequest(PermissionRequest r) { a.runOnUiThread(() -> {
+      List<String> ne = Arrays.asList(r.getResources()); boolean video = ne.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+      if (!r.getOrigin().toString().startsWith("https://berkcndan.github.io") || !Set.of(PermissionRequest.RESOURCE_AUDIO_CAPTURE, PermissionRequest.RESOURCE_VIDEO_CAPTURE).containsAll(ne)) { r.deny(); return; }
+      if (video && a.checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) { sonuc(false); bekleyen = r; a.requestPermissions(new String[]{android.Manifest.permission.CAMERA}, KAMERA); } else r.grant(r.getResources());
+    }); } });
     return w;
   }
 }

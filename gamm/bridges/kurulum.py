@@ -14,7 +14,8 @@ PARTS = {"ses": ("Türkçe konuşma ve dinleme", "yaklaşık 640 MB iner, 400 MB
          "ses-buyuk": ("Daha iyi anlama (büyük model)", "yaklaşık 540 MB iner; kelime hatasını yarıya indirir, biraz daha yavaş", ()),
          "ses-erkek": ("Erkek ses", "yaklaşık 20 MB iner; GAMM kalın erkek sesiyle konuşur", ("tts-erkek/tokens.txt",)),
          "ocr": ("Ekrandan yazı okuma", "yaklaşık 60 MB iner", ("ocr/eng.traineddata.gz",)),
-         "el": ("Kamerayla el takibi", "yaklaşık 20 MB iner", ("el/hand_landmarker.task",))}
+         "el": ("Kamerayla el takibi", "yaklaşık 20 MB iner", ("el/hand_landmarker.task",)),
+         "nesne": ("Telefon kamerasında nesne tanıma", "yaklaşık 20 MB iner", ("nesne/nesne.tflite",))}
 
 
 def register(app) -> None:

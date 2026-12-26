@@ -1,11 +1,11 @@
 {
- "surum": "2.16.0",
+ "surum": "2.17.0",
  "taban": 2,
- "sha256": "516874675d08cab94ac9388aeac1a701b4315cf7031b656e0f6a57a3e6b70cbb",
- "boyut": 4834789,
+ "sha256": "a5131e2bd54a52304adc849fb4db504931eac75ec0c3429284fa91a0442a4198",
+ "boyut": 4858009,
  "notlar": [
-  "Kişi havuzu artık Instagram'ı da tarar; iki uygulamada da sohbet listesinin tamamına bakar",
-  "Uzun Instagram sohbetlerinde kişiyi tanıyamama hatası düzeldi",
-  "Aynı kişinin iki hesabını Anı Odası'nda küreleri üst üste bırakarak birleştir; iki sohbeti birlikte değerlendirir, istersen ayırırsın"
+  "Telefonundan GAMM'ı arayabilirsin (telefon uygulamasını da güncelle)",
+  "Görüşürken “kamerayı aç” ve “analiz modunu aç”: nesneler kutucuklarla görünür, dokununca ya da “bu ne” deyince anlatır",
+  "Eşleşmeden hemen sonra yapılan aramada hattın kopması düzeldi"
  ]
 }

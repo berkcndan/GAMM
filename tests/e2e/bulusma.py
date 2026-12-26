@@ -8,14 +8,16 @@ from urllib.parse import parse_qs, urlsplit
 import websockets
 
 peers: dict = {}
+tokens: dict = {}
 
 
 async def peer(ws):
     me = parse_qs(urlsplit(ws.request.path).query)["id"][0]
-    if me in peers:
+    tok = parse_qs(urlsplit(ws.request.path).query).get("token", [""])[0]
+    if me in peers and tokens.get(me) != tok:
         await ws.send('{"type":"ID-TAKEN"}')
         return
-    peers[me] = ws
+    peers[me], tokens[me] = ws, tok
     await ws.send('{"type":"OPEN"}')
     try:
         async for raw in ws:
@@ -28,10 +30,13 @@ async def peer(ws):
                 print(raw, flush=True)
                 if m["dst"] in peers:
                     await peers[m["dst"]].send(json.dumps({**m, "src": me}))
+                elif m["type"] == "OFFER":                       # gerçek sunucu karşı taraf 5 saniye gelmezse böyle bildirir
+                    await ws.send(json.dumps({"type": "EXPIRE", "src": m["dst"], "dst": me}))
     except websockets.ConnectionClosed:
         pass
     finally:
-        peers.pop(me, None)
+        if peers.get(me) is ws:
+            peers.pop(me)
 
 
 async def main():

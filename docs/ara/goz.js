@@ -1,0 +1,26 @@
+// Telefonda kamera görüntüsü ve kutucuklar. Kutuları bilgisayardaki GAMM bulur; burada yalnızca çizilir, aradaki kareler yumuşatılır.
+const RENK = '#ff9d5c', yaz = (x, s, a, b) => { x.fillText(s, a, b); };
+export class Goz {
+  constructor(video, canvas, onTap) { this.v = video; this.c = canvas; this.k = new Map(); this.on = this.scan = false; canvas.onclick = (e) => { const b = this.hit(e.clientX, e.clientY); if (b) { this.sec = { i: b.i, t: performance.now() }; onTap(b.i); } }; }
+  start(stream) { this.v.srcObject = stream; this.v.play().catch(() => {}); if (this.on) return; this.on = true; const f = (t) => { if (!this.on) return; requestAnimationFrame(f); this.draw(t); }; requestAnimationFrame(f); }
+  stop() { this.on = this.scan = false; this.k.clear(); this.v.srcObject = null; this.c.getContext('2d').clearRect(0, 0, this.c.width, this.c.height); }
+  mode(on) { this.scan = on; this.t0 = performance.now(); if (!on) this.k.clear(); }
+  boxes(list, also) { const now = performance.now(), seen = new Set(); this.also = also || []; for (const b of list) { seen.add(b.i); const o = this.k.get(b.i); if (o) { if (o.ad !== b.ad) o.yeni = now; Object.assign(o, { hedef: b, ad: b.ad, not: b.not, bakiyor: b.not ? false : o.bakiyor }); } else this.k.set(b.i, { i: b.i, x: b.x, y: b.y, w: b.w, h: b.h, hedef: b, ad: b.ad, not: b.not, a: 0, yeni: now }); } for (const [i, o] of this.k) if (!seen.has(i)) o.git = true; else o.git = false; }
+  look(ids) { this.bak = performance.now(); for (const i of ids) { const o = this.k.get(i); if (o) o.bakiyor = true; } }
+  /** Görüntü ekranı kırparak doldurur: 0-1 kutuyu ekran noktasına çevirir. */
+  map(o) { const W = innerWidth, H = innerHeight, vw = this.v.videoWidth || 3, vh = this.v.videoHeight || 4, s = Math.max(W / vw, H / vh), dx = (W - vw * s) / 2, dy = (H - vh * s) / 2; return [dx + o.x * vw * s, dy + o.y * vh * s, o.w * vw * s, o.h * vh * s]; }
+  hit(x, y) { return [...this.k.values()].filter((o) => { const [a, b, w, h] = this.map(o); return x > a - 8 && x < a + w + 8 && y > b - 30 && y < b + h + 8; }).sort((p, q) => p.w * p.h - q.w * q.h)[0] || null; }
+  draw(t) {
+    const c = this.c, d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, x = c.getContext('2d'); if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); if (!this.scan) return;
+    const s = ((t - this.t0) % 3600) / 3600; if (s < .55) { const y = s / .55 * (H + 90) - 45, g = x.createLinearGradient(0, y - 70, 0, y + 3); g.addColorStop(0, '#ff9d5c00'); g.addColorStop(1, '#ff9d5c38'); x.fillStyle = g; x.fillRect(0, y - 70, W, 73); x.fillStyle = '#ffd1ad90'; x.fillRect(0, y + 2, W, 1.5); }      // tarama çizgisi
+    x.strokeStyle = '#ffffff66'; x.lineWidth = 1.5; const m = 18, q = 26, ust = 64, alt = H - 190; for (const [a, b, i, j] of [[m, ust, 1, 1], [W - m, ust, -1, 1], [m, alt, 1, -1], [W - m, alt, -1, -1]]) { x.beginPath(); x.moveTo(a + q * i, b); x.lineTo(a, b); x.lineTo(a, b + q * j); x.stroke(); }
+    for (const [i, o] of this.k) {
+      for (const f of ['x', 'y', 'w', 'h']) o[f] += (o.hedef[f] - o[f]) * .22; o.a += ((o.git ? 0 : 1) - o.a) * .16; if (o.git && o.a < .04) { this.k.delete(i); continue; }
+      const [a0, b0, w0, h0] = this.map(o), a = Math.max(5, a0), b = Math.max(5, b0), w = Math.max(20, Math.min(W - 5, a0 + w0) - a), h = Math.max(20, Math.min(H - 5, b0 + h0) - b), r = Math.min(w, h, 90) * .24, ac = Math.min(1, (t - o.yeni) / 260), secili = this.sec?.i === i && t - this.sec.t < 2500; x.globalAlpha = o.a; x.strokeStyle = secili ? '#fff' : RENK; x.lineWidth = secili ? 4 : 2.5; x.lineCap = 'round'; x.shadowColor = '#000a'; x.shadowBlur = 5;
+      for (const [p, u, k, l] of [[a, b, 1, 1], [a + w, b, -1, 1], [a, b + h, 1, -1], [a + w, b + h, -1, -1]]) { x.beginPath(); x.moveTo(p + r * k, u); x.lineTo(p, u); x.lineTo(p, u + r * l); x.stroke(); } x.shadowBlur = 0; x.fillStyle = '#ff9d5c0d'; x.fillRect(a, b, w, h);
+      x.font = '600 15px system-ui, sans-serif'; const ad = o.ad, n = o.not || (o.bakiyor ? 'bakıyorum…' : ''); let g = x.measureText(ad).width; x.font = '13px system-ui, sans-serif'; g = Math.max(g, n ? x.measureText(n).width : 0) + 22; const yk = n ? 44 : 27, ex = Math.max(6, Math.min(W - g - 6, a)), ey = Math.max(ust + 4, b - yk - 7);
+      x.globalAlpha = o.a * ac; x.fillStyle = '#0b0c0fdd'; x.beginPath(); x.roundRect(ex, ey, g * (.4 + .6 * ac), yk, 8); x.fill(); x.fillStyle = RENK; x.fillRect(ex, ey + 6, 3, yk - 12); if (ac > .5) { x.fillStyle = '#fff'; x.font = '600 15px system-ui, sans-serif'; yaz(x, ad, ex + 11, ey + 18); if (n) { x.fillStyle = '#d9b79c'; x.font = '13px system-ui, sans-serif'; yaz(x, n, ex + 11, ey + 36); } } x.globalAlpha = 1;
+    }
+    if (this.also?.length) { x.font = '14px system-ui, sans-serif'; const s2 = `Ayrıca: ${this.also.join(', ')}`.slice(0, 70), g = Math.min(W - 24, x.measureText(s2).width + 24); x.fillStyle = '#0b0c0fbb'; x.beginPath(); x.roundRect((W - g) / 2, alt + 10, g, 28, 14); x.fill(); x.fillStyle = '#ece8e1'; x.textAlign = 'center'; x.fillText(s2, W / 2, alt + 29, W - 40); x.textAlign = 'left'; }
+  }
+}

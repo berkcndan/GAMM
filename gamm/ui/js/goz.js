@@ -1,0 +1,37 @@
+// Telefonun kamerası, bilgisayar tarafı: gelen görüntüde nesneleri bulur, kutuları telefona yollar, sorulunca tek kareyi modele sorar.
+import { el } from './dom.js';
+import { Iz, TR } from './iz.js';
+const ARA = 6000, EN_COK = 25;      // ayrıntı için kare gönderme: en az 6 saniyede bir, görüşmede en çok 25
+export class Goz {
+  constructor(ctx, post) { Object.assign(this, { ctx, post }); this.cam = this.scan = false; }
+  attach(track) { this.v = el('video', { muted: true, autoplay: true, playsInline: true, style: 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none' }); this.v.srcObject = new MediaStream([track]); document.body.append(this.v); this.v.play().catch(() => {}); }
+  camera(on) {
+    if (on === this.cam) return; this.cam = on; this.ctx.call('eye.state', { cam: on }).catch(() => {}); if (!on) return this.analyse(false);
+    this.ctx.tts.say('Etrafı görüyorum efendim.');
+  }
+  analyse(on) {
+    if (on === this.scan) return; this.scan = on; clearInterval(this.timer); if (!on) { this.w?.terminate(); this.w = null; this.post({ t: 'kutu', k: [] }); this.post({ t: 'analiz', on: false }); return; }
+    this.iz = new Iz(); this.wait = true; this.asked = 0; this.count = 0; this.off = this.said = false; this.also = []; this.w = new Worker('js/goz-worker.js', { type: 'module' });
+    this.w.onerror = () => { this.fail('Nesne tanıma başlatılamadı.'); }; this.w.onmessage = ({ data: d }) => { this.wait = false; if (d.error) return this.fail(`Analiz durdu: ${d.error}`); if (d.ready) { this.t0 = performance.now(); this.post({ t: 'analiz', on: true }); this.ctx.tts.say('Analiz modu açık efendim.'); return; } this.found(this.iz.push(d.found, d.t / 1000)); };
+    this.w.postMessage({ init: true }); this.timer = setInterval(() => this.tick(), 60);
+  }
+  fail(text) { this.ctx.tts.say(text); this.analyse(false); this.ctx.call('eye.scan', { on: false }).catch(() => {}); }
+  tick() {
+    if (this.wait || !this.v || this.v.readyState < 2 || !this.v.videoWidth) return; this.wait = true;
+    createImageBitmap(this.v, { resizeWidth: 640, resizeHeight: Math.round(640 * this.v.videoHeight / this.v.videoWidth) }).then((frame) => { if (this.w) this.w.postMessage({ frame, t: performance.now() }, [frame]); else frame.close(); }, () => { this.wait = false; });
+  }
+  found(list) {
+    const r = (n) => Math.round(n * 1000) / 1000; this.post({ t: 'kutu', a: this.also, k: list.map((q) => ({ i: q.i, ad: q.bilgi?.ad || TR[q.tur], not: q.bilgi?.not || '', p: r(q.p), x: r(q.x), y: r(q.y), w: r(q.w), h: r(q.h) })) });
+    const now = performance.now(); if (!this.said && now - this.t0 > 2600 && list.length && !this.ctx.tts.busy) { this.said = true; this.ctx.tts.say(`Şunları görüyorum: ${Iz.say(list)}.`); }
+    const yeni = list.filter((q) => !q.bilgi && !q.soruldu && q.tur !== 'person' && q.son - q.ilk > .8); if (yeni.length && !this.off && this.count < EN_COK && now - this.asked > ARA) { this.asked = now; this.count++; this.name(yeni.slice(0, 8)); }
+  }
+  async name(list) {
+    list.forEach((q) => { q.soruldu = true; }); this.post({ t: 'bakiyor', i: list.map((q) => q.i) });
+    try { const r = await this.ctx.call('eye.name', { image: this.frame(), boxes: list.map((q) => ({ i: q.i, ad: TR[q.tur], x: q.x, y: q.y, w: q.w, h: q.h })) }); for (const q of list) if (r.names[q.i]) q.bilgi = r.names[q.i]; this.also = r.also; } catch { this.off = true; }      // izin yok ya da model yok: kutular genel adla sürer
+  }
+  frame() { const v = this.v, k = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight)), c = el('canvas', { width: Math.round(v.videoWidth * k), height: Math.round(v.videoHeight * k) }); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82).split(',')[1]; }
+  look(q) { if (!this.cam || !this.v?.videoWidth) return this.ctx.tts.say('Kamerayı göremiyorum, açık mı?'); this.post({ t: 'bakiyor', i: [] }); this.ctx.call('eye.look', { q, image: this.frame() }).catch((e) => this.ctx.tts.say(e.message)); }
+  /** Telefonda bir kutuya dokunuldu. */
+  touch(i) { const q = this.iz?.t.find((x) => x.i === i); if (q) this.look(`Ekranda dokunduğum şu nesne ne: ${q.bilgi?.ad || TR[q.tur]} (karenin %${Math.round((q.x + q.w / 2) * 100)} sağında, %${Math.round((q.y + q.h / 2) * 100)} aşağısında). Ne olduğunu, ne işe yaradığını ve kaba fiyatını söyle.`); }
+  end() { this.scan && this.analyse(false); this.cam = false; this.v?.remove(); this.v = null; }
+}

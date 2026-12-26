@@ -43,6 +43,12 @@ PARTS: dict[str, list[tuple]] = {
           "package/wasm/vision_wasm_module_internal.wasm": "vision_wasm_module_internal.wasm"}),
         ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
          "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1", "el", "hand_landmarker.task")],
+    "nesne": [                                                   # telefondaki kamerada nesne tanıma: bilgisayarda çalışır
+        (NPM + "@mediapipe/tasks-vision/-/tasks-vision-0.10.35.tgz", "84597a25e13d123b5f4cbe768bb72e97a2c28c7a465f0ace287d8cbe5246bff0", "nesne",
+         {"package/vision_bundle.mjs": "vision_bundle.mjs", "package/wasm/vision_wasm_module_internal.js": "vision_wasm_module_internal.js",
+          "package/wasm/vision_wasm_module_internal.wasm": "vision_wasm_module_internal.wasm"}),
+        ("https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/int8/1/efficientdet_lite2.tflite",
+         "b3f50554cb0ea559e90328845f7d9ba4d13c8bff372914d24e06bc8bb72fa896", "nesne", "nesne.tflite")],
     "ocr": [
         (NPM + "tesseract.js/-/tesseract.js-7.0.0.tgz", "9a93bf51c3387f945d10a24bf8b3a4bf2e45c7c7161b8242aafbaf9d3c4b606a", "ocr",
          {"package/dist/tesseract.esm.min.js": "tesseract.esm.min.js", "package/dist/worker.min.js": "worker.min.js"}),
