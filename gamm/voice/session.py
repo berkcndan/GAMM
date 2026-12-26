@@ -91,9 +91,9 @@ class VoiceSession:
                 engine = self.stt.engines[0]
                 if engine.problem():
                     raise SttError("Uyandırma sözü için Panel > GAMM bölümünden Türkçe konuşma ve dinleme'yi kur.")
-                if not await asyncio.to_thread(self.wake.human, pcm):
+                if not await self._human(pcm):
                     pcm = b""
-            elif pcm and self.wake is not None and not await asyncio.to_thread(self.wake.human, pcm, .16):
+            elif pcm and self.wake is not None and not await self._human(pcm, .16):
                 pcm, early = b"", early and early.cancel() and None      # tıkırtı, nefes, müzik: uydurma cümleye dönüşmesin
             if early:
                 text = await asyncio.wait_for(early, SLOW)
@@ -107,6 +107,8 @@ class VoiceSession:
             elif not engine and not asleep:
                 raise SttError("Ses tanıma hazır değil: " + (self.stt.problem() or ""))
         except Exception as e:
+            if isinstance(e, asyncio.TimeoutError):
+                self.stt.engines[0].renew()                      # takılan işçi sonraki sözleri de bekletmesin
             self.bus.publish("voice.error", {"message": "Söylediğini yazıya çevirmek çok uzun sürdü, yeniden söyler misin?" if isinstance(e, asyncio.TimeoutError) else str(e) or type(e).__name__}, src="voice")
             self._clear()
             return
@@ -133,6 +135,12 @@ class VoiceSession:
             await self.on_text(text)
         else:
             self._clear()                                        # bu arada uykuya geçilmiş olsa da "Dinliyorum" ekranda kalmaz
+
+    async def _human(self, pcm: bytes, *least) -> bool:
+        try:
+            return await asyncio.wait_for(asyncio.to_thread(self.wake.human, pcm, *least), 6)
+        except asyncio.TimeoutError:                             # süzgeç takıldıysa söz kaybolmasın
+            return True
 
     def _clear(self) -> None:
         if self._shown and self.utt is None:

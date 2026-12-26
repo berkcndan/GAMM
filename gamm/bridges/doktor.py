@@ -10,7 +10,9 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+import threading
 import time
+import traceback
 from collections import deque
 
 from ..core.tools import Tool
@@ -81,12 +83,26 @@ def register(app) -> None:
         app.lags.append({"t": time.time(), "who": who, "ms": round(ms), "during": during[:80]})
         log.warning("takılma: %s %d ms, %s", who, ms, during[:80])
 
+    last = {"t": time.monotonic(), "at": "", "stop": False}
+    main = threading.get_ident()
+
+    def watch() -> None:
+        """Ayrı iş parçacığı: döngü susarsa o anda çalışan satırı günlüğe yazar (kullanıcı verisi yazılmaz)."""
+        while not last["stop"]:
+            time.sleep(1)
+            if time.monotonic() - last["t"] > 5 and not last["at"] and (f := sys._current_frames().get(main)):
+                rows = traceback.extract_stack(f)[-6:]
+                last["at"] = " < ".join(f"{os.path.basename(r.filename)}:{r.lineno} {r.name}" for r in reversed(rows))
+                log.warning("çekirdek 5 saniyedir cevap vermiyor: %s", last["at"])
+
     async def beat() -> None:                                    # çekirdek ne zaman, ne yaparken cevap veremedi?
         while True:
+            last["t"] = time.monotonic()
             t = time.perf_counter()
             await asyncio.sleep(.25)
             if (gap := (time.perf_counter() - t - .25) * 1000) > 1500:
-                note("çekirdek", min(gap, 600_000), seen["state"])
+                note("çekirdek", min(gap, 600_000), last["at"] or seen["state"])
+            last["at"] = ""
 
     async def on_state(ev):
         seen["state"] = str(ev.data["state"])
@@ -94,7 +110,14 @@ def register(app) -> None:
     async def boot():
         app.bus.on("state.changed", handler=on_state, name="doktor")
         app.spawn(beat())
+        threading.Thread(target=watch, daemon=True, name="nobetci").start()
+        if os.environ.get("GAMM_TAKILDI"):
+            note("çekirdek", 30_000, "cevap vermedi, uygulama yeniden başlattı")
     app.starts.append(boot)
+
+    async def halt():
+        last["stop"] = True
+    app.stops.append(halt)
 
     async def lag(d):
         note("pencere", max(0.0, min(600_000.0, float(d["ms"]))), str(d.get("during", "")))

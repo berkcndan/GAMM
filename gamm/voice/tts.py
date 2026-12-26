@@ -5,14 +5,19 @@ import asyncio
 import base64
 import importlib.util
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ..core.config import Config
 
 
+LONG = 25.0                                                      # sn: bir cümle bundan uzun sürerse işçi takılmıştır
+
+
 class LocalTts:
     def __init__(self, cfg: Config):
         self.cfg, self._model, self._from, self._lock = cfg, None, None, asyncio.Lock()
+        self._pool = ThreadPoolExecutor(1, thread_name_prefix="okuma")      # kendi işçisi: başka işler takılsa da konuşur
 
     @property
     def path(self) -> Path:
@@ -41,4 +46,8 @@ class LocalTts:
         if why := self.problem():
             raise ValueError(why)
         async with self._lock:
-            return await asyncio.to_thread(self._run, text[:600], max(.6, min(1.6, speed)))
+            try:
+                return await asyncio.wait_for(asyncio.get_running_loop().run_in_executor(self._pool, self._run, text[:600], max(.6, min(1.6, speed))), LONG)
+            except asyncio.TimeoutError:
+                self._pool, self._model = ThreadPoolExecutor(1, thread_name_prefix="okuma"), None
+                raise ValueError("Ses takıldı, yeniden kuruyorum.") from None

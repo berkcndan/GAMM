@@ -1,11 +1,11 @@
 {
- "surum": "2.18.0",
+ "surum": "2.18.1",
  "taban": 2,
- "sha256": "74d7ab33220922f630fe6c44b1bb13ae2ee50402712cc255b9e5bef37725e0f6",
- "boyut": 4878118,
+ "sha256": "4ff369da5a3d14e7758ac01d5e14858335a826108f74e048d87e86bc3c25948d",
+ "boyut": 4881145,
  "notlar": [
-  "Analiz modu artık bilgisayarın kamerasında da var: “analiz modunu aç” de ya da + menüsünden seç",
-  "Kask gibi kapanıp açılan yeni açılış, nesneye kilitlenen halka ve çevresinde bilgi kutucukları",
-  "Telefonda da aynısı için telefon uygulamasını güncelle"
+  "Analiz modu GAMM'ın cevap vermesini engelliyordu; düzeldi, senin sözün her zaman öne geçer",
+  "Çekirdek donarsa GAMM yarım dakikada kendini yeniden başlatır, pencere açık kalır",
+  "Takılma olursa nerede olduğu Sorun gider'de yazar"
  ]
 }

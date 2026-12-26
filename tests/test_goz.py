@@ -91,7 +91,7 @@ async def test_frame_needs_camera_consent_and_people_stay_people(make, net):
     assert len(net.cloud) == n                                   # onaysız buluta gitmedi, bilgisayardaki model baktı
     seen = {}
 
-    async def ask(prompt, *, needs, only, images, max_tokens):
+    async def ask(prompt, *, needs, only, images, max_tokens, info):
         seen.update(needs=needs, only=only, images=images, prompt=prompt)
         return json.dumps({"kutular": [{"i": 1, "ad": "Dağ bisikleti", "bilgi": [["Malzeme", "Alüminyum"], ["Fiyatı", "yaklaşık 9.000 TL"], "bozuk", ["", "x"]]}, {"i": 2, "ad": "Ünlü oyuncu X", "bilgi": [["Yaş", "40"]]}, {"i": 9, "ad": "yok"}], "ayrica": ["Ağaç", 5]})
     app.brain.ask = ask
@@ -152,3 +152,70 @@ async def test_only_one_line_even_when_called_right_after_pairing(hat):
     await hat.commands["webcall.inbound"]({"on": False})
     await asyncio.sleep(.05)
     assert not n
+
+
+async def test_object_details_never_queue_and_give_way_to_the_user(make, net, monkeypatch):
+    """2.18.0'da istekler yerel modelde birikiyor, GAMM analiz kapandıktan sonra bile cevap veremiyordu."""
+    app = await make()
+    for fn in app.starts:
+        if fn.__module__.endswith("goz"):
+            await fn()
+    going, ended = [], []
+
+    async def ask(prompt, **kw):
+        going.append(1)
+        try:
+            await asyncio.sleep(30)
+        finally:
+            ended.append(1)
+    app.brain.ask = ask
+    name = lambda: app.commands["eye.name"]({"image": KARE, "boxes": KUTU})
+    first = asyncio.create_task(name())
+    await asyncio.sleep(.05)
+    assert (await name())["again"] and len(going) == 1           # biri sürerken ikincisi başlamaz
+    app.bus.publish("chat.user", {"text": "selam", "session": "x"})
+    assert (await asyncio.wait_for(first, 1))["again"] and ended == [1]      # kullanıcı konuşunca bırakılır
+    second = asyncio.create_task(name())
+    await asyncio.sleep(.05)
+    await app.commands["eye.state"]({"cam": False, "yer": "pc"})
+    assert (await asyncio.wait_for(second, 1))["again"] and len(ended) == 2  # kamera kapanınca bırakılır
+
+    async def slow(prompt, *, info, **kw):
+        info["provider"] = "ollama"
+        await asyncio.sleep(.05)
+        return '{"kutular": [], "ayrica": []}'
+    app.brain.ask = slow
+    from gamm.bridges import goz
+    assert not (await name())["heavy"]
+    monkeypatch.setattr(goz, "AGIR", .01)
+    assert (await name())["heavy"]                               # ağır bilgisayarda kendiliğinden sormayı keser
+
+
+async def test_stuck_speech_worker_is_replaced(make, monkeypatch):
+    import time as t
+    from gamm.voice import tts
+    app = await make()
+    monkeypatch.setattr(tts, "LONG", .1)
+    v, slow = app.tts, [True]
+    v.problem = lambda: None
+
+    def run(text, speed):
+        if slow.pop() if slow else False:
+            t.sleep(1)
+        return {"text": text}
+    v._run = run
+    with pytest.raises(ValueError, match="takıldı"):
+        await v.say("bir")
+    assert (await asyncio.wait_for(v.say("iki"), .5))["text"] == "iki"      # takılan cümle sonrakini bekletmez
+
+
+async def test_silent_core_writes_where_it_is_stuck(make, caplog):
+    app = await make()
+    for fn in app.starts:
+        if fn.__module__.endswith("doktor"):
+            await fn()
+    await asyncio.sleep(.3)
+    time.sleep(6.5)                                              # döngüyü bilerek kilitle
+    await asyncio.sleep(.6)
+    assert "cevap vermiyor" in caplog.text and "test_goz.py" in caplog.text
+    assert any("test_goz.py" in x["during"] for x in app.lags)

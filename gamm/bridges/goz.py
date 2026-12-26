@@ -9,6 +9,7 @@ import asyncio
 import base64
 import logging
 import re
+import time
 
 from ..brain.brain import NoRoute, find_json
 from ..brain.providers import ProviderError
@@ -16,6 +17,7 @@ from ..core.text import fold
 from ..core.tools import Tool, ToolError
 
 log = logging.getLogger("gamm.goz")
+AGIR = 7.0                                                       # sn: ayrıntı bundan uzun sürüyorsa bu bilgisayara ağırdır, kendiliğinden sorulmaz
 NAME = """Bu, kullanıcının telefon kamerasından bir kare. Aşağıdaki kutularda (0-1 arası x,y,genişlik,yükseklik) nesneler var; her birinin ne olduğunu daha tam söyle.
 Yalnızca JSON döndür: {"kutular":[{"i":numara,"ad":"kısa ve tam ad, okunuyorsa marka/model","bilgi":[["başlık","değer"]]}],"ayrica":["kutusu olmayan, belirgin en çok 5 nesne"]}
 bilgi: o nesne için işe yarayan 2-4 kısa çift; başlık 1-2 kelime (Tür, Malzeme, İşlevi, Fiyatı, Dikkat, Bakım gibi), değer en çok 6 kelime. Fiyat Türkiye için kaba tahminse “yaklaşık” ile başlasın. Görmediğin ya da bilmediğin şeyi yazma.
@@ -33,7 +35,12 @@ def jpeg(d: dict) -> str:
 
 
 def register(app) -> None:
-    st = app.goz = {"cam": False, "pc": False, "scan": False}
+    st = app.goz = {"cam": False, "pc": False, "scan": False, "job": None}
+
+    def rest() -> None:
+        """Kendiliğinden sorulan ayrıntıyı bırakır: kullanıcının sözü ve kapanan kamera onu beklemez."""
+        if st["job"] and not st["job"].done():
+            st["job"].cancel()
     calling = lambda: getattr(app, "webcall", None) is not None and app.webcall.state == "gorusme"
     tell = lambda **k: app.bus.publish("ui.command", k, src="goz")
 
@@ -59,6 +66,8 @@ def register(app) -> None:
 
     async def state(d):
         on = d.get("cam") is True
+        if not on:
+            rest()
         if d.get("yer") == "pc":
             st["pc"] = on
             return
@@ -69,6 +78,8 @@ def register(app) -> None:
         on = d.get("on") is True
         if on:
             await ready()
+        else:
+            rest()
         if d.get("yer") == "pc":
             tell(name="pc.scan", on=on)
             return
@@ -79,8 +90,19 @@ def register(app) -> None:
         img = jpeg(d)
         boxes = [{"i": int(b["i"]), "ad": str(b["ad"])[:40], **{k: round(min(1.0, max(0.0, float(b[k]))), 3) for k in "xywh"}} for b in list(d.get("boxes") or [])[:8]]
         rows = "\n".join(f"{b['i']}: {b['ad']} ({b['x']},{b['y']},{b['w']},{b['h']})" for b in boxes)
+        if st["job"] and not st["job"].done():                   # biri sürerken ikincisi sıraya girmez
+            return {"names": {}, "also": [], "again": True}
+        info: dict = {}
+        job = st["job"] = asyncio.ensure_future(app.brain.ask(f"{NAME}\nKutular:\n{rows}", needs={"camera"}, only=True, images=[img], max_tokens=1400, info=info))
+        started = time.monotonic()
         try:
-            j = find_json(await app.brain.ask(f"{NAME}\nKutular:\n{rows}", needs={"camera"}, only=True, images=[img], max_tokens=1400))
+            await asyncio.wait({job}, timeout=60)
+            if not job.done() or (job.cancelled() and time.monotonic() - started > AGIR):
+                job.cancel()
+                return {"names": {}, "also": [], "heavy": True}
+            if job.cancelled():
+                return {"names": {}, "also": [], "again": True}
+            j = find_json(job.result())
         except NoRoute as e:
             raise ValueError("Ayrıntı verecek model yok: " + "; ".join(t["why"] for t in e.trace)) from None
         except ProviderError as e:
@@ -94,9 +116,10 @@ def register(app) -> None:
                                          if isinstance(p, list) and len(p) == 2 and (k := clip(p[0], 18)) and (v := clip(p[1], 60))]
                 # "not": bir önceki telefon uygulaması tek satır gösterir
                 out[int(b["i"])] = {"ad": "İnsan" if human else clip(b["ad"], 44), "bilgi": rows, "not": next((v for k, v in rows if "fiyat" in fold(k)), rows[0][1] if rows else "")}
-        return {"names": out, "also": [t for x in (j.get("ayrica") if isinstance(j.get("ayrica"), list) else [])[:5] if (t := clip(x, 30))]}
+        return {"names": out, "also": [t for x in (j.get("ayrica") if isinstance(j.get("ayrica"), list) else [])[:5] if (t := clip(x, 30))], "heavy": info.get("provider") == "ollama" and time.monotonic() - started > AGIR}
 
     async def look(d):
+        rest()
         q = " ".join(str(d.get("q") or "").split())[:300] or "Ne görüyorsun?"
         try:
             text = await app.brain.ask(LOOK % q, needs={"camera", "chat"}, only=True, images=[jpeg(d)], max_tokens=300)
@@ -109,12 +132,16 @@ def register(app) -> None:
     for n, f in (("state", state), ("scan", scan), ("name", name), ("look", look)):
         app.command(f"eye.{n}", f)
 
+    async def on_user(ev):
+        rest()
+
     async def on_state(ev):
         if not ev.data["on"]:
             st.update(cam=False, scan=False)
 
     async def boot():
         app.bus.on("call.state", handler=on_state, name="goz")
+        app.bus.on("chat.user", handler=on_user, name="goz-soz")
     app.starts.append(boot)
 
     def need() -> None:

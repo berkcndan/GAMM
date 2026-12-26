@@ -101,6 +101,11 @@ async def test_slow_transcription_gives_up(voice, monkeypatch):
     s, w, states = voice
 
     class Slow:
+        renewed = 0
+
+        def renew(self):
+            self.renewed += 1
+
         speculative = False
 
         def problem(self):

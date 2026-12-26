@@ -115,7 +115,7 @@ class LocalWhisper:
             try:
                 return fn(*a)
             finally:
-                self.running -= 1
+                self.running = max(0, self.running - 1)
         self.running += 1
         f = self._pool.submit(work)
         try:
@@ -124,6 +124,12 @@ class LocalWhisper:
             if f.cancel() or f.cancelled():                      # sırası gelmeden iptal: hiç çalışmadı
                 self.running -= 1
             raise
+
+    def renew(self) -> None:
+        """Takılan dökümün işçisini bırakır; sonraki söz yeni işçiyle çözülür."""
+        if self.running:
+            self._pool.shutdown(wait=False, cancel_futures=True)
+            self._pool, self.running, self._model = ThreadPoolExecutor(1, thread_name_prefix="dokum"), 0, None
 
     def heavy(self) -> str | None:
         """Model bu bilgisayara ağırsa bir kez uyarır."""

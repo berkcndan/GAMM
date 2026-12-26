@@ -1,6 +1,6 @@
 // GAMM masaüstü uygulaması. Python çekirdeğini gizli çalıştırır, arayüzü kendi penceresinde gösterir.
 // Çekirdekle stdin/stdout üzerinden konuşur (gamm/core/kabuk.py); uzaktan denetim portu açılmaz.
-const { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, nativeTheme, Tray, session, shell, globalShortcut } = require('electron');
+const { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, nativeTheme, Tray, session, shell, globalShortcut, powerMonitor } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs'), net = require('node:net'), path = require('node:path'), readline = require('node:readline');
 
@@ -41,19 +41,28 @@ async function start() {
   globalShortcut.register('Control+Alt+G', () => (main?.isFocused() ? main.minimize() : raise()));
   launch(port, data, home);
   for (let i = 0; i < 480; i++) {
-    if (!core || quitting) return; try { if ((await fetch(url + '/health')).ok) { if (UP.pending()) { UP.ok(); log('güncelleme tamam'); } if (main) await main.loadURL(url); return; } } catch {}
+    if (!core || quitting) return; try { if ((await fetch(url + '/health')).ok) { if (UP.pending()) { UP.ok(); log('güncelleme tamam'); } if (main) await main.loadURL(url); nobet(port, data, home); return; } } catch {}
     await new Promise((r) => setTimeout(r, 250));
   }
   fail(new Error('Çekirdek iki dakikada açılmadı.'));
 }
 
 function launch(port, data, home) {
-  const env = { ...process.env, GAMM_PORT: String(port), GAMM_DATA: data, GAMM_ENV: path.join(home, 'anahtarlar.env'), PYTHONUTF8: '1', PYTHONUNBUFFERED: '1', PYTHONNOUSERSITE: '1' };
+  const env = { ...process.env, ...(toparla ? { GAMM_TAKILDI: '1' } : {}), GAMM_PORT: String(port), GAMM_DATA: data, GAMM_ENV: path.join(home, 'anahtarlar.env'), PYTHONUTF8: '1', PYTHONUNBUFFERED: '1', PYTHONNOUSERSITE: '1' };
   for (const k of ['PYTHONHOME', 'PYTHONPATH', 'ELECTRON_RUN_AS_NODE']) delete env[k];
   core = spawn(PYTHON, ['-m', 'gamm', '--uygulama'], { cwd: CODE, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   core.on('error', fail); core.stdin.on('error', () => {});
   readline.createInterface({ input: core.stdout }).on('line', (l) => (l.startsWith(MARK) ? serve(l) : log(l))); readline.createInterface({ input: core.stderr }).on('line', log);
-  core.on('exit', (c) => { core = null; log(`çekirdek kapandı (${c})`); if (!quitting) fail(new Error(`Çekirdek beklenmedik şekilde kapandı (${c}).`)); });
+  core.on('exit', (c) => { core = null; log(`çekirdek kapandı (${c})`); if (toparla && !quitting) { launch(port, data, home); toparla = false; return; } if (!quitting) fail(new Error(`Çekirdek beklenmedik şekilde kapandı (${c}).`)); });
+}
+/** Nöbetçi: çekirdek yarım dakika hiç cevap vermezse yeniden başlatılır; pencere açık kalır, arayüz kendiliğinden bağlanır. */
+let toparla = false;
+function nobet(port, data, home) {
+  let kac = 0, son = []; powerMonitor.on('resume', () => { kac = -6; });
+  setInterval(async () => {
+    if (quitting || failed || !core || toparla) return; try { await fetch(url + '/health', { signal: AbortSignal.timeout(4500) }); kac = 0; return; } catch { kac++; } if (kac < 6 || quitting || !core) return;
+    son = son.filter((t) => Date.now() - t < 600000); if (son.length >= 3) return; son.push(Date.now()); kac = -6; log('çekirdek 30 saniyedir cevap vermiyor, yeniden başlatılıyor'); toparla = true; core.kill('SIGKILL');
+  }, 5000);
 }
 let told = false;
 function makeTray() {
