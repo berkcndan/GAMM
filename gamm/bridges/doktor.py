@@ -2,15 +2,20 @@
 from __future__ import annotations
 
 import importlib.util
+import logging
 import os
 import platform
+import asyncio
 import shutil
 import sqlite3
 import sys
 import tempfile
 import time
+from collections import deque
 
 from ..core.tools import Tool
+
+log = logging.getLogger("gamm.doktor")
 
 NEED = {"fastapi": "web çekirdeği", "uvicorn": "yerel sunucu", "httpx": "bağlantılar", "websockets": "Discord"}
 OPT = {"numpy": "ses", "sherpa_onnx": "yerel ses", "psutil": "sistem ölçümü"}
@@ -57,12 +62,44 @@ def checks(app) -> list[dict]:
         add("Bağlantılar", "Canlı veri", "ok" if live.allowed() and not live.errors else "uyari", "; ".join(f"{k}: {e}" for k, e in live.errors.items()) or ("Açık" if live.allowed() else "Demo verisi gösteriliyor" if live.demo else "Kapalı; + menüsündeki bilgi kutusundan açılır"))
     for i, l, fn in app.checks:
         add("Bağlantılar", l, "hata" if fn() else "ok", fn() or "Sorun yok", "kopruler" if fn() else "")
+    if app.stt.engines[0].problem() is None:
+        e = app.stt.engines[0]
+        size = sum(f.stat().st_size for f in e.path.glob("*.onnx")) / 1e6
+        add("Ses", "Dinleme hızı", "uyari" if e.cost > 3 else "ok", f"Model {size:.0f} MB, {os.cpu_count()} çekirdek, " + (f"bir cümle {e.cost:.1f} sn".replace(".", ",") if e.cost else "henüz ölçülmedi"), "gamm" if e.cost > 3 else "")
+    lags = [x for x in app.lags if time.time() - x["t"] < 86400]
+    add("Ortam", "Takılmalar", "uyari" if lags else "ok", "; ".join(f"{time.strftime('%H:%M', time.localtime(x['t']))} {x['who']} {x['ms'] / 1000:.1f} sn ({x['during']})" for x in list(lags)[-6:]) or "Son 24 saatte takılma görülmedi")
     if app.quota and (bad := [p["label"] for p in ps if p["id"] != "ollama" and app.quota.blocked(p["id"])]):
         add("Modeller", "Bekletilen rotalar", "uyari", ", ".join(bad))
     return out
 
 
 def register(app) -> None:
+    app.lags = deque(maxlen=40)
+    seen = {"state": "idle"}
+
+    def note(who: str, ms: float, during: str) -> None:
+        app.lags.append({"t": time.time(), "who": who, "ms": round(ms), "during": during[:80]})
+        log.warning("takılma: %s %d ms, %s", who, ms, during[:80])
+
+    async def beat() -> None:                                    # çekirdek ne zaman, ne yaparken cevap veremedi?
+        while True:
+            t = time.perf_counter()
+            await asyncio.sleep(.25)
+            if (gap := (time.perf_counter() - t - .25) * 1000) > 1500:
+                note("çekirdek", min(gap, 600_000), seen["state"])
+
+    async def on_state(ev):
+        seen["state"] = str(ev.data["state"])
+
+    async def boot():
+        app.bus.on("state.changed", handler=on_state, name="doktor")
+        app.spawn(beat())
+    app.starts.append(boot)
+
+    async def lag(d):
+        note("pencere", max(0.0, min(600_000.0, float(d["ms"]))), str(d.get("during", "")))
+    app.command("doctor.lag", lag)
+
     async def run(d):
         await app.brain.probe(force=True)
         return {"checks": checks(app), "usage": app.telemetry.report(float(d.get("days", 7))), "ts": time.time()}

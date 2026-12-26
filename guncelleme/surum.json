@@ -1,12 +1,11 @@
 {
- "surum": "2.14.0",
+ "surum": "2.14.1",
  "taban": 2,
- "sha256": "65f47dbd6a5ac694b7b6d26adcdecac2dc1daa1f5fc1daf1a0c905ce861ce0a0",
- "boyut": 4817797,
+ "sha256": "7ab37d9688ff223c840fbd64935839f2a137e69a64c3e627fea0b29fb0df5c6e",
+ "boyut": 4819753,
  "notlar": [
-  "Alışveriş: “arduino uno almak istiyorum en ucuzunu bul” ya da “proje için şunlar lazım” de; 16 sitede arar, fiyatları dizer",
-  "Seçtiğini o sitenin sepetine koyar; listeler saklanır, sepet tek tuşla açılır",
-  "Ödemeye hiç dokunmaz, satın almayı sen yaparsın",
-  "Hesap pencereleri açıkken GAMM artık beklemeden kapanır"
+  "Mikrofon açıkken bilgisayarı donduran yük giderildi: aynı anda tek çözümleme çalışır",
+  "Dinleme modeli bilgisayarına ağır geliyorsa GAMM söyler",
+  "Sorun gider ekranı takılmaları ve nedenini gösterir"
  ]
 }

@@ -32,7 +32,7 @@ class LocalTts:
             self._from = p
             self._model = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(
                 vits=so.OfflineTtsVitsModelConfig(model=str(p / "voice.onnx"), tokens=str(p / "tokens.txt"), data_dir=str(p / "espeak-ng-data")),
-                num_threads=min(4, os.cpu_count() or 2))))
+                num_threads=max(1, min(4, (os.cpu_count() or 2) // 2)))))
         a = self._model.generate(text, sid=0, speed=speed)
         pcm = (np.clip(np.asarray(a.samples), -1, 1) * 32767).astype("<i2").tobytes()
         return {"voice": self._from.name, "rate": a.sample_rate, "pcm": base64.b64encode(pcm).decode()}

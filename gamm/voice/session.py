@@ -119,6 +119,8 @@ class VoiceSession:
                 self.greet(self.wake.hello())
             elif kind == "uyu":
                 self.greet("Görüşürüz efendim." if self.wake.on_bye and self.wake.on_bye() else "İyi dinlenmeler efendim.")
+        if engine and (slow := getattr(engine, "heavy", lambda: None)()):
+            self.bus.publish("voice.error", {"message": slow}, src="voice")
         self.bus.publish("voice.final", {"utt": utt, "text": text, "ms": round((time.monotonic() - t0) * 1000)}, src="voice")
         if STOP.fullmatch(text):
             await self.on_stop()

@@ -7,8 +7,10 @@ import io
 import json
 import os
 import re
+import time
 import uuid
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
@@ -21,6 +23,7 @@ from ..core.privacy import PrivacyGate, redact
 from ..core.text import fold
 
 RATE = 16000
+QUICK, HEAVY = 1.0, 5.0                                          # sn: erken döküm yalnızca bu kadar hızlıysa · bundan yavaşsa model bu bilgisayara ağır
 _GHOST = re.compile(r"^(?:altyaz[ıi].*|abone ol.*|izlediğiniz için teşekkür.*|\W*)$", re.I)     # Whisper'ın sessizlikte uydurdukları
 
 
@@ -56,10 +59,16 @@ class SttError(Exception):
 
 class LocalWhisper:
     """sherpa-onnx + Whisper. Model yalnızca `python -m gamm.kur ses` ile iner; çalışırken ağa çıkmaz."""
-    speculative = True
-
     def __init__(self, cfg: Config):
-        self.cfg, self._model, self._from, self._lock = cfg, None, None, asyncio.Lock()
+        self.cfg, self._model, self._from = cfg, None, None
+        # Tek işçi: iptal edilen döküm işlemciyi bırakmaz; üst üste binerse bütün bilgisayar kilitlenir.
+        self._pool = ThreadPoolExecutor(1, thread_name_prefix="dokum")
+        self.running, self.cost, self.told = 0, 0.0, False
+
+    @property
+    def speculative(self) -> bool:
+        """Duraksamada erken döküm: yalnızca boştaysa ve bu bilgisayarda hızlıysa."""
+        return not self.running and 0 < self.cost < QUICK
 
     @property
     def path(self) -> Path:
@@ -77,7 +86,7 @@ class LocalWhisper:
             self._from = (st.st_size, st.st_mtime)
             self._model = sherpa_onnx.OfflineRecognizer.from_whisper(
                 encoder=str(p / "encoder.onnx"), decoder=str(p / "decoder.onnx"), tokens=str(p / "tokens.txt"),
-                language="tr", task="transcribe", num_threads=min(4, os.cpu_count() or 2),
+                language="tr", task="transcribe", num_threads=max(1, min(4, (os.cpu_count() or 2) // 2)),      # çekirdeklerin yarısı bilgisayara kalsın
                 tail_paddings=-1 if (p / "encoder.onnx").stat().st_size > 5e8 else 80)     # kısa dolgu: small/base'de daha hızlı
         return self._model
 
@@ -92,12 +101,36 @@ class LocalWhisper:
     async def warm(self) -> None:
         """Mikrofon açılınca model belleğe alınır; ilk cümle beklemesin."""
         if self.problem() is None:
-            async with self._lock:
-                await asyncio.to_thread(self._load)
+            await self._do(self._load)
 
     async def transcribe(self, pcm: bytes) -> str:
-        async with self._lock:
-            return clean(await asyncio.to_thread(self._run, pcm))
+        t0 = time.monotonic()
+        text = clean(await self._do(self._run, pcm))
+        took = time.monotonic() - t0
+        self.cost = took if not self.cost else self.cost * .5 + took * .5
+        return text
+
+    async def _do(self, fn, *a):
+        def work():
+            try:
+                return fn(*a)
+            finally:
+                self.running -= 1
+        self.running += 1
+        f = self._pool.submit(work)
+        try:
+            return await asyncio.wrap_future(f)
+        except asyncio.CancelledError:
+            if f.cancel() or f.cancelled():                      # sırası gelmeden iptal: hiç çalışmadı
+                self.running -= 1
+            raise
+
+    def heavy(self) -> str | None:
+        """Model bu bilgisayara ağırsa bir kez uyarır."""
+        if self.cost < HEAVY or self.told:
+            return None
+        self.told = True
+        return f"Dinleme modeli bu bilgisayara ağır geliyor (bir cümle {self.cost:.0f} saniye sürüyor). Panel > GAMM > Seni anlama'dan Groq'u seçersen rahatlar."
 
 
 class GroqWhisper:

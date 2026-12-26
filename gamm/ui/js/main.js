@@ -75,6 +75,7 @@ const voice = new Voice(tts, {
 });
 $('mic').onclick = () => (voice.on ? voice.stop() : voice.start());
 setInterval(paint, 120);
+let nabiz = performance.now(); setInterval(() => { const n = performance.now(), ms = n - nabiz - 500; nabiz = n; if (ms > 1500 && ms < 600000 && !document.hidden) net.call('doctor.lag', { ms, during: `${B.state}${voice.on ? ', mikrofon açık' : ''}${B.stage ? `, ${B.stage}` : ''}` }).catch(() => {}); }, 500);      // pencere takıldıysa Sorun gider'de görünsün
 
 // ---------- sohbet ----------
 const stream = $('stream');
