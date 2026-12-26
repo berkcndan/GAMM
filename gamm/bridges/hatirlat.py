@@ -225,6 +225,7 @@ def register(app) -> None:
             app.spawn(r.ring(f"{ev.data['who']} sana yazdı ({ev.data['where']}).", classes={"contact"}))
 
     app.wake.on_bye = r.end
+    app.approvals.remote = lambda: bool(r.talk)
     app.assistant.style = lambda: " Şu an kullanıcıyla sesli telefon görüşmesindesin: en çok iki kısa cümleyle, doğal konuş; liste, başlık ve simge kullanma. Gerekirse tek bir soru sor." if r.talk else ""
 
     async def boot():

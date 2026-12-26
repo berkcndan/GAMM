@@ -86,7 +86,8 @@ class Permissions:
         if lvl != "ask":
             return lvl == "allow"
         who = {"user": "", "assistant": "GAMM'ın önerisi. ", "remote": "UZAKTAN gelen istek. "}[origin]
-        ans = await self.approvals.ask(ACTIONS[action].label, who + detail, [("yes", "Onayla"), ("deny", "Vazgeç")], preview=preview, kind=kind)
+        ans = await self.approvals.ask(ACTIONS[action].label, who + detail, [("yes", "Onayla"), ("deny", "Vazgeç")], preview=preview, kind=kind,
+                                       spoken=action not in ("pc.command", "self.patch", "self.apply", "skill.write"))
         return ans.choice == "yes"
 
     def table(self) -> list[dict]:

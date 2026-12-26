@@ -1,11 +1,10 @@
 {
- "surum": "2.14.1",
+ "surum": "2.15.0",
  "taban": 2,
- "sha256": "7ab37d9688ff223c840fbd64935839f2a137e69a64c3e627fea0b29fb0df5c6e",
- "boyut": 4819753,
+ "sha256": "371181f17c3fb08d91c23ad9cc5fabb55eb3550ce0b810c8942ed595073d1f72",
+ "boyut": 4824442,
  "notlar": [
-  "Mikrofon açıkken bilgisayarı donduran yük giderildi: aynı anda tek çözümleme çalışır",
-  "Dinleme modeli bilgisayarına ağır geliyorsa GAMM söyler",
-  "Sorun gider ekranı takılmaları ve nedenini gösterir"
+  "Telefonda konuşurken onaylar telefonuna gelir: GAMM okur, “evet, onaylıyorum” de ya da telefondaki düğmeye bas",
+  "Artık dışarıdayken bilgisayara gitmen gerekmez"
  ]
 }

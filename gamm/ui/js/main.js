@@ -154,7 +154,9 @@ function drawApproval() {
     ...picks.flatMap(([, l, d]) => [l, d]),
     el('div.row', { style: 'margin-top:12px' }, a.options.map((o, i) => el(`button.btn${i || a.kind === 'privacy' ? '' : '.main'}`, { type: 'button', onclick: () => reply(o.id) }, o.label))));
 }
-net.on('approval.request', (d, ev) => { approvals.push({ ...d, id: ev.id }); drawApproval(); if (voice.on && tts.able && !tts.busy) tts.say('Ekrandan onayınızı bekliyorum.'); });
+net.on('approval.request', (d, ev) => { approvals.push({ ...d, id: ev.id }); drawApproval(); if (ctx.inCall?.()) tts.say(`${d.speech} ${d.spoken ? 'Evet onaylıyorum ya da hayır istemiyorum deyin.' : ctx.webara.live ? 'Bunun için telefondaki onay düğmesine basın.' : 'Bunun için ekrandaki düğmeye basın.'}`); else if (voice.on && tts.able && !tts.busy) tts.say('Ekrandan onayınızı bekliyorum.'); });
+net.on('approval.unclear', (d) => { if (ctx.inCall?.()) tts.say(d.text); });
+ctx.waiting = () => approvals;
 net.on('approval.closed', (d) => { approvals = approvals.filter((a) => a.id !== d.id); drawApproval(); });
 
 // ---------- eşitleme ----------
@@ -184,7 +186,7 @@ net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
 net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });
 $('route').onclick = () => panels.show('gizlilik');
 
-panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); new WebAra(ctx); const kose = new Kose(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
+panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); ctx.webara = new WebAra(ctx); ctx.inCall = () => (ctx.webara.live && ctx.webara.id !== 'es') || document.body.classList.contains('gorusmede'); const kose = new Kose(ctx); ctx.shellFront = () => net.call('shell.front').catch(() => {});
 new ResizeObserver(() => { stream.scrollTop = stream.scrollHeight; }).observe(stream);
 net.connect();
 startOrb();

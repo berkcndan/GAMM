@@ -57,6 +57,7 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `privacy.changed` | lock, grants | Kilit ya da izin değişti |
 | `privacy.blocked` | dest, classes, reason | Çıkış durduruldu |
 | `approval.request` | title, detail, options, timeout | Karar bekleniyor |
+| `approval.unclear` | id, text | Görüşmede verilen cevap anlaşılmadı, yeniden sorulur |
 | `approval.closed` | id, choice | Karar verildi ya da süre doldu (= hayır) |
 | `memory.changed` | what | profile, notes ya da archive |
 | `people.changed` | | Kişi kartları değişti |

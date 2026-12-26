@@ -29,6 +29,7 @@ EVENTS: dict[str, Spec] = {
     "privacy.changed": Spec(("lock", "grants"), "Kilit ya da bulut izinleri değişti"),
     "privacy.blocked": Spec(("dest", "classes", "reason"), "Dışarı çıkmak isteyen veri durduruldu"),
     "approval.request": Spec(("title", "detail", "options", "timeout"), "Kullanıcı kararı bekleniyor (id = onay kimliği)"),
+    "approval.unclear": Spec(("id", "text"), "Görüşmede verilen cevap anlaşılmadı, yeniden sorulacak"),
     "approval.closed": Spec(("id", "choice"), "Onay cevaplandı ya da süresi doldu"),
     # hafıza
     "memory.changed": Spec(("what",), "Profil, not veya arşiv değişti: what = profile | notes | archive"),

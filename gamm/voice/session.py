@@ -38,6 +38,7 @@ class VoiceSession:
         self._during_tts = False
         self._shown = False                                      # ekranda "Dinliyorum" yazıyor: silinmesi bizim borcumuz
         self._jobs: set[asyncio.Task] = set()
+        self.decide: Callable[[str], bool] = lambda t: False     # görüşmede bekleyen onaya verilen cevap
 
     @property
     def asleep(self) -> bool:
@@ -125,6 +126,8 @@ class VoiceSession:
         if STOP.fullmatch(text):
             await self.on_stop()
             self._state("idle")
+        elif text and self.decide(text):
+            self._clear()
         elif text:
             self._shown = False                                  # bundan sonrası asistanın durumu
             await self.on_text(text)
