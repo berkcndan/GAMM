@@ -178,6 +178,8 @@ def test_digest_schedule():
     assert not due(j, at(8, 29)) and due(j, at(8, 30)) and due(j, at(14, 0))        # kapalıyken kaçan özet açılınca bir kez
     j["last"] = at(14, 0)
     assert not due(j, at(20, 0)) and due(j, at(9, 0, 11))
+    j["last"] = at(7, 0)
+    assert due(j, at(8, 30)) and not due(j, at(7, 5)) and due({**j, "now": True}, at(7, 5))
 
 
 async def test_agent_reports_only_new_things(make):

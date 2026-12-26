@@ -1,10 +1,12 @@
 {
- "surum": "2.11.0",
+ "surum": "2.12.0",
  "taban": 2,
- "sha256": "7ef7813af5772dbc125fb2883eded76992186cecd36cab8dc9addfdbe5f265b1",
- "boyut": 4778750,
+ "sha256": "f532689159440c0055a37e0bd2c8e8707644a4e901753b68c5927d0843f5837b",
+ "boyut": 4787288,
  "notlar": [
-  "Android uygulaması: GAMM arayınca telefonun kilitliyken bile normal arama gibi çalar",
-  "Telefonu eşle bölümünden karekodu okut, uygulamayı indir, eşle"
+  "Telefonda kapatınca bilgisayarda da hemen kapanır; bağlantı koparsa en geç 9 saniyede",
+  "Telefonda konuşurken bilgisayarın mikrofonu kapalı kalır, sonra da kendiliğinden açılmaz",
+  "Dışarıdayken haber: “ben çıkıyorum” de; hatırlatmalar ve sana yazanlar telefonuna şifreli gelir",
+  "Ajanlarda “Şimdi çalıştır” artık saatten önce de çalışır"
  ]
 }

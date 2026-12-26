@@ -25,7 +25,7 @@ function paint() {
   const s = demo || (core === 'alert' ? 'alert' : voice.vad.active && voice.on && wake.awake ? 'listening' : tts.speaking ? 'speaking' : core === 'idle' && live ? 'thinking' : core);
   B.state = s; orb?.setState(s);
   document.body.classList.toggle('busy', !!live);
-  $('status').textContent = !net.online ? 'Çekirdeğe bağlanılıyor…' : { listening: 'Dinliyorum', thinking: 'Düşünüyorum', speaking: '', scanning: 'Tarıyorum', alert: '', idle: !voice.on ? '' : wake.awake ? 'Konuşabilirsin' : `Uykuda. “${wake.phrase}” de` }[s];
+  $('status').textContent = !net.online ? 'Çekirdeğe bağlanılıyor…' : { listening: 'Dinliyorum', thinking: 'Düşünüyorum', speaking: '', scanning: 'Tarıyorum', alert: '', idle: !voice.on ? '' : voice.ext ? 'Telefondan dinliyorum, bu bilgisayarın mikrofonu kapalı' : wake.awake ? 'Konuşabilirsin' : `Uykuda. “${wake.phrase}” de` }[s];
 }
 ctx.demoState = (s, ms = 3500) => { demo = s; paint(); clearTimeout(ctx.demoT); ctx.demoT = setTimeout(() => { demo = null; paint(); }, ms); };
 
@@ -70,7 +70,7 @@ const hands = new Hands({ video: $('cam'), openCamera, onError: toast, target: (
 
 // ---------- ses ----------
 const voice = new Voice(tts, {
-  onState(on, error) { $('mic').setAttribute('aria-pressed', String(on)); if (error) toast(error); paint(); },
+  onState(on, error) { $('mic').setAttribute('aria-pressed', String(on && !voice.ext)); $('mic').disabled = on && voice.ext; if (error) toast(error); paint(); },
   onLevel(l) { if (orb) orb.level = l; },
 });
 $('mic').onclick = () => (voice.on ? voice.stop() : voice.start());

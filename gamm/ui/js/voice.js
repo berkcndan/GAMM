@@ -15,15 +15,17 @@ export class Voice {
   /** ext verilirse mikrofon yerine o ses (telefon) dinlenir. */
   async start(ext) {
     if (this.on) return;
-    this.on = true;
+    this.on = true; this.ext = !!ext; const gen = this.gen = (this.gen || 0) + 1;
     net.call('voice.warm').catch(() => {});
     try {
-      this.stream = ext || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      const s = ext || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      if (!this.on || gen !== this.gen) { if (!ext) s.getTracks().forEach((t) => t.stop()); return; }
+      this.stream = s;
       let src;
       try { this.ctx = new AudioContext({ sampleRate: 16000, latencyHint: 'interactive' }); src = this.ctx.createMediaStreamSource(this.stream); }
       catch { this.ctx?.close(); this.ctx = new AudioContext({ latencyHint: 'interactive' }); src = this.ctx.createMediaStreamSource(this.stream); }   // Firefox
       await this.ctx.audioWorklet.addModule('js/mic-worklet.js');
-      if (!this.on) return this.stop();
+      if (!this.on || gen !== this.gen) return;      // bu arada kapatıldı ya da başka kaynağa geçildi
       const hp = new BiquadFilterNode(this.ctx, { type: 'highpass', frequency: 90 });
       this.node = new AudioWorkletNode(this.ctx, 'mic', { numberOfOutputs: 0 });
       this.node.port.onmessage = ({ data }) => this.frame(data.rms, data.pcm);
@@ -31,11 +33,12 @@ export class Voice {
       this.stream.getAudioTracks()[0].onended = () => this.stop('Mikrofon bağlantısı kesildi.');
       this.onState(true);
     } catch (e) {
+      if (gen !== this.gen || !this.on) return;
       this.stop({ NotAllowedError: 'Mikrofon izni verilmedi.', NotFoundError: 'Mikrofon bulamadım.' }[e.name] || `Mikrofon açılamadı (${e.name}).`);
     }
   }
   stop(error = '') {
-    this.on = false;
+    this.on = this.ext = false;
     if (this.sending) { net.voice('cancel'); this.sending = false; }
     this.barge.on = false; if (!this.waiting) this.tts.release();
     this.stream?.getTracks().forEach((t) => { t.onended = null; t.stop(); });

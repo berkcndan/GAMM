@@ -25,10 +25,13 @@ CUR = {"USD": "Dolar", "EUR": "Euro", "GBP": "Sterlin"}
 def due(j: dict, now: float) -> bool:
     if not j["on"]:
         return False
+    if j.get("now"):                                             # "Şimdi çalıştır": saat beklenmez
+        return True
     if j["kind"] == "ozet":
         t = datetime.fromtimestamp(now)
         h, m = map(int, j["goal"]["at"].split(":"))
-        return (t.hour, t.minute) >= (h, m) and datetime.fromtimestamp(j.get("last") or 0).date() != t.date()
+        at = t.replace(hour=h, minute=m, second=0, microsecond=0).timestamp()
+        return now >= at > (j.get("last") or 0)                  # sabah erken elle çalıştırmak o günün özetini iptal etmez
     return now - (j.get("last") or 0) >= j["every"] * 60
 
 
@@ -120,6 +123,7 @@ class Agents:
     async def tick(self) -> None:
         for j in [x for x in self.jobs if due(x, self.clock())]:
             j["last"] = self.clock()
+            j.pop("now", None)
             try:
                 text, j["note"] = await self.run(j), ""
             except ValueError as e:
@@ -174,7 +178,7 @@ def register(app) -> None:
                 if d.get("delete"):
                     a.jobs.remove(j)
                 elif d.get("now"):
-                    j.update(last=0, on=True)
+                    j.update(now=True, on=True)
                     await a.tick()
                 else:
                     j["on"] = bool(d["on"])

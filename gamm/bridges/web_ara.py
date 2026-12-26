@@ -156,6 +156,8 @@ class WebCall:
                 await asyncio.sleep(3.5)                         # veda yarıda kesilmesin
             return "konustu"
         finally:
+            if self.stop.is_set() and self.state == "gorusme":   # telefon kapandı: yarım kalan cevap bilgisayarda sürmesin
+                await app.assistant.cancel()
             if r.talk == self.id:
                 r.end()
             app.bus.publish("webcall.end", {"id": self.id}, src="web_ara")

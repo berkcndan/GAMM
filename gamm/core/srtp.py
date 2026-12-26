@@ -36,25 +36,28 @@ S, T0, T1, T2, T3 = _tables()
 
 class Aes:
     def __init__(self, key: bytes):
-        w, r = list(struct.unpack(">4I", key)), 1
-        for i in range(4, 44):
+        n = len(key) // 4                                        # 4: AES-128 (SRTP) · 8: AES-256 (mühür)
+        w, r = list(struct.unpack(f">{n}I", key)), 1
+        for i in range(n, 4 * (n + 7)):
             t = w[-1]
-            if i % 4 == 0:
+            if n == 8 and i % 8 == 4:
+                t = S[t >> 24] << 24 | S[t >> 16 & 255] << 16 | S[t >> 8 & 255] << 8 | S[t & 255]
+            if i % n == 0:
                 t = (t << 8 | t >> 24) & 0xFFFFFFFF
                 t = S[t >> 24] << 24 | S[t >> 16 & 255] << 16 | S[t >> 8 & 255] << 8 | S[t & 255]
                 t ^= r << 24
                 r = (r << 1) ^ (0x11B if r & 0x80 else 0)
-            w.append(w[-4] ^ t)
-        self.k = w
+            w.append(w[-n] ^ t)
+        self.k, self.end = w, 4 * (n + 6)
 
     def block(self, n: int) -> bytes:
         k = self.k
         a, b, c, d = (n >> 96 & 0xFFFFFFFF) ^ k[0], (n >> 64 & 0xFFFFFFFF) ^ k[1], (n >> 32 & 0xFFFFFFFF) ^ k[2], (n & 0xFFFFFFFF) ^ k[3]
-        for i in range(4, 40, 4):
+        for i in range(4, self.end, 4):
             a, b, c, d = (T0[a >> 24] ^ T1[b >> 16 & 255] ^ T2[c >> 8 & 255] ^ T3[d & 255] ^ k[i], T0[b >> 24] ^ T1[c >> 16 & 255] ^ T2[d >> 8 & 255] ^ T3[a & 255] ^ k[i + 1],
                           T0[c >> 24] ^ T1[d >> 16 & 255] ^ T2[a >> 8 & 255] ^ T3[b & 255] ^ k[i + 2], T0[d >> 24] ^ T1[a >> 16 & 255] ^ T2[b >> 8 & 255] ^ T3[c & 255] ^ k[i + 3])
         f = lambda w, x, y, z, q: (S[w >> 24] << 24 | S[x >> 16 & 255] << 16 | S[y >> 8 & 255] << 8 | S[z & 255]) ^ q
-        return struct.pack(">4I", f(a, b, c, d, k[40]), f(b, c, d, a, k[41]), f(c, d, a, b, k[42]), f(d, a, b, c, k[43]))
+        return struct.pack(">4I", f(a, b, c, d, k[self.end]), f(b, c, d, a, k[self.end + 1]), f(c, d, a, b, k[self.end + 2]), f(d, a, b, c, k[self.end + 3]))
 
     def ctr(self, iv: int, data: bytes) -> bytes:
         n = len(data)

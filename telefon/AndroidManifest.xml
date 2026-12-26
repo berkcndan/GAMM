@@ -8,6 +8,7 @@
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
@@ -19,7 +20,7 @@
       <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="gamm" android:host="esles"/></intent-filter>
     </activity>
     <activity android:name=".Cagri" android:exported="false" android:launchMode="singleTask" android:taskAffinity="gamm.cagri" android:excludeFromRecents="true" android:showWhenLocked="true" android:turnScreenOn="true" android:configChanges="orientation|screenSize|keyboardHidden|uiMode"/>
-    <service android:name=".Dinle" android:exported="false" android:foregroundServiceType="specialUse">
+    <service android:name=".Dinle" android:exported="false" android:foregroundServiceType="specialUse|microphone">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Kullanicinin kendi bilgisayarindaki asistandan gelen aramayi bekler"/>
     </service>
     <receiver android:name=".Acilis" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>

@@ -121,6 +121,8 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 - **Ekran komutları (Windows):** `barış manço videosunu aç`, `abone ol'a tıkla`, `ikinci videoya tıkla`, `aşağı kaydır`, `geri dön`. Satın alma, silme ve gönderme düğmeleri onay ister.
 - **Uyku:** `ben uyuyorum` de; gece yeni sürüm çıkarsa kendini günceller, `günaydın` deyince anlatır.
 
+- **Dışarıdayken haber:** `ben çıkıyorum` de ya da Panel > GAMM > Dışarıdayken haber ver'i aç. Hatırlatmalar, sana kimin yazdığı ve ajan raporları telefonuna şifreli gelir. Bilgisayar açık kalmalı.
+
 ## Telefonla konuşma
 
 **Android (normal arama gibi çalar):** Panel > GAMM > Beni ara > **Telefonu eşle** de, karekodu telefonunun kamerasıyla okut. Açılan sayfadan **Uygulamayı indir**, kur, sayfaya dönüp **Uygulamayla eşle**'ye bas. Uygulamanın istediği izinleri ver. Kaynağı `telefon/` klasöründedir.

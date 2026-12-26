@@ -116,6 +116,8 @@ class Reminders:
     def alert(self, text: str) -> None:
         self.app.bus.publish("remind.due", {"id": uuid.uuid4().hex[:8], "text": text, "kind": "hatirlatma"}, src="hatirlat")
         self.app.assistant.say(f"Hatırlatıyorum: {text}", aloud=True)
+        if getattr(self.app, "away", None):
+            self.app.spawn(self.app.away.tell("Hatırlatma", text))
 
     def night(self) -> bool:
         return self.call["quiet"] and datetime.fromtimestamp(self.clock()).hour < 8
@@ -125,11 +127,13 @@ class Reminders:
         if self.night() and not force:
             self.app.assistant.say(f"Gece olduğu için aramadım: {text}", classes=set(classes))
             return "gece"
+        away = getattr(self.app, "away", None)
+        wait = min(3, self.call["wait"]) if away and away.away and not self.app.webcall.problem() else self.call["wait"]      # dışarıdaysan bilgisayarı uzun uzun çaldırma
         rid = uuid.uuid4().hex[:8]
         ev = self.ringing[rid] = {"done": asyncio.Event(), "how": ""}
-        self.app.bus.publish("remind.due", {"id": rid, "text": text, "kind": "arama", "wait": self.call["wait"]}, src="hatirlat")
+        self.app.bus.publish("remind.due", {"id": rid, "text": text, "kind": "arama", "wait": wait}, src="hatirlat")
         try:
-            await asyncio.wait_for(ev["done"].wait(), self.call["wait"])
+            await asyncio.wait_for(ev["done"].wait(), wait)
         except asyncio.TimeoutError:
             pass
         self.ringing.pop(rid, None)
@@ -175,14 +179,17 @@ class Reminders:
         self.app.bus.publish("call.state", {"id": rid, "on": False}, src="hatirlat")
         return True
 
-    async def push(self, text: str = "", click: str = "") -> None:
+    async def push(self, text: str = "", click: str = "", sealed: tuple[str, str] | None = None) -> None:
         if not self.call["topic"]:
             raise ValueError("Telefon bildirimi kurulmamış.")
-        cls = {"query", "chat"} if text else {"query"}
+        cls = {"query", "chat", "contact"} if sealed else {"query", "chat"} if text else {"query"}
         if not cls <= self.app.gate.granted("ntfy"):
             raise ValueError("Telefona bildirim izni yok.")
         body = json.dumps({"topic": self.call["topic"], "title": "GAMM seni arıyor", "message": text or "Bilgisayarındaki GAMM sana ulaşmaya çalışıyor.", "priority": 5, "tags": ["telephone_receiver"],
                            **({"message": "Konuşmak için dokun.", "click": click, "actions": [{"action": "view", "label": "Aç ve konuş", "url": click, "clear": True}]} if click else {})}, ensure_ascii=False).encode()
+        if sealed:                                               # içerik mühürlü; sunucuda yalnızca "haber var" okunur
+            from .web_ara import PAGE
+            body = json.dumps({"topic": self.call["topic"], "title": "GAMM", "message": "GAMM'dan haber var, görmek için dokun.", "priority": 4, "click": f"{PAGE}#m={sealed[0]}&i={sealed[1]}"}, ensure_ascii=False).encode()
         try:
             async with self.app.egress.open(Request("ntfy", "https://ntfy.sh/", body, {"Content-Type": "application/json"}), cls, timeout=12) as r:
                 if r.status_code != 200:
