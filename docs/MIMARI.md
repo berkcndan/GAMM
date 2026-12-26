@@ -27,7 +27,7 @@ gamm-v2/
     memory/            profile.py · archive.py · learn.py · keeper.py · people.py · karakter.py · bag.py (yakınlık, uyum, işaretler) · ani.py (Anı Odası) · isaret.py (açık kalıplar) · iliski.py (ilişki takibi, yalnızca sayım) · iz.py (öğrenme döngüsü)
     voice/             session.py · stt.py · tts.py · uyan.py (uyandırma sözü) · baglam.py (hitap ve kelime onarımı)
     eye/               world.py · curiosity.py · room.py · canli.py · brifing.py · ajan.py
-    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · mesajlas.py · muzik.py · tarayici.py · ekran.py · el.py · uyku.py · disari.py · telefon.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
+    bridges/           discord.py · hesap.py + hesap_komut.py + sayfa.js (WhatsApp, Instagram hesabı) · exports.py (sohbet dosyası) · pc.py · mcp.py · hatirlat.py · havuz.py · mesajlas.py · muzik.py · tarayici.py · ekran.py · el.py · uyku.py · disari.py · karsila.py · telefon.py · oyun.py · arkaplan.py · doktor.py · kurulum.py · common.py
     beceriler/         paketteki hazır beceriler (*.md)
     ui/                index.html · app.css · data/world.json · vendor/three
       js/              çekirdek arayüz · stages/ (ekranlar) · games/ (motorlar)

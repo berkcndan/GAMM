@@ -21,7 +21,7 @@ try {
   const w = await ap.firstWindow(); w.setDefaultTimeout(12000); const errors = []; w.on('pageerror', (e) => errors.push(e.message)); const shot = (p, n) => shots && p.screenshot({ path: path.join(shots, n + '.png') });
   await w.waitForSelector('body[data-orb="gl"]', { timeout: 30000 }); ok('uygulama kendi penceresinde açıldı', `(${Date.now() - t0} ms)`);
   const info = await ap.evaluate(({ BrowserWindow, app }) => { const x = BrowserWindow.getAllWindows()[0]; return { title: x.getTitle(), menu: x.isMenuBarVisible(), port: process.argv.some((a) => /remote-debugging-port/.test(a)), data: app.getPath('userData') }; }); assert.equal(info.title, 'GAMM');
-  await w.fill('#input', 'merhaba'); await w.press('#input', 'Enter'); await w.waitForSelector('text=/uygulamadan yazıyorum/'); assert.ok(fs.existsSync(path.join(home, 'veri/archive.db'))); ok('sohbet çalıştı, veri kullanıcı klasöründe'); await shot(w, 'app-1');
+  await w.fill('#input', 'bana bir şey anlat'); await w.press('#input', 'Enter'); await w.waitForSelector('text=/uygulamadan yazıyorum/'); assert.ok(fs.existsSync(path.join(home, 'veri/archive.db'))); ok('sohbet çalıştı, veri kullanıcı klasöründe'); await shot(w, 'app-1');
   assert.equal(await w.evaluate(() => fetch('https://example.com').then(() => 'gitti', () => 'engellendi')), 'engellendi'); assert.equal(await w.evaluate(() => navigator.permissions.query({ name: 'geolocation' }).then((p) => p.state)), 'denied'); ok('arayüz internete çıkamıyor');
   await w.click('#cam-btn').catch(() => {}); await w.waitForTimeout(800);
   // --- WhatsApp kendi penceresinde (sahte site; gerçek kabuk yolu) ---

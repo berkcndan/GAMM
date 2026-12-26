@@ -16,6 +16,7 @@ from .baglam import repair
 from .stt import RATE, Stt, SttError
 
 MAX_BYTES = RATE * 2 * 30
+SLOW = 40.0                                                      # yerel döküm bundan uzun sürerse beklenmez
 STOP = re.compile(r"\W*(?:sus|dur|yeter|kes|tamam yeter|dur artık)\W*", re.I)
 
 
@@ -35,6 +36,7 @@ class VoiceSession:
         self._buf = bytearray()
         self._early: asyncio.Task | None = None
         self._during_tts = False
+        self._shown = False                                      # ekranda "Dinliyorum" yazıyor: silinmesi bizim borcumuz
         self._jobs: set[asyncio.Task] = set()
 
     @property
@@ -64,15 +66,16 @@ class VoiceSession:
 
     def cancel(self) -> None:
         self.resume()
-        if self.utt and not self.asleep:
-            self._state("idle")
         self.utt = None
+        self._clear()
         self._buf.clear()
 
     def end(self) -> None:
         """Bloklamaz: döküm arka planda biter, bu sırada yeni konuşma başlayabilir."""
         if not self.utt:
             return
+        if self._shown:
+            self._state("thinking")                              # söz bitti, artık dinlenmiyor
         t = asyncio.create_task(self._finish(self.utt, bytes(self._buf), self._early, self._during_tts))
         self._jobs.add(t)
         t.add_done_callback(self._jobs.discard)
@@ -92,19 +95,19 @@ class VoiceSession:
             elif pcm and self.wake is not None and not await asyncio.to_thread(self.wake.human, pcm, .16):
                 pcm, early = b"", early and early.cancel() and None      # tıkırtı, nefes, müzik: uydurma cümleye dönüşmesin
             if early:
-                text = await early
+                text = await asyncio.wait_for(early, SLOW)
             elif engine and pcm:
                 try:
-                    text = await engine.transcribe(pcm)
+                    text = await (asyncio.wait_for(engine.transcribe(pcm), SLOW) if engine is self.stt.engines[0] else engine.transcribe(pcm))
                 except SttError:
                     if engine is self.stt.engines[0] or self.stt.engines[0].problem():
                         raise
-                    text = await self.stt.engines[0].transcribe(pcm)      # bulut yoksa bilgisayardaki modelle sürer
+                    text = await asyncio.wait_for(self.stt.engines[0].transcribe(pcm), SLOW)      # bulut yoksa bilgisayardaki modelle sürer
             elif not engine and not asleep:
                 raise SttError("Ses tanıma hazır değil: " + (self.stt.problem() or ""))
         except Exception as e:
-            self.bus.publish("voice.error", {"message": str(e) or type(e).__name__}, src="voice")
-            self._state("idle")
+            self.bus.publish("voice.error", {"message": "Söylediğini yazıya çevirmek çok uzun sürdü, yeniden söyler misin?" if isinstance(e, asyncio.TimeoutError) else str(e) or type(e).__name__}, src="voice")
+            self._clear()
             return
         if during_tts and is_echo(text, self.spoken()):
             text = ""
@@ -121,9 +124,15 @@ class VoiceSession:
             await self.on_stop()
             self._state("idle")
         elif text:
+            self._shown = False                                  # bundan sonrası asistanın durumu
             await self.on_text(text)
-        elif not asleep:
+        else:
+            self._clear()                                        # bu arada uykuya geçilmiş olsa da "Dinliyorum" ekranda kalmaz
+
+    def _clear(self) -> None:
+        if self._shown and self.utt is None:
             self._state("idle")
 
     def _state(self, s: str) -> None:
+        self._shown = s in ("listening", "thinking")
         self.bus.publish("state.changed", {"state": s}, src="voice")

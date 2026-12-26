@@ -15,6 +15,7 @@ final class Kayit {
     if (k == null || t == null || b == null) return false;
     al(c).edit().clear().putString("k", k).putString("t", t).putString("b", b).apply(); return true;
   }
+  static void unut(Context c) { al(c).edit().clear().commit(); }
   static String bul(String s, String ad, String kalip) {
     if (s != null) for (String p : s.split("&")) if (p.startsWith(ad + "=") && p.substring(ad.length() + 1).matches(kalip)) return p.substring(ad.length() + 1);
     return null;

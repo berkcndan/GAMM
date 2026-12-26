@@ -37,6 +37,7 @@ public class Ana extends Activity {
     if (Build.VERSION.SDK_INT >= 34 && !getSystemService(NotificationManager.class).canUseFullScreenIntent()) { izin = false; ekle(l, "Tam ekran çalmaya izin ver", () -> ayar(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)); }
     if (!getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) { izin = false; ekle(l, "Pil kısıtlamasını kaldır", () -> ayar(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)); }
     if (var && izin) { l.addView(Gorunum.yazi(this, "Her şey hazır.", 16, 0xff7fc8a0)); l.addView(Gorunum.dugme(this, "Çalmayı dene", 0xff23262e, () -> { Toast.makeText(this, "Ekranı kilitle, 5 saniye sonra çalacak.", Toast.LENGTH_LONG).show(); Context x = getApplicationContext(); new Handler(Looper.getMainLooper()).postDelayed(() -> Dinle.cal(x, "0000000000000000"), 5000); })); }
+    if (var) l.addView(Gorunum.dugme(this, "Eşleşmeyi unut", 0xff23262e, () -> new AlertDialog.Builder(this).setTitle("Eşleşme unutulsun mu?").setMessage("GAMM bu telefonu artık arayamaz. İstersen karekodla yeniden eşlersin.").setNegativeButton("Hayır", null).setPositiveButton("Unut", (q, w) -> { Kayit.unut(this); stopService(new Intent(this, Dinle.class)); ciz(); }).show()));
     l.addView(Gorunum.yazi(this, "Sürüm " + BuildConfig.SURUM, 13, 0xff6d6a63)); ScrollView s = new ScrollView(this); s.setFillViewport(true); s.addView(l); setContentView(s); if (var) Dinle.baslat(this);
   }
   private void ekle(LinearLayout l, String s, Runnable r) { l.addView(Gorunum.dugme(this, s, 0xffb4622b, r)); }

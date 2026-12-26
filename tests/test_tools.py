@@ -76,7 +76,7 @@ async def test_thinking_is_hidden_and_secrets_in_calls_redacted(make, net):
     app = await make()
     cloud_ok(app)
     net.reply["groq"] = "<think>gizli düşünce</think>Merhaba"
-    assert (await say(app, "selam"))["text"] == "Merhaba"
+    assert (await say(app, "bana bir şey anlat"))["text"] == "Merhaba"
 
 
 async def test_images_need_vision_and_their_own_consent(make, net):

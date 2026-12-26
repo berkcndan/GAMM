@@ -149,9 +149,4 @@ def register(app) -> None:
         a.save()
         return "Güle güle efendim. Önemli bir şey olursa telefonunuza haber veririm; bilgisayar açık kalsın."
 
-    def back() -> str:
-        a.since = 0.0
-        a.save()
-        return "Hoş geldiniz efendim."
-    app.tools.add(Tool("disari_cik", "", leave, None, says=((r"(?:tamam |hadi )?(?:ben )?(?:(?:dışarı|dışarıya|evden|işe|okula) )?(?:çıkıyorum|çıktım|gidiyorum)(?: ben| gamm| artık)?[.!]*|(?:ben )?dışarıdayım[.!]*|ben yokken (?:bana )?haber ver[.!]*|dışarıdayken (?:bana )?haber ver[.!]*", lambda m: {}),), model=False),
-                  Tool("eve_geldim", "", back, None, says=((r"(?:ben )?(?:geldim|döndüm|eve geldim|eve döndüm)(?: gamm)?[.!]*", lambda m: {} if a.since else None),), model=False))
+    app.tools.add(Tool("disari_cik", "", leave, None, says=((r"(?:tamam |hadi )?(?:ben )?(?:(?:dışarı|dışarıya|evden|işe|okula) )?(?:çıkıyorum|çıktım|gidiyorum)(?: ben| gamm| artık)?[.!]*|(?:ben )?dışarıdayım[.!]*|ben yokken (?:bana )?haber ver[.!]*|dışarıdayken (?:bana )?haber ver[.!]*", lambda m: {}),), model=False))

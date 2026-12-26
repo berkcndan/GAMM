@@ -132,6 +132,7 @@ net.on('agent.report', (d) => { if (!document.hasFocus() && globalThis.Notificat
 net.on('settings.changed', (d) => { if (d.what === 'mode') panels.refreshGamm(); });
 net.on('bridge.message', (d) => { const t = `${d.who} sana yazdı (${d.where})`; toast(t); if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification('GAMM', { body: t, silent: true }); });
 net.on('ui.command', (d) => {
+  if (d.name === 'chat.reload' && session === d.session) net.call('archive.open', { id: d.session }).then((m) => ctx.loadChat(d.session, m), () => {});
   if (d.name === 'held.look') held.look();
   if (d.name === 'hands.set') { if (!d.on) hands.stop(); else hands.start(d.desk); }
   if (document.hidden) return;
@@ -152,7 +153,7 @@ function drawApproval() {
     ...picks.flatMap(([, l, d]) => [l, d]),
     el('div.row', { style: 'margin-top:12px' }, a.options.map((o, i) => el(`button.btn${i || a.kind === 'privacy' ? '' : '.main'}`, { type: 'button', onclick: () => reply(o.id) }, o.label))));
 }
-net.on('approval.request', (d, ev) => { approvals.push({ ...d, id: ev.id }); drawApproval(); });
+net.on('approval.request', (d, ev) => { approvals.push({ ...d, id: ev.id }); drawApproval(); if (voice.on && tts.able && !tts.busy) tts.say('Ekrandan onayınızı bekliyorum.'); });
 net.on('approval.closed', (d) => { approvals = approvals.filter((a) => a.id !== d.id); drawApproval(); });
 
 // ---------- eşitleme ----------

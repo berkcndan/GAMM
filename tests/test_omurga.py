@@ -52,7 +52,7 @@ async def test_profiles_change_tools_and_depth_not_route(make, net):
     b = json.loads(net.cloud[-1].content)
     assert "tools" not in b and "20b" in b["model"]
     await app.commands["mode.set"]({"name": "arastirma"})
-    await say(app, "selam")
+    await say(app, "bana bir şey anlat")
     b = json.loads(net.cloud[-1].content)
     assert "120b" in b["model"] and "arsivde_ara" in str(b["tools"]) and "alt sorulara" in b["messages"][0]["content"] and app.brain.plan() == plan
     assert (await make()).assistant.mode_name == "arastirma"

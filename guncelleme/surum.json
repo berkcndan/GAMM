@@ -1,12 +1,13 @@
 {
- "surum": "2.12.0",
+ "surum": "2.13.0",
  "taban": 2,
- "sha256": "f532689159440c0055a37e0bd2c8e8707644a4e901753b68c5927d0843f5837b",
- "boyut": 4787288,
+ "sha256": "538d12699c2a70455c5bc79723ea52b785ab1ed1e5798722413fb75973a3c298",
+ "boyut": 4796668,
  "notlar": [
-  "Telefonda kapatınca bilgisayarda da hemen kapanır; bağlantı koparsa en geç 9 saniyede",
-  "Telefonda konuşurken bilgisayarın mikrofonu kapalı kalır, sonra da kendiliğinden açılmaz",
-  "Dışarıdayken haber: “ben çıkıyorum” de; hatırlatmalar ve sana yazanlar telefonuna şifreli gelir",
-  "Ajanlarda “Şimdi çalıştır” artık saatten önce de çalışır"
+  "“Dinliyorum”da takılıp cevap vermemesi düzeldi",
+  "“Merhaba”, “naber”, “geldim” deyince hemen cevap verir; bilgisayara dönünce karşılayıp gününü sorar",
+  "Arada kendisi sohbet başlatır (Panel > GAMM'dan kapatabilirsin)",
+  "Düz “unut”, “bunu unut”, “annemin doğum gününü unut” artık çalışır",
+  "Telefonu unutunca telefon da unutur"
  ]
 }

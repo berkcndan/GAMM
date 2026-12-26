@@ -101,14 +101,14 @@ def test_redaction():
 async def test_no_consent_means_zero_cloud_bytes(make, net):
     app = await make()
     asked = answer(app, "deny")
-    d = await say(app, "merhaba")
+    d = await say(app, "bana bir şey anlat")
     assert d["text"] == "yerel cevap" and not net.cloud and len(asked) == 1
 
 
 async def test_silence_is_no(make, net):
     app = await make()
     app.approvals.timeout = .05
-    assert (await say(app, "merhaba"))["text"] == "yerel cevap" and not net.cloud
+    assert (await say(app, "bana bir şey anlat"))["text"] == "yerel cevap" and not net.cloud
 
 
 async def test_profile_and_archive_stay_home_unless_ticked(make, net):

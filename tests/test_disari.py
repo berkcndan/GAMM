@@ -95,4 +95,4 @@ async def test_reminder_goes_to_phone(out, monkeypatch):
 async def test_other_sentences_do_not_mean_leaving(out):
     for t in ("ali dışarı çıkıyor mu", "nereye gidiyorum ben bilmiyorum", "geldim mi sence", "sınavdan çıktım çok kötüydü"):
         h = out.tools.match(t)
-        assert not h or h[0].name not in ("disari_cik", "eve_geldim"), t
+        assert not h or h[0].name not in ("disari_cik", "geldim"), t

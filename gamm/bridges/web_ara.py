@@ -15,6 +15,7 @@ import secrets
 import time
 
 from ..core import consent
+from ..core.muhur import pack
 from ..core.privacy import PrivacyBlocked
 from ..core.store import read_json, write_json
 from ..core.tools import Tool, ToolError
@@ -236,9 +237,28 @@ def register(app) -> None:
 
     async def forget(d):
         w.stop.set()
+        r, told = app.reminders, False
+        if w.paired and r.call["topic"]:                         # telefon da unutsun; içinde kişisel bilgi yok
+            i = secrets.token_hex(8)
+            try:
+                await r.push(sealed=(pack(w.key, {"b": "GAMM", "y": "Bilgisayar bu telefonu unuttu. Yeniden eşleyebilirsin.", "unut": 1}, i, "p"), i, "unut"))
+                told = True
+            except (ValueError, PrivacyBlocked) as e:
+                log.info("telefona unut denemedi: %s", e)
+        if pairing["task"]:
+            pairing["task"].cancel()
+        r.call["topic"] = ""                                     # eski telefon artık hiçbir haber almasın
+        r.save()
         w.key, w.topic, w.paired = "", "", False
         app.gate.revoke("webtel")
         w.save()
+        return {"told": told}
+
+    async def forget_phone() -> str:
+        if not w.paired:
+            return "Eşleşmiş bir telefon yok."
+        return "Telefonunu unuttum." + ("" if (await forget({}))["told"] else " Telefonuna haber veremedim; uygulamadan da “Eşleşmeyi unut”a bas.")
+    app.tools.add(Tool("telefonu_unut", "", forget_phone, None, says=((r"(?:telefonu(?:mu)?|telefon eşleşmesini|eşleşmeyi) (?:unut|kaldır|sil)[.!?]*", lambda m: {}),), model=False))
 
     async def answer(d):
         if str(d["id"]) in (w.id, "es") and w._send:

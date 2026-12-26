@@ -68,7 +68,10 @@ def create(gamm: App) -> FastAPI:
 
         async def pump() -> None:
             while (ev := await sub.get()) is not None:
-                await send(ev.wire())
+                try:
+                    await send(ev.wire())
+                except TypeError:                      # tek bozuk olay arayüzü sağır etmesin
+                    log.exception("olay gönderilemedi: %s", ev.type)
             await sock.close(1013)                     # yetişemedi: arayüz yeniden bağlanıp eşitlenir
 
         async def run(msg: dict) -> None:

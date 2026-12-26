@@ -45,7 +45,7 @@ try {
   const say = async (t) => { await page.fill('#input', t); await page.press('#input', 'Enter'); };
   await page.waitForTimeout(700); await shot('1-acilis');
 
-  await say('merhaba'); await page.waitForSelector('#approval:not([hidden])'); await shot('2-onay');
+  await say('bana bir şey anlat'); await page.waitForSelector('#approval:not([hidden])'); await shot('2-onay');
   await page.click('text="Hayır, bu oturumda sorma"'); await page.waitForSelector('.msg.assistant .via');
   assert.match(await page.textContent('.msg.assistant'), /Yerel modelden/); ok('buluta hayır -> Ollama cevapladı');
   await say('karar: açılış cuma günü'); await page.waitForSelector('text=Karar olarak kaydettim');

@@ -50,6 +50,10 @@ class Assistant:
             t.cancel()
             await asyncio.gather(t, return_exceptions=True)
 
+    @property
+    def busy(self) -> bool:
+        return bool(self._task) and not self._task.done()
+
     async def wait(self) -> None:
         if self._task:
             await asyncio.gather(self._task, return_exceptions=True)

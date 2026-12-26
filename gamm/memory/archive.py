@@ -69,6 +69,14 @@ class Archive:
     def messages(self, session: int, limit: int = 500) -> list[dict]:
         return self._q("SELECT * FROM messages WHERE session=? ORDER BY id DESC LIMIT ?", session, limit)[::-1]
 
+    def delete_messages(self, ids) -> None:
+        with self._lock, self.db:
+            for i in ids:
+                self.db.execute("UPDATE sessions SET summary=NULL, summarized=NULL, title=CASE WHEN title=(SELECT substr(text,1,length(title)) FROM messages WHERE id=?) THEN '' ELSE title END "
+                                "WHERE id=(SELECT session FROM messages WHERE id=?)", (i, i))
+                self.db.execute("DELETE FROM idx WHERE src='message' AND ref=?", (i,))
+                self.db.execute("DELETE FROM messages WHERE id=?", (i,))
+
     def sessions(self, limit: int = 100) -> list[dict]:
         return self._q("SELECT s.*, (SELECT count(*) FROM messages m WHERE m.session=s.id) AS count "
                        "FROM sessions s WHERE count>0 ORDER BY last DESC LIMIT ?", limit)

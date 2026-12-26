@@ -2,19 +2,22 @@
 export const FRAME_MS = 20;
 
 export class Vad {
-  constructor({ onset = 60, bargeOnset = 80, pause = 200, end = 480, min = 160, max = 30000, learn = 240 } = {}) {
+  constructor({ onset = 60, bargeOnset = 80, pause = 200, end = 480, min = 160, max = 20000, learn = 240 } = {}) {
     Object.assign(this, { onset, bargeOnset, pause, end, min, max, learn });
-    this.quiet = []; this.echo = []; this.recent = []; this.age = 0; this.reset(); this.spokeFor = 0; this.gain = 1.8;
+    this.quiet = []; this.echo = []; this.recent = []; this.age = 0; this.reset(); this.spokeFor = 0; this.gain = 1.8; this.base = 0;
   }
   reset() { this.active = false; this.paused = false; this.loud = 0; this.silent = 0; this.voiced = 0; this.len = 0; this.peak = 0; }
   static pct(a, p) { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; }
   // Zemin gürültüsü: sessiz anlar + son 1,5 sn'nin en alçak %10'u (fan açılırsa "konuşma" sonsuza dek sürmesin).
-  get floor() { return Math.max(this.quiet.length < 5 ? .004 : Vad.pct(this.quiet, .2), this.recent.length < 75 ? 0 : Vad.pct(this.recent, .1)); }
+  get floor() { return Math.max(this.base, this.quiet.length < 5 ? .004 : Vad.pct(this.quiet, .2), this.recent.length < 75 ? 0 : Vad.pct(this.recent, .1)); }
   get threshold() { return Math.max(.01, this.floor * 3); }
   // GAMM konuşurken eşik, mikrofona dönen kendi sesinin üstüne çıkar.
   get bargeThreshold() { return Math.max(.015, this.threshold, Vad.pct(this.echo, .9) * this.gain); }
   /** Yanlış alarm: bu odada yankı güçlü, eşiği biraz yükselt (kekeleme döngüsü olmasın). */
   falseAlarm() { this.gain = Math.min(5, this.gain * 1.4); this.reset(); }
+  /** Uzun "konuşma" boş çıktı: odada sürekli bir ses var (televizyon, müzik, fan). Zemini ona çıkar; gerçek söz duyulunca geri iner. */
+  noise() { this.base = Math.min(.03, Math.max(this.base, Vad.pct(this.recent, .5))); }
+  heard() { this.base *= .5; }
   isVoice(rms) { return rms > this.threshold; }
 
   /** Bir 20 ms'lik kare. speaking: GAMM şu an sesli konuşuyor mu. -> start|pause|resume|end|drop|null */

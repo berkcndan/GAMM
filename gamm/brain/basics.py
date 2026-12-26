@@ -1,6 +1,7 @@
 """Temel araçlar: not, hafıza, kamera, panel, kilit, saat. Hepsi modelsiz ve internetsiz çalışır."""
 from __future__ import annotations
 
+import re
 import time
 
 from ..core.text import shared, stems
@@ -10,6 +11,8 @@ from ..memory.profile import subject
 
 PANELS = {"arşiv": "arsiv", "hafıza": "hafiza", "not": "hafiza", "kişi": "kisiler", "köprü": "kopruler", "kişilik": "gamm",
           "küre": "gamm", "gizlilik": "gizlilik", "izin": "gizlilik", "ayar": "gizlilik"}
+
+BARE = re.compile(r"(?:gamm[, ]+)?(?:tamam |hadi )?(?:(?:bunu|şunu|onu|bunları|son (?:dediğimi|söylediğimi|konuştuğumuzu)|(?:az önce |demin )?(?:dediğimi|söylediğimi|dediklerimi|söylediklerimi|konuştuğumuzu|konuştuklarımızı)) )?unut(?:ur musun|sana|abilirsin)?(?: gitsin| bunu| onu| şunu)?[.!?]*", re.I)
 
 
 def register(app) -> None:
@@ -26,23 +29,42 @@ def register(app) -> None:
         profile.learn(found[0] if found else "fact", bilgi, source="told")
         return "Aklımda."
 
-    async def forget(ne: str) -> str:
-        subj = subject(ne)
-        if not subj:
-            raise ToolError("neyi unutacağımı anlamadım")
-        cards = [c for c in profile.cards if shared(subj, stems(c["text"])) == len(subj)]
-        notes = [n for n in archive.notes(1000) if shared(subj, stems(n["text"])) == len(subj)]
-        if not cards and not notes:
-            return "Bununla ilgili bir kart ya da not bulamadım."
-        lines = [c["text"] for c in cards] + [n["text"] for n in notes]
-        if not await perms.allow("memory.delete", "user", "Kalıcı olarak silinecek:\n" + "\n".join(f"• {t[:120]}" for t in lines)):
-            return "Silmedim."
+    async def erase(cards: list, notes: list, talk: list) -> str:
+        lines = [c["text"] for c in cards] + [n["text"] for n in notes] + [f"{'Sen' if m['role'] == 'user' else 'GAMM'}: {m['text']}" for m in talk]
+        more = f"\n… ve {len(lines) - 12} kayıt daha" if len(lines) > 12 else ""
+        if not await perms.allow("memory.delete", "user", "Kalıcı olarak silinecek:\n" + "\n".join(f"• {t[:120]}" for t in lines[:12]) + more):
+            return "Silmedim; silmem için ekrandaki onaya basman gerekiyor."
         for c in cards:
             profile.remove(c["id"])
         for n in notes:
             archive.delete_note(n["id"])
+        archive.delete_messages([m["id"] for m in talk])
         bus.publish("memory.changed", {"what": "notes"}, src="memory")
-        return f"{len(lines)} kaydı sildim. Eski sohbet metinleri Arşiv'de duruyor; istersen oradan silebilirsin."
+        if talk:
+            bus.publish("ui.command", {"name": "chat.reload", "session": app.assistant.session}, src="memory")
+        return f"Unuttum. {len(lines)} kayıt silindi."
+
+    async def forget(ne: str) -> str:
+        subj = subject(ne)
+        if not subj:
+            raise ToolError("neyi unutacağımı anlamadım")
+        match = lambda t: shared(subj, stems(t)) == len(subj)
+        cards = [c for c in profile.cards if match(c["text"])]
+        notes = [n for n in archive.notes(1000) if match(n["text"])]
+        now = archive.messages(app.assistant.session, 1) if app.assistant.session else []      # "… unut" cümlesinin kendisi
+        talk = [{**h, "role": h["kind"]} for h in archive.search(ne, 60) if h["src"] == "message" and match(h["text"]) and h["id"] not in {m["id"] for m in now}]
+        if not cards and not notes and not talk:
+            return "Bununla ilgili bir kayıt bulamadım; aklımda böyle bir şey yok."
+        return await erase(cards, notes, talk)
+
+    async def forget_last() -> str:
+        """Düz "unut": bir önceki sözün, cevabı ve ondan öğrenilenler."""
+        past = archive.messages(app.assistant.session, 40)[:-1] if app.assistant.session else []
+        k = next((i for i in range(len(past) - 1, -1, -1) if past[i]["role"] == "user" and not BARE.fullmatch(past[i]["text"])), None)
+        if k is None:
+            return "Unutacak bir şey yok; bu sohbette önceden bir şey konuşmadık."
+        talk = past[k:]
+        return await erase([c for c in profile.cards if c["seen"] >= talk[0]["ts"]], [n for n in archive.notes(20) if n["ts"] >= talk[0]["ts"]], talk)
 
     def search(sorgu: str) -> str:
         names = {"note": "not", "decision": "karar", "user": "kullanıcı", "assistant": "GAMM", "faded": "eski bilgi"}
@@ -86,7 +108,9 @@ def register(app) -> None:
              ((r"(?:hatırla|aklında tut|unutma|şunu unutma|bunu hatırla|şunu hatırla)\s*[:,]\s*(.+)", arg("bilgi")),),
              hint=r"aklinda|hatirla|unutma"),
         Tool("unut", "", forget, None, {"ne": ("string", "")}, ("ne",),
-             ((r"(?:unut|şunu unut|bunu unut)\s*[:,]\s*(.+)", arg("ne")),), model=False),
+             ((r"(?:unut|şunu unut|bunu unut)\s*[:,]\s*(.+)", arg("ne")),
+              (r"(?!.*(?:telefon|eşleş|asla|sakın|\bne |kim ))(.{3,100}?) unut(?:ur musun|sana|abilirsin|malısın)?[.!?]*", lambda m: None if BARE.fullmatch(m[0]) else {"ne": m[1]})), model=False),
+        Tool("sonu_unut", "", forget_last, None, says=((BARE.pattern, lambda m: {}),), model=False),
         Tool("arsivde_ara", "Eski sohbet, not ve kararlarda arar", search, None, {"sorgu": ("string", "Aranacak kelimeler")}, ("sorgu",),
              hint=r"arsiv|gecen|daha once|konusmustuk|karar|\bnot|hatirliyor|ne demistim", yields=frozenset({"archive"})),
         Tool("kamera", "Kamerayı açar ya da kapatır", camera, "camera.open", {"ac": ("boolean", "true aç, false kapat")}, ("ac",),

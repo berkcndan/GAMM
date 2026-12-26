@@ -131,7 +131,7 @@ async def test_forget_asks_first(make):
     app = await make()
     await say(app, "hatırla: araba plakam 34 ABC")
     asked = answer(app, "deny", "yes")
-    assert (await say(app, "unut: araba plakam"))["text"] == "Silmedim." and app.profile.cards
+    assert (await say(app, "unut: araba plakam"))["text"].startswith("Silmedim") and app.profile.cards
     await say(app, "unut: araba plakam")
     assert not app.profile.cards and "34 ABC" in asked[0]["detail"]
 

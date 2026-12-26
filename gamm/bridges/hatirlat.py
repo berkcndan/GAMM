@@ -179,10 +179,10 @@ class Reminders:
         self.app.bus.publish("call.state", {"id": rid, "on": False}, src="hatirlat")
         return True
 
-    async def push(self, text: str = "", click: str = "", sealed: tuple[str, str] | None = None) -> None:
+    async def push(self, text: str = "", click: str = "", sealed: tuple | None = None) -> None:
         if not self.call["topic"]:
             raise ValueError("Telefon bildirimi kurulmamış.")
-        cls = {"query", "chat", "contact"} if sealed else {"query", "chat"} if text else {"query"}
+        cls = {"query"} if sealed and sealed[2:] else {"query", "chat", "contact"} if sealed else {"query", "chat"} if text else {"query"}
         if not cls <= self.app.gate.granted("ntfy"):
             raise ValueError("Telefona bildirim izni yok.")
         body = json.dumps({"topic": self.call["topic"], "title": "GAMM seni arıyor", "message": text or "Bilgisayarındaki GAMM sana ulaşmaya çalışıyor.", "priority": 5, "tags": ["telephone_receiver"],
