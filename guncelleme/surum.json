@@ -1,13 +1,12 @@
 {
- "surum": "2.13.0",
+ "surum": "2.14.0",
  "taban": 2,
- "sha256": "538d12699c2a70455c5bc79723ea52b785ab1ed1e5798722413fb75973a3c298",
- "boyut": 4796668,
+ "sha256": "65f47dbd6a5ac694b7b6d26adcdecac2dc1daa1f5fc1daf1a0c905ce861ce0a0",
+ "boyut": 4817797,
  "notlar": [
-  "“Dinliyorum”da takılıp cevap vermemesi düzeldi",
-  "“Merhaba”, “naber”, “geldim” deyince hemen cevap verir; bilgisayara dönünce karşılayıp gününü sorar",
-  "Arada kendisi sohbet başlatır (Panel > GAMM'dan kapatabilirsin)",
-  "Düz “unut”, “bunu unut”, “annemin doğum gününü unut” artık çalışır",
-  "Telefonu unutunca telefon da unutur"
+  "Alışveriş: “arduino uno almak istiyorum en ucuzunu bul” ya da “proje için şunlar lazım” de; 16 sitede arar, fiyatları dizer",
+  "Seçtiğini o sitenin sepetine koyar; listeler saklanır, sepet tek tuşla açılır",
+  "Ödemeye hiç dokunmaz, satın almayı sen yaparsın",
+  "Hesap pencereleri açıkken GAMM artık beklemeden kapanır"
  ]
 }

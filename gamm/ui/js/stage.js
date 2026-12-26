@@ -3,7 +3,7 @@ import { $, el, toast } from './dom.js';
 import { kare } from './kare.js';
 
 export const STAGES = {
-  brifing: ['Aydınlat beni', 'Günün görsel özeti'], dunya: ['Dünya', 'Olaylar, işaretler, tarama'], anilar: ['Anı Odası', 'İnsanlar, yakınlık, anılar'], merak: ['Merak penceresi', 'Ekrandan bir bölge seç'], oda: ['3B oda', 'Kamera ve cihaz yerleşimi'],
+  brifing: ['Aydınlat beni', 'Günün görsel özeti'], dunya: ['Dünya', 'Olaylar, işaretler, tarama'], anilar: ['Anı Odası', 'İnsanlar, yakınlık, anılar'], sepet: ['Alışveriş', 'Fiyat karşılaştır, sepete koy'], merak: ['Merak penceresi', 'Ekrandan bir bölge seç'], oda: ['3B oda', 'Kamera ve cihaz yerleşimi'],
   sim: ['Simülasyon', 'Varsayımlarla dene'], tartisma: ['Tartışma', 'Kısa, sesli turlar'], sekil: ['3B atölye', 'Elinle şekil yap, çiz, indir'], uzay: ['Uzay', 'Gezegenleri elinle fırlat'], oyun: ['Oyunlar', 'Satranç ve oyun öğretmeni'], ajan: ['Beceriler ve ajanlar', 'Zamanlı özet, izleme, MCP'], atolye: ['Yama atölyesi', 'GAMM’ı güvenle geliştir'], durum: ['Sorun gider', 'Denetim ve kullanım'],
 };
 let current = null, close_ = null, gen = 0, ctx = null;

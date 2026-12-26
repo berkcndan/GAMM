@@ -24,6 +24,9 @@ class AppWindow:
     async def key(self, name: str) -> None:
         await self.shell.call("key", k=self.k, name=name)
 
+    async def go(self, url: str) -> None:
+        await self.shell.call("go", k=self.k, url=url, timeout=40)
+
     async def show(self) -> None:
         await self.shell.call("show", k=self.k)
 
@@ -56,6 +59,9 @@ class BrowserWindow:
 
     async def key(self, name: str) -> None:
         await self.page.keyboard.press(name)
+
+    async def go(self, url: str) -> None:
+        await self.page.goto(url, wait_until="domcontentloaded", timeout=30000)
 
     async def show(self) -> None:
         await self.page.bring_to_front()

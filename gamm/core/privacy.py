@@ -45,6 +45,7 @@ DESTS: dict[str, frozenset[str]] = {
     "webtel": frozenset({"berkcndan.github.io", "0.peerjs.com"}),      # telefonda açılan konuşma sayfası; ses uçtan uca şifreli
     "ntfy": frozenset({"ntfy.sh"}),
     "guncelleme": frozenset({"raw.githubusercontent.com"}),
+    "alisveris": frozenset({"checkout.hepsiburada.com", "www.akakce.com", "www.amazon.com.tr", "www.direnc.net", "www.hepsiburada.com", "www.idefix.com", "www.incehesap.com", "www.itopya.com", "www.koctas.com.tr", "www.mediamarkt.com.tr", "www.n11.com", "www.pttavm.com", "www.robolinkmarket.com", "www.robotistan.com", "www.teknosa.com", "www.trendyol.com", "www.vatanbilgisayar.com"}),
     "openmeteo": frozenset({"api.open-meteo.com"}),
     "tcmb": frozenset({"www.tcmb.gov.tr"}),
     "haber": frozenset({"www.aa.com.tr", "www.trthaber.com", "www.ntv.com.tr", "www.hurriyet.com.tr", "www.sozcu.com.tr", "www.cnnturk.com"}),

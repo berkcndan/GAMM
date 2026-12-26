@@ -89,23 +89,25 @@ async function pickScreen() {
 }
 
 // ---------- hesap pencereleri: çekirdeğin izin kapısından geçen istekler ----------
-const TITLES = { whatsapp: 'WhatsApp', instagram: 'Instagram' }, HOSTS = { whatsapp: /(^|\.)whatsapp\.com$/, instagram: /(^|\.)(instagram|facebook)\.com$/ }, wins = new Map(), KEYS = { Enter: { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' }, Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 } };
+const TITLES = { whatsapp: 'WhatsApp', instagram: 'Instagram', alisveris: 'Alışveriş' }, HOSTS = { whatsapp: /(^|\.)whatsapp\.com$/, instagram: /(^|\.)(instagram|facebook)\.com$/, alisveris: /(^|\.)(akakce\.com|amazon\.com\.tr|direnc\.net|hepsiburada\.com|idefix\.com|incehesap\.com|itopya\.com|koctas\.com\.tr|mediamarkt\.com\.tr|n11\.com|pttavm\.com|robolinkmarket\.com|robotistan\.com|teknosa\.com|trendyol\.com|vatanbilgisayar\.com)$/ }, wins = new Map(), KEYS = { Enter: { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' }, Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 } };
 const part = (k) => session.fromPartition(`persist:hesap-${k}`);
 const cdp = (k, m, p) => { const w = wins.get(k); if (!w) throw new Error('pencere kapalı'); return w.webContents.debugger.sendCommand(m, p); };
-async function run(k, expression) { const r = await cdp(k, 'Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description?.split('\n')[0] || 'sayfa hatası'); return r.result.value; }
+async function run(k, expression) { if (k === 'alisveris' && !HOSTS[k].test(new URL(wins.get(k)?.webContents.getURL() || 'about:blank').hostname)) throw new Error('mağaza sayfasında değil');      // banka ya da ödeme sayfasına GAMM hiç dokunmaz
+  const r = await cdp(k, 'Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description?.split('\n')[0] || 'sayfa hatası'); return r.result.value; }
 const OPS = {
-  async open({ k, url: u }) {
-    if (!TITLES[k] || !HOSTS[k].test(new URL(u).hostname)) throw new Error('bilinmeyen hesap'); if (wins.has(k)) return OPS.show({ k });
+  async open({ k, url: u, quiet }) {
+    if (!TITLES[k] || !HOSTS[k].test(new URL(u).hostname)) throw new Error('bilinmeyen hesap'); if (wins.has(k)) return quiet ? OPS.go({ k, url: u }) : OPS.show({ k });
     const s = part(k); s.setPermissionRequestHandler((_, p, cb) => cb(false)); s.setPermissionCheckHandler(() => false); s.removeAllListeners('will-download'); s.on('will-download', (e) => e.preventDefault());
     s.setUserAgent(s.getUserAgent().replace(/ (?:gamm|GAMM|Electron)\/\S+/g, ''));                       // Electron adı görünürse WhatsApp Web “tarayıcı desteklenmiyor” diyip açılmıyor
-    const w = new BrowserWindow({ width: 1080, height: 760, title: `${TITLES[k]} · GAMM`, icon: ICON, backgroundColor: '#14161b', webPreferences: { session: s, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false } });
+    const shop = k === 'alisveris', w = new BrowserWindow({ show: !quiet, width: 1180, height: 820, title: `${TITLES[k]} · GAMM`, icon: ICON, backgroundColor: '#14161b', webPreferences: { session: s, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false } });
     wins.set(k, w); w.on('page-title-updated', (e) => e.preventDefault());
     w.on('close', (e) => { if (!quitting && wins.get(k) === w) { e.preventDefault(); w.hide(); } });      // kullanıcı kapatınca gizlenir; bağlantı sürer
     w.webContents.on('render-process-gone', () => { if (wins.get(k) === w) { wins.delete(k); w.destroy(); tell({ event: 'closed', k }); } });
-    w.webContents.setWindowOpenHandler(({ url: x }) => { if (x.startsWith('https://')) shell.openExternal(x); return { action: 'deny' }; });
-    w.webContents.on('will-navigate', (e, x) => { if (!HOSTS[k].test(new URL(x).hostname)) { e.preventDefault(); if (x.startsWith('https://')) shell.openExternal(x); } });
+    w.webContents.setWindowOpenHandler(({ url: x }) => { if (shop && x.startsWith('https://') && HOSTS[k].test(new URL(x).hostname)) { w.loadURL(x).catch(() => {}); return { action: 'deny' }; } if (x.startsWith('https://')) shell.openExternal(x); return { action: 'deny' }; });
+    w.webContents.on('will-navigate', (e, x) => { if (shop ? !x.startsWith('https://') : !HOSTS[k].test(new URL(x).hostname)) { e.preventDefault(); if (x.startsWith('https://')) shell.openExternal(x); } });
     try { await w.loadURL(u); w.webContents.debugger.attach('1.3'); await cdp(k, 'Emulation.setFocusEmulationEnabled', { enabled: true }); } catch (e) { wins.delete(k); w.destroy(); throw e; }
   },
+  async go({ k, url: u }) { const w = wins.get(k); if (!w || k !== 'alisveris' || !HOSTS[k].test(new URL(u).hostname)) throw new Error('bilinmeyen adres'); await w.loadURL(u).catch((e) => { if (e.code !== 'ERR_ABORTED') throw e; }); return null; },      // ERR_ABORTED: site kendisi yönlendirdi
   js: ({ k, code }) => run(k, code),
   async click({ k, code }) {
     const p = await run(k, `(() => { const n = ${code}; if (!n) return null; n.scrollIntoView({ block: 'nearest' }); const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`); if (!p) return false;

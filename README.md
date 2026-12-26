@@ -121,6 +121,7 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 - **Ekran komutları (Windows):** `barış manço videosunu aç`, `abone ol'a tıkla`, `ikinci videoya tıkla`, `aşağı kaydır`, `geri dön`. Satın alma, silme ve gönderme düğmeleri onay ister.
 - **Uyku:** `ben uyuyorum` de; gece yeni sürüm çıkarsa kendini günceller, `günaydın` deyince anlatır.
 
+- **Alışveriş:** `arduino uno almak istiyorum en ucuzunu bul` ya da `proje için arduino uno, hc-sr04, servo motor lazım`. Mağazalarda arar, fiyatları dizer, seçtiğini o mağazanın sepetine koyar; listeler saklanır, `sepetlerimi göster` ya da + > Alışveriş'ten tek tuşla sepet açılır. Giriş ve ödeme sende: GAMM satın almaya dokunmaz, doğrulama ekranını aşmaz.
 - **Dışarıdayken haber:** `ben çıkıyorum` de ya da Panel > GAMM > Dışarıdayken haber ver'i aç. Hatırlatmalar, sana kimin yazdığı ve ajan raporları telefonuna şifreli gelir. Bilgisayar açık kalmalı.
 
 ## Telefonla konuşma

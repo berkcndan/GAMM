@@ -57,6 +57,7 @@ EVENTS: dict[str, Spec] = {
     "remind.due": Spec(("id", "text", "kind"), "Hatırlatma zamanı geldi ya da GAMM arıyor"),
     "remind.closed": Spec(("id",), "Arama kapandı"),
     "call.state": Spec(("id", "on"), "Sesli görüşme başladı ya da bitti"),
+    "shop.changed": Spec(("status",), "Alışveriş araması ilerledi ya da liste değişti"),
     "pool.changed": Spec(("busy", "done", "total"), "Kişi havuzu ilerledi"),
     "webcall.ring": Spec(("id",), "Telefon hattını hazırla"),
     "webcall.msg": Spec(("payload",), "Telefondaki sayfa arıyor (mühürlü teklif)"),

@@ -74,12 +74,12 @@ class Egress:
             raise
         return c
 
-    async def window(self, dest: str, url: str, classes: set[str], profile: Path, on_close, *, path: str = "", hidden: bool = False, prepare=None):
+    async def window(self, dest: str, url: str, classes: set[str], profile: Path, on_close, *, path: str = "", hidden: bool = False, prepare=None, quiet: bool = False):
         """Kullanıcının kendi hesabı için ayrı oturumlu pencere. Kapıdan izin almadan açılmaz."""
         self.gate.check(dest, classes, url, b"")
         profile.mkdir(parents=True, exist_ok=True)
         if self.shell:
-            await self.shell.call("open", k=dest, url=url)
+            await self.shell.call("open", k=dest, url=url, quiet=quiet, timeout=40)
             return AppWindow(self.shell, dest, on_close)
         ctx = await self._launch(profile, path, hidden)
         try:
