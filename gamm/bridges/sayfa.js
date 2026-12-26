@@ -49,6 +49,7 @@
     rows() { return outer(all('#pane-side [data-testid^="list-item-"], #pane-side [role="listitem"], #pane-side [role="row"]')).sort((a, b) => top(a) - top(b)); },
     name: (r) => { const n = one('[data-testid="cell-frame-title"] span[title], span[dir="auto"][title]', r); return n ? tidy(n.title || n.textContent) : ''; },
     unread(r) { const b = one('[data-testid="icon-unread-count"], [aria-label*="unread message"], [aria-label*="okunmamış"]', r); return b ? +(/\d+/.exec(b.textContent || b.getAttribute('aria-label')) || [1])[0] : 0; },
+    group: () => false, pane: () => one('#pane-side'),
     target: (r) => one('[data-testid="cell-frame-container"]', r) || r,
     title: () => tidy(one('#main header [data-testid="conversation-info-header-chat-title"], #main header span[dir="auto"][title], #main header span[dir="auto"]')?.textContent),
     search: () => one('#side [contenteditable="true"], #side input[type="text"]'),
@@ -75,14 +76,18 @@
       return this.list() && this.rows().length ? 'hazir' : 'yukleniyor';
     },
     list: () => all('[role="navigation"]').find((n) => n.getBoundingClientRect().height > 200 && !one('a[href="/explore/"]', n)) || null,
-    rows() { const l = this.list(); return l ? outer(all('[role="button"], [role="listitem"], a[href^="/direct/t/"]', l).filter((r) => { const h = r.getBoundingClientRect().height; return h > 48 && h < 120 && one('img', r) && this.name(r); })).sort((a, b) => top(a) - top(b)) : []; },
+    rows() { const l = this.list(); return l ? outer(all('[role="button"], [role="listitem"], a[href^="/direct/t/"]', l).filter((r) => { const b = r.getBoundingClientRect(), h = b.height; return h > 48 && h < 120 && b.width > l.getBoundingClientRect().width * .6 && one('img', r) && this.name(r); })).sort((a, b) => top(a) - top(b)) : []; },
     lines: (r) => tidyLines(r),
     name(r) { return this.lines(r)[0]?.text || ''; },
-    unread(r) { const n = this.lines(r)[0]; return /\b(unread|okunmamış|okunmadı)\b/i.test(r.textContent) || (n && +getComputedStyle(n.el).fontWeight >= 600) ? 1 : 0; },
+    // Kalın ad okunmamış demektir; ama site bütün adları kalın yazıyorsa bu işe yaramaz, o zaman yalnızca açık işarete bakılır.
+    bold(r) { const n = this.lines(r)[0]; return !!n && +getComputedStyle(n.el).fontWeight >= 600; },
+    unread(r) { if (/\b(unread|okunmamış|okunmadı)\b/i.test(r.textContent) || one('[aria-label*="nread"], [aria-label*="kunmamış"], [aria-label*="kunmadı"]', r)) return 1; const all_ = this.rows(), b = all_.filter((x) => this.bold(x)).length; return this.bold(r) && b <= all_.length * .6 ? 1 : 0; },
+    group(r) { return all('img', r).filter((i) => i.getBoundingClientRect().width >= 20).length > 1 || /,.+(?:,| ve | and )/.test(this.name(r)); },
+    pane() { const l = this.list(); return l && ([l, ...all('div', l)].filter((n) => /auto|scroll/.test(getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight + 4).sort((a, b) => b.clientHeight - a.clientHeight)[0] || null); },
     target: (r) => r, search: () => null,
     panel() { const l = this.list(), m = one('main[role="main"], main') || document.body, x = l ? l.getBoundingClientRect().right : 0; return { m, x }; },
-    /** Açık sohbetin adı: listenin sağında, üst şeritteki ilk yazı. */
-    title() { if (!/^\/direct\/t\//.test(location.pathname)) return ''; const { m, x } = this.panel(); return tidyLines(m).filter(({ el }) => { const b = el.getBoundingClientRect(); return b.left >= x - 1 && b.top < 130 && b.height; }).sort((a, b) => top(a.el) - top(b.el))[0]?.text || ''; },
+    /** Açık sohbetin adı: listenin sağında, üst şeritteki ilk yazı. Yukarı kaymış mesajlar ad sanılmaz. */
+    title() { if (!/^\/direct\/t\//.test(location.pathname)) return ''; const { m, x } = this.panel(), s = this.scroller(); return tidyLines(m).filter(({ el }) => { if (s?.contains(el)) return false; const b = el.getBoundingClientRect(); return b.left >= x - 1 && (s || b.top > -20) && b.top < 130 && b.height; }).sort((a, b) => top(a.el) - top(b.el))[0]?.text || ''; },
     compose() { const { m } = this.panel(); return one('[contenteditable="true"][role="textbox"], [contenteditable="true"]', m); },
     scroller() {
       const { m, x } = this.panel(), box = one('[data-pagelet="IGDMessagesList"]') || m;
@@ -116,8 +121,10 @@
   const S = { whatsapp, instagram };
   return {
     state: (k) => S[k].state(), title: (k) => S[k].title(), messages: (k) => S[k].messages(),
-    chats: (k) => S[k].rows().map((r) => ({ name: S[k].name(r), unread: S[k].unread(r) })).filter((c) => c.name),
+    chats: (k) => S[k].rows().map((r) => ({ name: S[k].name(r), unread: S[k].unread(r), group: S[k].group(r) })).filter((c) => c.name),
     row: (k, name) => { const r = S[k].rows().find((x) => S[k].name(x) === name); return r ? S[k].target(r) : null; },
+    /** Sohbet listesini kaydırır: 'top' başa, 'next' bir ekran aşağı. Yer değişmediyse false (son). */
+    list: (k, how) => { const p = S[k].pane(); if (!p) return false; const b = p.scrollTop; p.scrollTop = how === 'top' ? 0 : b + p.clientHeight * .8; return Math.abs(p.scrollTop - b) > 2; },
     stickers: (k, ids) => (k === 'whatsapp' ? stickers(ids) : []), search: (k) => S[k].search(), compose: (k) => S[k].compose(),
     composed: (k) => { const c = S[k].compose(); return c ? c.innerText.replace(/\u200b/g, '').trim() : null; },
     up: (k) => { const s = S[k].scroller(); if (!s) return false; const b = s.scrollTop; s.scrollTop -= s.clientHeight * .6; return s.scrollTop !== b; },

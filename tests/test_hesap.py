@@ -151,3 +151,17 @@ def test_measurements_and_time_parsing():
     t = tidy([{"who": "Berk", "mine": True, "text": "a", "time": "2:27 PM", "date": "10/5/2026"}, {"who": "Berk", "mine": False, "text": "b", "time": "2:28 PM", "date": "10/5/2026"}])
     assert t[1]["mine"] and t[1]["ts"] - t[0]["ts"] == 60
     assert pick(["Ece Kaya", "Ece"], "ece") == "Ece"
+
+
+async def test_instagram_whole_list_is_scanned_and_far_chat_is_found(linked, net):
+    app, a = linked, linked.accounts
+    app.gate.grant("instagram", {"account"}, "session")
+    await a.enable("instagram", True)
+    await until(lambda: a.state["instagram"] == "hazir")
+    await a.win["instagram"].page.evaluate("uzat()")
+    seen = await a.js("instagram", "chats")
+    assert len(seen) < 12 and "Notun" not in {c["name"] for c in seen}      # site yalnızca görünen satırları çizer
+    got = {c["name"]: c for c in await a.every("instagram")}
+    assert len(got) == 28 and got["ecekaya_"]["unread"] == 0 and got["Ali, Veli ve 2 diğer"]["group"]      # bütün adlar kalınsa kalınlık "okunmamış" sayılmaz
+    name, msgs = await a.read("instagram", "ecekaya")
+    assert name == "ecekaya_" and len(msgs) == 30

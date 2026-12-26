@@ -46,8 +46,8 @@ def register(app) -> None:
         name, msgs = await a.read(k, kisi)
         return await summarize(app, a.text(msgs), f"{SITES[k][0]}, {name}")
 
-    async def inspect(k: str, chat: str, who: str = "", patience: float = 45) -> dict:
-        """Sohbeti derinlemesine okur; çıkartma, emoji ve tepkileriyle birlikte değerlendirir. +18 çıkartmalar hiç yokmuş gibi atlanır."""
+    async def gather(k: str, chat: str) -> tuple[str, list[Msg]]:
+        """Sohbeti derinlemesine okur; çıkartma, emoji ve tepkileriyle birlikte. +18 çıkartmalar hiç yokmuş gibi atlanır."""
         look: dict = {}
         name, msgs = await a.read(k, chat, screens=48, limit=560, look=look)
         seen = await app.stickers.learn(list(look.values())) if look else {}
@@ -58,9 +58,54 @@ def register(app) -> None:
                 continue
             text = f"[çıkartma: {s['text']}]" if s.get("text") else m["text"]
             out.append(Msg("Ben" if m["mine"] else m["who"] or name, text, m["ts"], "medya" if m["text"] == "[medya]" else m["kind"], tuple(m["react"]), s.get("mood", "")))
+        return name, out
+
+    async def inspect(k: str, chat: str, who: str = "", patience: float = 45) -> dict:
+        key = next((key for key, c in app.people.cards.items() if c["source"] == k and fold(c["name"]) == fold(chat)), None)
+        if not who and key and len(app.people.group(key)) > 1:   # birleştirilmiş kişi hep bütün hesaplarıyla değerlendirilir
+            return await joint(app.people.root(key), patience)
+        _, out = await gather(k, chat)
         return await study(app, k, out, who, patience)
 
-    a.inspect = inspect
+    async def joint(root: str, patience: float = 45) -> dict:
+        """Aynı kişinin bütün hesaplarındaki mesajları tek yazışma gibi değerlendirir."""
+        ppl = app.people
+        main, msgs, used = ppl.cards[root], [], []
+        for key in ppl.group(root):
+            c = ppl.cards[key]
+            if c["source"] not in SITES or not a.on[c["source"]]:
+                continue
+            try:
+                name, got = await gather(c["source"], c["name"])
+            except ValueError as e:
+                if key == root:
+                    raise
+                a.app.bus.publish("pool.changed", {**app.pool.view(), "note": f"{c['name']}: {e}"}, src="hesap")
+                continue
+            got = [m._replace(who=main["name"]) if m.who != "Ben" else m for m in got]
+            msgs = msgs + got if any(m.ts for m in got) else got + msgs      # zamanı bilinmeyenler (Instagram) öne: son dönem hesabı zamanlı olandan
+            used.append(key)
+        if len(used) < 2:
+            raise ValueError("İki hesabı birlikte okuyamadım; WhatsApp ve Instagram'ın ikisi de bağlı olmalı.")
+        main.setdefault("solo", {k: main.get(k) for k in ("character", "bond")})      # ayırırsan eski hâline dönebilsin
+        r = await study(app, main["source"], msgs, main["name"], patience)
+        main["joint"] = sorted(used)
+        ppl.save()
+        return r
+
+    async def look(ad: str) -> dict:
+        """Kişiyi bağlı hesaplarda arar: önce listesinde adı görünen, sonra diğerleri."""
+        up = [k for k in SITES if a.on[k] and a.state[k] == "hazir"] or ["whatsapp"]
+        up.sort(key=lambda k: not any(fold(ad).strip() in fold(c["name"]) for c in a.chats[k]))
+        why = None
+        for k in up:
+            try:
+                return await inspect(k, ad)
+            except ValueError as e:
+                why = why or e
+        raise why
+
+    a.inspect, a.joint, a.look = inspect, joint, look
 
     @friendly
     async def person(uygulama: str, kisi: str) -> str:

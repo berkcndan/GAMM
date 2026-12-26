@@ -100,14 +100,20 @@ async def test_groq_ear_needs_consent_and_falls_back(make):
 
 
 class Acc:
-    pace, state = 0, {"whatsapp": "hazir"}
+    pace, state, on = 0, {"whatsapp": "hazir", "instagram": "hazir"}, {"whatsapp": True, "instagram": True}
 
     def __init__(self, app):
         self.app, self.seen = app, []
-        self.chats = {"whatsapp": [{"name": "Ece Kaya", "unread": 0}, {"name": "Okunmamış", "unread": 2}, {"name": "Grup", "unread": 0}, {"name": "Mert", "unread": 0}]}
+        self.chats = {"whatsapp": [{"name": "Ece Kaya", "unread": 0}, {"name": "Okunmamış", "unread": 2}, {"name": "Grup", "unread": 0}, {"name": "Mert", "unread": 0}], "instagram": [{"name": "ecekaya_", "unread": 0}, {"name": "Ali, Veli", "unread": 0, "group": True}]}
 
     async def ready(self, k):
         pass
+
+    async def every(self, k):
+        return self.chats[k]
+
+    async def look(self, ad):
+        return await self.inspect("whatsapp", ad)
 
     async def inspect(self, k, name, who="", patience=0):
         self.seen.append(name)
@@ -121,10 +127,10 @@ class Acc:
 async def test_pool_and_gossip(make, net):
     app = await make()
     app.accounts = a = Acc(app)
-    assert "3 sohbeti" in (await say(app, "kişi havuzu oluştur"))["text"]
+    assert "WhatsApp ve Instagram" in (await say(app, "kişi havuzu oluştur"))["text"]
     await app.pool.task
-    assert a.seen == ["Ece Kaya", "Grup", "Mert"]                 # okunmamış sohbet açılmadı
-    assert "2 kişi ekledim" in app.archive.messages(app.assistant.session)[-1]["text"]
+    assert a.seen == ["Ece Kaya", "ecekaya_", "Grup", "Mert"]                 # okunmamış sohbet açılmadı
+    assert "3 kişi ekledim" in app.archive.messages(app.assistant.session)[-1]["text"]
     app.gate.grant("groq", {"contact", "chat"}, "session")
     n = len(net.cloud)
     for t in ("Ece hakkında dedikodu yapalım", "Ece hakkında ne düşünüyorsun"):

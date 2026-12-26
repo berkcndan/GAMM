@@ -4,6 +4,7 @@ Her satır etiketlidir: veri (sayıldı) · cikarim (veriden tahmin) · kullanic
 """
 from __future__ import annotations
 
+import difflib
 import re
 import statistics
 import time
@@ -52,6 +53,71 @@ class People:
                                     "topics": {}, "places": {}, "reply": [], "note": "", "place": ""})
         return key
 
+    # ---- aynı kişinin ayrı hesapları ----
+    def root(self, key: str) -> str:
+        r = self.cards.get(key, {}).get("of")
+        return r if r in self.cards else key
+
+    def group(self, key: str) -> list[str]:
+        """Aynı kişinin bütün hesapları, ana kart başta."""
+        r = self.root(key)
+        return [r, *(k for k, c in self.cards.items() if c.get("of") == r and k != r)]
+
+    def merge(self, a: str, b: str) -> str:
+        """İki kartı tek kişi sayar; hiçbiri silinmez, istenince ayrılır. Ana kart WhatsApp'taki (rehberde senin verdiğin ad), yoksa daha çok mesajı okunan."""
+        if a not in self.cards or b not in self.cards:
+            raise ValueError("Bu kişilerden biri artık yok.")
+        ga, gb = self.group(a), self.group(b)
+        if ga[0] == gb[0]:
+            raise ValueError("Bunlar zaten tek kişi.")
+        if len(ga) + len(gb) > 6:
+            raise ValueError("Bir kişide en çok 6 hesap olabilir.")
+        heft = lambda k: (self.cards[k]["source"] == "whatsapp" and bool(self.cards[k].get("character")), (self.cards[k].get("character") or {}).get("from", 0) + self.cards[k]["count"] / 1000)
+        top = max((ga[0], gb[0]), key=heft)
+        for k in (*ga, *gb):
+            self._solo(k)
+            self.cards[k].pop("of", None) if k == top else self.cards[k].update(of=top)
+        self.save()
+        return top
+
+    def split(self, key: str) -> None:
+        g = self.group(key)
+        if len(g) < 2:
+            raise ValueError("Bu kişinin tek hesabı var.")
+        for k in g:
+            self._solo(k)
+        if key == g[0]:                                          # ana hesap ayrılıyor: kalanlar kendi aralarında birleşik kalır
+            rest = g[1:]
+            self.cards[rest[0]].pop("of", None)
+            for k in rest[1:]:
+                self.cards[k]["of"] = rest[0]
+        self.cards[key].pop("of", None)
+        self.save()
+
+    def _solo(self, k: str) -> None:
+        """Ortak değerlendirme geçersizleşince kartın kendi değerlendirmesi geri gelir."""
+        c = self.cards[k]
+        c.pop("joint", None)
+        for f, v in (c.pop("solo", None) or {}).items():
+            c[f] = v
+            if v is None:
+                c.pop(f)
+
+    def alike(self) -> tuple[str, str] | None:
+        """Adı birbirine çok benzeyen, ayrı uygulamalardaki iki kart: birleştirmeyi önermek için. Kendiliğinden birleştirilmez."""
+        flat = lambda s: re.sub(r"[^a-z]", "", fold(s))
+        ks = [k for k, c in self.cards.items() if self.root(k) == k and c.get("bond")]
+        for i, a in enumerate(ks):
+            for b in ks[i + 1:]:
+                x, y = self.cards[a], self.cards[b]
+                if {x["source"], y["source"]} != {"whatsapp", "instagram"} or b in x.get("differ", []) or a in y.get("differ", []):
+                    continue
+                n, m = flat(x["name"]), flat(y["name"])
+                parts = [p for p in re.findall(r"[a-z]{3,}", fold(x["name"]))], [p for p in re.findall(r"[a-z]{3,}", fold(y["name"]))]
+                if min(len(n), len(m)) >= 4 and (n == m or any(len(p) >= 2 and all(w in o for w in p) for p, o in ((parts[0], m), (parts[1], n))) or difflib.SequenceMatcher(None, n, m).ratio() > .84):
+                    return a, b
+        return None
+
     def reply(self, key: str, seconds: float) -> None:
         if c := self.cards.get(key):
             c["reply"] = (c["reply"] + [round(seconds)])[-200:]
@@ -61,9 +127,18 @@ class People:
         self.app.bus.publish("people.changed", {}, src="people")
 
     def drop(self, key: str | None = None, source: str | None = None) -> int:
-        gone = [k for k, c in self.cards.items() if k == key or (source and c["source"] == source)]
+        mine = set(self.group(key)) if key in self.cards else set()      # birleştirilmiş kişi bütün hesaplarıyla silinir
+        gone = [k for k, c in self.cards.items() if k in mine or (source and c["source"] == source)]
+        for k in {self.root(k) for k in gone}:
+            self._solo(k)
         for k in gone:
             del self.cards[k]
+        for k, c in self.cards.items():                          # ana kartı giden hesaplar: ilki yeni ana olur
+            if c.get("of") and c["of"] not in self.cards:
+                old = c.pop("of")
+                for o in self.cards.values():
+                    if o.get("of") == old:
+                        o["of"] = k
         self.save()
         self._path.with_suffix(".json.bak").unlink(missing_ok=True)      # silinen kişi yedekte kalmasın
         return len(gone)
@@ -112,12 +187,16 @@ class People:
         return out
 
     def view(self) -> list[dict]:
-        return [{"key": k, "name": c["name"], "source": c["source"], "note": c["note"], "place": c["place"], "last": c["last"], "facts": self.facts(c)}
-                for k, c in sorted(self.cards.items(), key=lambda x: -x[1]["last"])]
+        def one(k: str, c: dict) -> dict:
+            also = [self.cards[x] for x in self.group(k)[1:]]
+            facts = self.facts(c) + [{**f, "text": f"{x['name']}: {f['text']}"} for x in also for f in self.facts({**x, "character": None, "bond": None} if c.get("joint") else x)]
+            return {"key": k, "name": c["name"], "source": c["source"], "also": [{"name": x["name"], "source": x["source"]} for x in also], "note": c["note"], "place": c["place"], "last": max(x["last"] for x in (c, *also)), "facts": facts}
+        return [one(k, c) for k, c in sorted(self.cards.items(), key=lambda x: -x[1]["last"]) if self.root(k) == k]
 
     def match(self, text: str) -> list[dict]:
         t = f" {fold(text)} "
-        return [c for c in self.cards.values() if len(c["name"]) > 2 and re.search(rf"\b{re.escape(fold(c['name']))}", t)]
+        hit = [k for k, c in self.cards.items() if len(c["name"]) > 2 and re.search(rf"\b{re.escape(fold(c['name']))}", t)]
+        return [self.cards[k] for k in dict.fromkeys(self.root(k) for k in hit)]
 
     def located(self, geo) -> list[dict]:
         """Haritaya yalnızca kullanıcının YAZDIĞI yer konur; anılan yerden konum uydurulmaz."""
@@ -134,9 +213,9 @@ def register(app) -> None:
     async def card(ad: str) -> str:
         find = lambda: p.match(ad) or [x for x in p.cards.values() if fold(ad.strip()) in fold(x["name"])]
         c = find()
-        if not any(x.get("character") for x in c) and getattr(app, "accounts", None) and app.accounts.state["whatsapp"] == "hazir":
-            try:                                                 # kart yoksa WhatsApp sohbetinden çıkar
-                r = await app.accounts.inspect("whatsapp", ad)
+        if not any(x.get("character") for x in c) and getattr(app, "accounts", None) and "hazir" in app.accounts.state.values():
+            try:                                                 # kart yoksa bağlı hesaptaki sohbetten çıkar
+                r = await app.accounts.look(ad)
                 c = [p.cards[r["key"]]] if r.get("key") else c
             except (ValueError, PrivacyBlocked) as e:
                 if not c:

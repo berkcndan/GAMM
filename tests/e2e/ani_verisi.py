@@ -20,5 +20,8 @@ for who, (summary, rows, mem) in SAY.items():
     b = bag.build(who, m, kept, [{"text": x, "at": [i * 9]} for i, x in enumerate(mem)], summary, None)
     cards[f"whatsapp:{fold(who)}"] = {"name": who, "source": "whatsapp", "count": 60, "chars": 1800, "first": m[0].ts, "last": m[-1].ts, "hours": [0] * 24, "topics": {}, "places": {}, "reply": [], "note": "", "place": "",
                                       "character": {"traits": [{"title": x["title"], "text": x["text"], "n": len(x["at"])} for x in kept if x["kind"] == "ozellikler"], "tip": "Net ve kısa yaz", "stats": karakter.measure(who, m), "from": 60, "ts": time.time(), "by": "groq", "checked": True}, "bond": b}
+kopya = json.loads(json.dumps(cards[f"whatsapp:{fold('Selin Koç')}"]))      # aynı kişinin Instagram hesabı: birleştirme denemesi
+cards["instagram:selinkoc_"] = {**kopya, "name": "selinkoc_", "source": "instagram"}
+cards["instagram:selinkoc_"]["bond"]["memories"] = [{"text": "Hikâyene ilk o yazmış", "ts": None}]
 Path(sys.argv[1]).mkdir(parents=True, exist_ok=True)
 Path(sys.argv[1], "people.json").write_text(json.dumps(cards, ensure_ascii=False), encoding="utf-8")

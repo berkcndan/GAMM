@@ -207,26 +207,71 @@ class Accounts:
             raise ValueError(f"{SITES[k][0]}: {self.why[k] or STATE.get(self.state[k]) or 'hazır değil'}")
 
     # ---- okuma ----
+    async def every(self, k: str, limit: int = 200) -> list[dict]:
+        """Bütün sohbet listesi: site yalnızca görünen satırları çizer, bu yüzden insan hızında aşağı kaydırılır."""
+        await self.ready(k)
+        got: dict[str, dict] = {}
+        async with self.lock[k]:
+            await self.js(k, "list", "top")
+            still = 0
+            for _ in range(60):
+                await asyncio.sleep(.7 * self.pace)
+                n = len(got)
+                for c in await self.js(k, "chats"):
+                    got.setdefault(c["name"], c)
+                moved = await self.js(k, "list", "next")
+                still = 0 if len(got) > n else still + 1
+                if len(got) >= limit or still >= (3 if moved else 2):      # en altta yeni satırların yüklenmesi beklenir
+                    break
+            await self.js(k, "list", "top")
+        return list(got.values())[:limit]
+
+    async def _scroll_to(self, k: str, want: str) -> str | None:
+        """Aranan sohbet görünene kadar listeyi kaydırır (Instagram'da arama yok)."""
+        await self.js(k, "list", "top")
+        for _ in range(60):
+            await asyncio.sleep(.5 * self.pace)
+            try:
+                return pick([c["name"] for c in await self.js(k, "chats")], want)
+            except ValueError as e:
+                if "Birden çok" in str(e):
+                    raise
+            if not await self.js(k, "list", "next"):
+                await asyncio.sleep(1.2 * self.pace)
+                if not await self.js(k, "list", "next"):
+                    return None
+        return None
+
     async def _open_chat(self, k: str, want: str) -> str:
         names = [c["name"] for c in await self.js(k, "chats")]
         try:
             name = pick(names, want)
         except ValueError:
-            if "Birden çok" in _err(names, want) or not await self.click(k, "search"):     # listede yoksa sitenin kendi aramasıyla bul
+            if "Birden çok" in _err(names, want):
                 raise
-            await self.win[k].type(want)
-            await asyncio.sleep(1.5 * self.pace)
+            if not await self.click(k, "search"):                # arama kutusu yoksa liste kaydırılır
+                if not (name := await self._scroll_to(k, want)):
+                    raise
+            else:                                                # listede yoksa sitenin kendi aramasıyla bul
+                await self.win[k].type(want)
+                await asyncio.sleep(1.5 * self.pace)
+                try:
+                    name = pick([c["name"] for c in await self.js(k, "chats")], want)
+                except ValueError:
+                    await self.win[k].key("Escape")
+                    raise
+        for turn in range(3):                                    # liste kayarken satır yeniden çizilebilir: tık boşa giderse bir daha
             try:
-                name = pick([c["name"] for c in await self.js(k, "chats")], want)
-            except ValueError:
-                await self.win[k].key("Escape")
-                raise
-        if not await self.click(k, "row", name):
-            raise ValueError("Sohbet listede kayboldu, tekrar dene.")
-        for _ in range(40):
-            if await self.js(k, "title") == name:
-                return name
-            await asyncio.sleep(.25 * self.pace)
+                hit = await self.click(k, "row", name)
+            except Exception as e:
+                log.debug("%s satır tıklanamadı: %r", k, e)
+                hit = False
+            if not hit and turn == 2:
+                raise ValueError("Sohbet listede kayboldu, tekrar dene.")
+            for _ in range(16 if turn < 2 else 40):
+                if await self.js(k, "title") == name:
+                    return name
+                await asyncio.sleep(.25 * self.pace)
         raise ValueError(f"“{name}” sohbetinin açıldığını doğrulayamadım; hiçbir şey yapmadım.")
 
     async def read(self, k: str, want: str, screens: int = 6, limit: int = 80, look: dict | None = None) -> tuple[str, list[dict]]:
