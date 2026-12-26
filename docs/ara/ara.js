@@ -24,9 +24,11 @@ async function boot() {
 }
 /** Telefon GAMM'ı arar: bilgisayar açık ve GAMM çalışıyor olmalı. */
 function ara() { giden = true; surum = 2; call = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join(''); open().catch((e) => stop('Ulaşamadım', e.message)); }
+/** Aynı kalır: sayfa birden kapanıp yeniden açılınca sunucu eskisinin yerine alır, “açık” sanıp reddetmez. */
+const simge = () => { try { return localStorage['gamm-simge'] ||= Math.random().toString(36).slice(2, 12); } catch { return Math.random().toString(36).slice(2, 12); } };
 /** Buluşma noktası: yalnızca bağlantı teklifi ve cevabı geçer; ses buradan geçmez. */
 const meet = () => new Promise((ok, no) => {
-  const w = new WebSocket(`${MEET}&id=${konu}t&token=${Math.random().toString(36).slice(2)}`), t = setTimeout(() => no(new Error(BAD)), 12000); ws = w; clearInterval(beat); beat = setInterval(() => w.readyState === 1 && w.send('{"type":"HEARTBEAT"}'), 5000);
+  const w = new WebSocket(`${MEET}&id=${konu}t&token=${simge()}`), t = setTimeout(() => no(new Error(BAD)), 12000); ws = w; clearInterval(beat); beat = setInterval(() => w.readyState === 1 && w.send('{"type":"HEARTBEAT"}'), 5000);
   w.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'OPEN') { clearTimeout(t); ok(); } if (m.type === 'ID-TAKEN' || m.type === 'ERROR') no(new Error('Bu sayfa başka bir sekmede açık. Onu kapatıp yeniden dene.')); if (m.type === 'LEAVE' && m.src === `${konu}p`) olmadi?.('GAMM şu an cevap veremiyor. Başka bir görüşmede olabilir.'); if (m.type === 'EXPIRE') olmadi?.('Bilgisayarındaki GAMM’a ulaşamadım. Bilgisayar açık mı, GAMM çalışıyor mu? Panel > GAMM > Beni ara’da “Telefonumdan arayabileyim” açık olmalı.'); if (m.type === 'ANSWER' && m.src === `${konu}p` && pc?.signalingState === 'have-local-offer') pc.setRemoteDescription({ type: 'answer', sdp: m.payload.sdp.sdp }).catch(() => {}); }; w.onerror = () => no(new Error(BAD));
 });
 /** Bağlanır ve karşıdakinin gerçekten eşleşmiş GAMM olduğunu mühürle doğrular; doğrulanana kadar ses açılmaz. */

@@ -19,7 +19,7 @@ let orb = null, live = null, session = null, core = 'idle', approvals = [], last
 
 // ---------- durum: çekirdek + yerel ses + kamera tek yerde birleşir ----------
 const altyazi = new Altyazi();
-const tts = new Tts({ core: new CoreVoice(net.call), onLine: (l) => altyazi.show(l) });
+const tts = new Tts({ core: new CoreVoice(net.call), onLine: (l) => altyazi.show(l) }); tts.onFail = (why) => toast(`Sesim çıkmıyor: ${why}. “Sesini duyamıyorum” de ya da Sorun gider’den dene.`);
 let demo = null, wake = { on: false, awake: true, game: false, phrase: '' };
 function paint() {
   document.body.classList.toggle('asking', approvals.length > 0);
@@ -136,7 +136,7 @@ net.on('settings.changed', (d) => { if (d.what === 'mode') panels.refreshGamm();
 net.on('bridge.message', (d) => { const t = `${d.who} sana yazdı (${d.where})`; toast(t); if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification('GAMM', { body: t, silent: true }); });
 net.on('ui.command', (d) => {
   if (d.name === 'chat.reload' && session === d.session) net.call('archive.open', { id: d.session }).then((m) => ctx.loadChat(d.session, m), () => {});
-  if (d.name === 'held.look') held.look();
+  if (d.name === 'held.look') held.look(); if (d.name === 'voice.reset') tts.reset();
   if (d.name === 'hands.set') { if (!d.on) hands.stop(); else hands.start(d.desk); }
   if (document.hidden) return;
   if (d.name === 'camera.open') camera.open(); if (d.name === 'stage.open') stage.open(d.stage, d.arg); if (d.name === 'camera.close') camera.close(); if (d.name === 'camera.mode') cameraMode(d.on); if (d.name === 'pc.scan') { if (d.on) goz?.ac(); else goz?.kapat(); } if (d.name === 'pc.look') goz?.look(d.q); if (d.name === 'corner.set') kose.set(d.corners); if (d.name === 'panel.open') panels.show(d.panel);

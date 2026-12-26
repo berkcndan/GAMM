@@ -18,10 +18,10 @@ export function plausible(buf, text, want) {
 
 /** Çekirdekten gelen ses WebAudio ile çalınır: tarayıcının yankı engelleyicisi böylece işe yarar. */
 export class CoreVoice {
-  constructor(call) { this.call = call; this.ready = false; }
+  constructor(call) { this.call = call; this.ready = false; globalThis.navigator?.mediaDevices?.addEventListener?.('devicechange', () => { this.eski = true; }); }
   async load(text, speed) {
     const { rate, pcm, voice } = await this.call('voice.say', { text, speed });
-    this.ctx ??= new AudioContext();
+    this.ctx ??= new AudioContext(); if (this.eski && !this.playing) { this.eski = false; this.renew(); }      // kulaklık takıldı/çıktı: eski çıkışa bağlı kalma
     const raw = atob(pcm), n = raw.length >> 1, buf = this.ctx.createBuffer(1, Math.max(1, n), rate), ch = buf.getChannelData(0);
     for (let i = 0; i < n; i++) { const v = raw.charCodeAt(2 * i) | (raw.charCodeAt(2 * i + 1) << 8); ch[i] = (v > 32767 ? v - 65536 : v) / 32768; }
     buf.voice = voice; return buf;
@@ -30,14 +30,18 @@ export class CoreVoice {
   sound() { if (!this.meter) return [0, 0, 0]; this.meter.getByteFrequencyData(this.bins); return bands(this.bins, this.ctx.sampleRate); }
   /** Telefon hattına giden ses yolu. */
   line() { this.ctx ??= new AudioContext(); return this.ctx.createMediaStreamDestination(); }
+  /** Ses motorunu baştan kurar. Telefondaysak hattın ucu da yenilenir (onLine). */
+  renew() { const old = this.ctx, tel = !!this.out; this.ctx = new AudioContext(); this.meter = null; this.yeni = (this.yeni || 0) + 1; if (tel) { this.out = this.line(); this.onLine?.(this.out); } old?.close?.().catch?.(() => {}); }
   route(node) { this.out = node; if (this.meter) { this.meter.disconnect(); this.meter.connect(node || this.ctx.destination); } }
   /** -> durdurunca kaldığı saniyeyi veren fonksiyon */
-  play(buf, from, onend, pitch = 1) {
+  play(buf, from, onend, pitch = 1, deneme = 0) {
     this.ctx.resume();
     if (!this.meter) { this.meter = this.ctx.createAnalyser(); this.meter.fftSize = 1024; this.meter.smoothingTimeConstant = .55; this.meter.connect(this.out || this.ctx.destination); this.bins = new Uint8Array(this.meter.frequencyBinCount); }
     const s = this.ctx.createBufferSource(), t0 = this.ctx.currentTime; let live = true;
-    s.buffer = buf; s.playbackRate.value = pitch; s.connect(this.meter); s.onended = () => { if (live) { live = false; onend(); } }; s.start(0, from);
-    return () => { live = false; s.stop(); return from + (this.ctx.currentTime - t0) * pitch; };
+    // saat ilerlemiyorsa ses motoru donmuştur (aygıt değişti, uykudan dönüldü): yenisiyle kaldığı yerden sürer
+    let was = t0, still = 0, alt = null; const w = setInterval(() => { const c = this.ctx.currentTime; still = c === was ? still + 1 : 0; was = c; if (live && still >= 3) { clearInterval(w); live = false; if (deneme < 2) { this.renew(); alt = this.play(buf, from + Math.max(0, c - t0) * pitch, onend, pitch, deneme + 1); } else { this.sorun = 'ses çıkışı çalışmıyor'; this.playing = false; onend(); } } }, 500); this.playing = true;
+    s.buffer = buf; s.playbackRate.value = pitch; s.connect(this.meter); s.onended = () => { if (live) { live = false; clearInterval(w); this.playing = false; this.sorun = ''; onend(); } }; s.start(0, from);
+    return () => { clearInterval(w); this.playing = false; if (alt) return alt(); live = false; try { s.stop(); } catch { /* çoktan bitti */ } return from + (this.ctx.currentTime - t0) * pitch; };
   }
 }
 
@@ -61,8 +65,8 @@ export class Tts {
     this.q.push(...add.map((text) => ({ text, at: 0, pitch: this.pitch }))); this._next(); this._ahead();
   }
   async _fetch(it, L) {
-    for (let i = 0; i < 2; i++) { try { const b = await this.core.load(it.text, L.rate); if (!b.getChannelData || plausible(b, it.text, L.id)) { L.id ??= b.voice; return b; } } catch { /* bir kez daha denenir */ } }
-    return null;
+    for (let i = 0; i < 2; i++) { try { const b = await this.core.load(it.text, L.rate); if (!b.getChannelData || plausible(b, it.text, L.id)) { L.id ??= b.voice; this.hata = 0; return b; } this.neden = 'gelen ses boş ya da kesik'; } catch (e) { this.neden = e?.message || 'bilinmiyor'; } }
+    this.hata = (this.hata || 0) + 1; if (this.hata === 2) this.onFail?.(this.neden); return null;
   }
   _load(it) { return it.clip ??= this._fetch(it, this.lock); }
   _ahead() { if (this.lock?.core && this.q[0]) this._load(this.q[0]); }          // sıradaki cümle şimdiden hazırlanır
@@ -74,8 +78,8 @@ export class Tts {
     if (L.core) {
       this._load(it).then((buf) => {
         if (gen !== this.gen) return; it.on = true;
-        // Ses gelmezse başka sese GEÇİLMEZ: cümle altyazıyla sürer, sonraki cevap uygun motoru yeniden seçer.
-        if (!buf) { this.core.ready = false; const ms = Math.max(1200, it.text.length * 62); this._line(it, ms / 1000); const t = setTimeout(end, ms); it.halt = () => { clearTimeout(t); return 0; }; return; }
+        // Ses gelmezse başka sese GEÇİLMEZ: cümle altyazıyla sürer, sonraki cümle yine denenir.
+        if (!buf) { const ms = Math.max(1200, it.text.length * 62); this._line(it, ms / 1000); const t = setTimeout(end, ms); it.halt = () => { clearTimeout(t); return 0; }; return; }
         this._line(it, buf.duration / it.pitch); it.halt = this.core.play(buf, it.at, end, it.pitch); this._ahead();
       });
       return;
@@ -87,7 +91,10 @@ export class Tts {
   }
   _halt() { this.gen++; const c = this.cur; this.cur = null; if (!c) return null; c.on = false; if (c.halt) { c.at = c.halt(); c.halt = null; } else this.synth?.cancel(); return c; }
   /** Anında sus, yerini hatırla. */
-  hold() { if (this.held) return; this.held = true; const c = this._halt(); if (c) this.q.unshift(c); this.onLine({ hold: true }); }
-  release() { if (!this.held) return; this.held = false; this._next(); }
-  stop() { this._halt(); this.q = []; this.buf = ''; this.held = false; this.lock = null; this.onLine(null); }
+  hold() { if (this.held) return; this.held = true; clearTimeout(this.ht); this.ht = setTimeout(() => this.release(), 45000); this.ht?.unref?.(); const c = this._halt(); if (c) this.q.unshift(c); this.onLine({ hold: true }); }
+  release() { clearTimeout(this.ht); if (!this.held) return; this.held = false; this._next(); }
+  /** Her şeyi sıfırla: “sesini duyamıyorum” deyince. */
+  reset() { this.stop(); this.hata = 0; this.core?.renew?.(); }
+  durum() { const c = this.core; return { acik: this.enabled, hazir: !!c?.ready, bekletiliyor: this.held, sirada: this.q.length, motor: c?.ctx?.state || 'yok', yenilendi: c?.yeni || 0, telefonda: !!c?.out, neden: c?.sorun || (this.hata ? this.neden : '') || '' }; }
+  stop() { clearTimeout(this.ht); this._halt(); this.q = []; this.buf = ''; this.held = false; this.lock = null; this.onLine(null); }
 }

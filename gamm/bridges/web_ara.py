@@ -192,6 +192,12 @@ class WebCall:
             log.warning("tanınmayan arama atıldı: %s", e)
             return
         self.seen[cid] = now
+        if self.state:                                           # aynı telefon yeniden arıyor: yarım kalan görüşmenin yerine geçer
+            self.stop.set()
+            for _ in range(50):
+                if not self.state:
+                    break
+                await asyncio.sleep(.1)
         if self.state or (why := self.problem()):
             if not self.state:
                 self.app.assistant.say(f"Telefonundan aradın ama açamadım: {why}.")

@@ -15,7 +15,7 @@ import time
 import traceback
 from collections import deque
 
-from ..core.tools import Tool
+from ..core.tools import Tool, ToolError
 
 log = logging.getLogger("gamm.doktor")
 
@@ -136,6 +136,17 @@ def register(app) -> None:
     app.command("doctor.run", run)
     app.command("doctor.log", log_)
     app.command("doctor.price", price)
+
+    async def heal() -> str:
+        """Sesi baştan kurar; cevabın kendisi denemedir."""
+        if not app.prefs.value["speak"]:
+            await app.commands["prefs.set"]({"speak": True})
+        if why := app.tts.problem():
+            raise ToolError(f"sesim çalışmıyor: {why}. Panel > GAMM > Erkek ses'i kur")
+        app.bus.publish("ui.command", {"name": "voice.reset"}, src="doktor")
+        await asyncio.sleep(.3)
+        return "Sesimi yeniledim. Şimdi duyuyor musunuz efendim? Duymuyorsanız Windows ses karıştırıcısında GAMM kısık ya da başka hoparlöre bağlı olabilir."
+    app.tools.add(Tool("sesini_yenile", "", heal, None, says=((r"(?:gamm[, ]+)?(?:(?:ben )?(?:seni|sesini) (?:hiç |artık |şu an )?(?:duyamıyorum|duymuyorum|duyamadım)|sesin (?:hiç |artık |niye |neden )?(?:gelmiyor|çıkmıyor|gitti|yok|kesildi)|(?:niye |neden )?(?:konuşmuyorsun|sesli konuşmuyorsun)|sesini (?:aç|yenile|düzelt)|sesli konuş)[.!?]*", lambda m: {}),), model=False))
 
     def opened() -> str:
         app.bus.publish("ui.command", {"name": "stage.open", "stage": "durum"}, src="doktor")

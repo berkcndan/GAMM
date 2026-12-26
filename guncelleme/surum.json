@@ -1,11 +1,11 @@
 {
- "surum": "2.18.1",
+ "surum": "2.18.2",
  "taban": 2,
- "sha256": "4ff369da5a3d14e7758ac01d5e14858335a826108f74e048d87e86bc3c25948d",
- "boyut": 4881145,
+ "sha256": "eaf458f0cec4859d6e2351e845ec322d47f091bf7039fc496e4e4de4d0736e3e",
+ "boyut": 4885029,
  "notlar": [
-  "Analiz modu GAMM'ın cevap vermesini engelliyordu; düzeldi, senin sözün her zaman öne geçer",
-  "Çekirdek donarsa GAMM yarım dakikada kendini yeniden başlatır, pencere açık kalır",
-  "Takılma olursa nerede olduğu Sorun gider'de yazar"
+  "GAMM'ın sesi bir hatadan sonra kalıcı kapanmıyor, donan ses çıkışı kendiliğinden yenileniyor",
+  "“Sesini duyamıyorum” de: sesini baştan kurup dener. Sorun gider'e “Sesi dene” eklendi",
+  "Yarıda kalan telefon görüşmesinden sonra hemen yeniden arayabilirsin"
  ]
 }

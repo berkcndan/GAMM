@@ -11,7 +11,7 @@ from pathlib import Path
 from ..core.config import Config
 
 
-LONG = 25.0                                                      # sn: bir cümle bundan uzun sürerse işçi takılmıştır
+LONG, FIRST = 25.0, 180.0                                        # sn: bir cümle bundan uzun sürerse işçi takılmıştır; ilk açılışta model diskten gelir, beklenir
 
 
 class LocalTts:
@@ -47,7 +47,7 @@ class LocalTts:
             raise ValueError(why)
         async with self._lock:
             try:
-                return await asyncio.wait_for(asyncio.get_running_loop().run_in_executor(self._pool, self._run, text[:600], max(.6, min(1.6, speed))), LONG)
+                return await asyncio.wait_for(asyncio.get_running_loop().run_in_executor(self._pool, self._run, text[:600], max(.6, min(1.6, speed))), FIRST if self._model is None else LONG)
             except asyncio.TimeoutError:
                 self._pool, self._model = ThreadPoolExecutor(1, thread_name_prefix="okuma"), None
                 raise ValueError("Ses takıldı, yeniden kuruyorum.") from None

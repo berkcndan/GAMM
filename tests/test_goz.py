@@ -196,6 +196,7 @@ async def test_stuck_speech_worker_is_replaced(make, monkeypatch):
     from gamm.voice import tts
     app = await make()
     monkeypatch.setattr(tts, "LONG", .1)
+    monkeypatch.setattr(tts, "FIRST", .1)
     v, slow = app.tts, [True]
     v.problem = lambda: None
 
@@ -219,3 +220,25 @@ async def test_silent_core_writes_where_it_is_stuck(make, caplog):
     await asyncio.sleep(.6)
     assert "cevap vermiyor" in caplog.text and "test_goz.py" in caplog.text
     assert any("test_goz.py" in x["during"] for x in app.lags)
+
+
+async def test_cannot_hear_you_heals_the_voice(make):
+    app = await make()
+    app.tts.problem = lambda: None
+    sub = app.bus.open("ui.command")
+    for t in ("sesini duyamıyorum", "Seni duymuyorum!", "sesin gelmiyor", "niye konuşmuyorsun?"):
+        await app.commands["prefs.set"]({"speak": False})
+        assert "yeniledim" in (await say(app, t))["text"]
+        assert app.prefs.value["speak"] and sub._q.pop().data["name"] == "voice.reset"
+
+
+async def test_calling_again_replaces_the_broken_call(hat):
+    w, ring = hat.webcall, hat.bus.open("webcall.ring")
+    w._got("OFFER", offer(hat, "1" * 16))
+    assert (await asyncio.wait_for(ring.get(), 2)).data["id"] == "1" * 16 and w.state      # ilk arama yarıda kaldı
+    w._got("OFFER", offer(hat, "2" * 16, key=b64(b"z" * 32)))     # yabancı, süren aramayı düşüremez
+    await asyncio.sleep(.1)
+    assert w.id == "1" * 16 and not w.stop.is_set()
+    w._got("OFFER", offer(hat, "3" * 16))
+    assert (await asyncio.wait_for(ring.get(), 6)).data["id"] == "3" * 16 and w.id == "3" * 16
+    w.stop.set()

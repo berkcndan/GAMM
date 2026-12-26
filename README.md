@@ -130,6 +130,8 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 
 **Android (normal arama gibi çalar):** Panel > GAMM > Beni ara > **Telefonu eşle** de, karekodu telefonunun kamerasıyla okut. Açılan sayfadan **Uygulamayı indir**, kur, sayfaya dönüp **Uygulamayla eşle**'ye bas. Uygulamanın istediği izinleri ver. Kaynağı `telefon/` klasöründedir.
 
+**Sesi gelmiyorsa:** `sesini duyamıyorum` yaz; GAMM sesini baştan kurup dener. **+ > Sorun gider > Sesi dene** de aynı işi yapar ve nedenini gösterir.
+
 **Sen GAMM'ı ara:** Telefondaki uygulamada **GAMM'ı ara**. Bilgisayar açık ve GAMM çalışıyor olmalı. Panel > GAMM > Beni ara > *Telefonumdan GAMM'ı arayabileyim* açıkken GAMM, PeerJS buluşma sunucusuna bağlı kalır; yalnızca eşleşmiş telefonun arayabilir.
 
 **Analiz modu:** Bilgisayarda `analiz modunu aç` de ya da **+ > Analiz modu**'na bas; kapatmak için `analiz modunu kapat` ya da Esc. Telefonda, görüşürken `kamerayı aç`, sonra `analiz modunu aç` de. Halka baktığın nesneye kilitlenir, çevresinde bilgi kutucukları açılır; birine dokun ya da `bu ne` de, anlatsın. Kutuları bilgisayarındaki model bulur (ilk seferde yaklaşık 20 MB iner). Tam ad, kısa bilgi ve "bu ne" için tek kareler, yalnızca izin verdiğin modele gider. İnsanlar tanınmaz, yalnızca "İnsan" yazar.
