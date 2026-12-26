@@ -17,7 +17,7 @@ export class WebAra {
     if (m.t === 'analiz') this.ctx.call('eye.scan', { on: m.on === true }).then(() => { if (m.on) this.ctx.tts.say('Sistemler yükleniyor efendim.'); }).catch((e) => { this.ctx.tts.say(e.message); this.post({ t: 'analiz', on: false }); }); if (m.t === 'dokun') this.goz.touch(+m.i);
   }
   /** id: arama kimliği ya da eşleşirken "es". */
-  async ring({ id, key }) { this.end(); if (id !== 'es' && !this.ctx.tts.core.ready) throw new Error('önce GAMM’ın kendi sesini kur (Panel > GAMM > Erkek ses)'); this.k = await Kilit.from(key); this.id = id; await this.ctx.call('webcall.ready', { id }); }
+  async ring({ id, key }) { this.end(); if (id !== 'es' && !this.ctx.tts.core.ready) throw new Error('önce GAMM’ın kendi sesini kur (Panel > GAMM > Doğal ses)'); this.k = await Kilit.from(key); this.id = id; await this.ctx.call('webcall.ready', { id }); }
   async got({ payload: p }) {
     const id = this.id; if (!id || !this.k || this.pc?.connectionState === 'connected' || typeof p?.sdp?.sdp !== 'string') return;
     const m = await this.k.unpack(String(p.metadata?.z || ''), id, 't'); if (m.iz !== mark(p.sdp.sdp)) throw new Error('mühür tutmadı');      // teklif gerçekten eşleşmiş telefondan mı?

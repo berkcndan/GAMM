@@ -130,6 +130,10 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 
 **Android (normal arama gibi çalar):** Panel > GAMM > Beni ara > **Telefonu eşle** de, karekodu telefonunun kamerasıyla okut. Açılan sayfadan **Uygulamayı indir**, kur, sayfaya dönüp **Uygulamayla eşle**'ye bas. Uygulamanın istediği izinleri ver. Kaynağı `telefon/` klasöründedir.
 
+**Ses seçimi:** Panel > GAMM > *GAMM'ın sesi*: beş doğal erkek sesten birine dokun, hem seçilir hem bir cümle söyler (ilk seferde 125 MB iner, sonra internetsiz çalışır).
+
+**Öğrenme modu:** Güncel ya da bilmediği bir şey sorulunca GAMM Groq'un veya Gemini'nin web aramasıyla araştırır, bulduğunu kaynağıyla Panel > Hafıza > *Öğrendiklerim*'e yazar ve sonra oradan kullanır. `şunu araştır: …`, `şunu bil: …`, `ne öğrendin`, `unut: …`, `öğrenme modunu kapat`. Fiyat, skor gibi bilgiler dört saat sonra yeniden araştırılır.
+
 **Sesi gelmiyorsa:** `sesini duyamıyorum` yaz; GAMM sesini baştan kurup dener. **+ > Sorun gider > Sesi dene** de aynı işi yapar ve nedenini gösterir.
 
 **Sen GAMM'ı ara:** Telefondaki uygulamada **GAMM'ı ara**. Bilgisayar açık ve GAMM çalışıyor olmalı. Panel > GAMM > Beni ara > *Telefonumdan GAMM'ı arayabileyim* açıkken GAMM, PeerJS buluşma sunucusuna bağlı kalır; yalnızca eşleşmiş telefonun arayabilir.

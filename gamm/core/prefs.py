@@ -8,10 +8,10 @@ from .bus import Bus
 from .store import read_json, write_json
 
 CHOICES = {"core": ("kure", "kristal", "dugum", "kafes", "bulut"), "ring": ("yok", "halka", "dalga", "yorunge"),
-           "motion": ("sakin", "canli"), "stt": ("yerel", "groq"), "stickers": ("sor", "hayir")}
+           "motion": ("sakin", "canli"), "stt": ("yerel", "groq"), "stickers": ("sor", "hayir"), "voice": ("derin", "tok", "sakin", "net", "canli", "eski")}
 CORNERS = ("sol-ust", "sag-ust", "sol-alt", "sag-alt")
 CARDS = ("hava", "doviz", "haber", "saat", "sistem", "hatirlatma", "not", "metin")
-DEFAULT = {"core": "kure", "ring": "halka", "motion": "canli", "color": "#ff9d5c", "speak": True, "subtitle": True, "widget": True, "wake": False, "wake_phrase": "Uyan, işimiz var", "game": True, "background": True, "greet": True, "chatty": True, "login": False, "stt": "yerel", "stickers": "sor", "corners": {}}
+DEFAULT = {"core": "kure", "ring": "halka", "motion": "canli", "color": "#ff9d5c", "voice": "sakin", "speak": True, "subtitle": True, "widget": True, "wake": False, "wake_phrase": "Uyan, işimiz var", "game": True, "background": True, "greet": True, "chatty": True, "login": False, "stt": "yerel", "stickers": "sor", "corners": {}}
 
 
 class Prefs:

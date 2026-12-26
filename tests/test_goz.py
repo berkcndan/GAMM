@@ -242,3 +242,26 @@ async def test_calling_again_replaces_the_broken_call(hat):
     w._got("OFFER", offer(hat, "3" * 16))
     assert (await asyncio.wait_for(ring.get(), 6)).data["id"] == "3" * 16 and w.id == "3" * 16
     w.stop.set()
+
+
+async def test_voice_is_ready_before_the_first_word(make, monkeypatch):
+    app = await make()
+    order = []
+
+    async def tts():
+        order.append("konuşma")
+
+    async def stt():
+        order.append("dinleme")
+    app.tts.warm, app.stt.engines[0].warm = tts, stt
+    app.stt.engines[0].problem = lambda: None
+    await app._ready()
+    assert order == ["konuşma"]                                  # mikrofon hiç kullanılmadıysa büyük model yüklenmez
+    await app.commands["voice.warm"]({})
+    order.clear()
+    await app._ready()
+    assert order == ["konuşma", "dinleme"]
+    order.clear()
+    app.stt.pick = lambda: app.stt.engines[1]                    # Groq dinliyor
+    await app._ready()
+    assert order == ["konuşma"]

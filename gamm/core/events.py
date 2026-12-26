@@ -32,6 +32,7 @@ EVENTS: dict[str, Spec] = {
     "approval.unclear": Spec(("id", "text"), "Görüşmede verilen cevap anlaşılmadı, yeniden sorulacak"),
     "approval.closed": Spec(("id", "choice"), "Onay cevaplandı ya da süresi doldu"),
     # hafıza
+    "learn.changed": Spec(("q", "state"), "Öğrenme: araştırma başladı ya da bitti (state = ariyor | bitti)"),
     "memory.changed": Spec(("what",), "Profil, not veya arşiv değişti: what = profile | notes | archive"),
     "people.changed": Spec((), "Kişi kartları değişti"),
     # görünüm

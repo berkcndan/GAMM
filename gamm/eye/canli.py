@@ -249,7 +249,7 @@ def register(app) -> None:
             await set_city(sehir)
         d, tail = await live.need("hava")
         t = d["days"][0] if d["days"] else {}
-        return f"{live.city}: {d['temp']} derece, {d['sky']}, hissedilen {d['feels']}." + (f" Bugün {t['min']} ile {t['max']} arası, yağış ihtimali %{t['rain']}." if t else "") + tail
+        return f"{live.city}: {d['temp']} derece, {d['sky']}, hissedilen {d['feels']}." + (f" Bugün {t['min']} ile {t['max']} arası, yağış ihtimali %{t['rain']}." if t else "") + "".join(f" {n}: {x['sky']}, {x['min']}-{x['max']} derece, yağış %{x['rain']}." for n, x in zip(("Yarın", "Öbür gün"), d["days"][1:3])) + tail
 
     @safe
     async def rates() -> str:
@@ -268,8 +268,8 @@ def register(app) -> None:
         live.city = p["name"]
         live.save()
     app.tools.add(
-        Tool("hava_durumu", "Güncel hava durumu", weather, None, {"sehir": ("string", "Şehir; boşsa varsayılan")}, (),
-             ((r"hava (?:nasıl|durumu)[.!?]*", lambda m: {}), (r"(?!(?:peki|ya|e|acaba|bugün|yarın|şimdi|orada|orda|burada|dışarıda|sence|bu)\b)(.+?)(?:['’]\w+)? hava (?:nasıl|durumu)[.!?]*", lambda m: {"sehir": m[1]})), hint=r"\bhava|yagmur|sicaklik|semsiye"),
+        Tool("hava_durumu", "Hava, yağmur, kar ve sıcaklık: kullanıcının şehrinde şu an ve önümüzdeki günler. Hava sorularında bunu kullan", weather, None, {"sehir": ("string", "Şehir; boşsa varsayılan")}, (),
+             ((r"hava (?:nasıl|durumu)[.!?]*", lambda m: {}), (r"(?!(?:peki|ya|e|acaba|bugün|yarın|şimdi|orada|orda|burada|dışarıda|sence|bu)\b)(.+?)(?:['’]\w+)? hava (?:nasıl|durumu)[.!?]*", lambda m: {"sehir": m[1]})), hint=r"\bhava\b|\bhava(?:lar|si|yi)|yagmur|yagis|\bkar\b|sicaklik|semsiye|kac derece|firtina"),
         Tool("doviz_kuru", "TCMB dolar, euro ve sterlin kuru", rates, None, says=((r"(?:dolar|euro|döviz|kur)(?:lar)? (?:kaç|ne kadar|kuru|nasıl)(?: tl| lira)?[.!?]*", lambda m: {}),), hint=r"dolar|euro|doviz|\bkur|sterlin"),
         Tool("mansetler", "Günün manşetleri (birden çok kaynak)", news, None, says=((r"(?:gündemde ne var|manşetler|haberler|haberler ne)[.!?]*", lambda m: {}),), hint=r"haber|gundem|manset"))
 

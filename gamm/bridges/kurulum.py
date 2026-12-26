@@ -12,7 +12,8 @@ from ..core.store import write_json
 
 PARTS = {"ses": ("Türkçe konuşma ve dinleme", "yaklaşık 640 MB iner, 400 MB yer kaplar", ("stt/tokens.txt", "tts-erkek/tokens.txt|tts/tokens.txt")),
          "ses-buyuk": ("Daha iyi anlama (büyük model)", "yaklaşık 540 MB iner; kelime hatasını yarıya indirir, biraz daha yavaş", ()),
-         "ses-erkek": ("Erkek ses", "yaklaşık 20 MB iner; GAMM kalın erkek sesiyle konuşur", ("tts-erkek/tokens.txt",)),
+         "ses-dogal": ("Doğal ses", "yaklaşık 125 MB iner; daha insansı konuşur, 5 erkek sesten birini seçersin", ("tts-dogal/voice.bin",)),
+         "ses-erkek": ("Eski erkek ses", "yaklaşık 20 MB iner; GAMM kalın erkek sesiyle konuşur", ("tts-erkek/tokens.txt",)),
          "ocr": ("Ekrandan yazı okuma", "yaklaşık 60 MB iner", ("ocr/eng.traineddata.gz",)),
          "el": ("Kamerayla el takibi", "yaklaşık 20 MB iner", ("el/hand_landmarker.task",)),
          "nesne": ("Telefon kamerasında nesne tanıma", "yaklaşık 20 MB iner", ("nesne/nesne.tflite",))}
@@ -29,7 +30,7 @@ def register(app) -> None:
         big = m / "stt" / "encoder.onnx"
         ok = {"ses-buyuk": big.exists() and big.stat().st_size > 5e8}
         return {"parts": [{"id": k, "label": l, "about": a, "ready": ok[k] if k in ok else all(any((m / x).exists() for x in f.split("|")) for f in files)} for k, (l, a, files) in PARTS.items()],
-                "busy": job["part"], "tts": app.tts.problem() is None}
+                "busy": job["part"], "tts": app.tts.problem() is None, "natural": app.tts.natural()}
 
     async def run(part: str) -> None:
         env = {**os.environ, "GAMM_DATA": str(app.cfg.data.resolve()), "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1"}
@@ -70,15 +71,15 @@ def register(app) -> None:
         job["task"] = app.spawn(run(part))
 
     async def male() -> None:
-        """Erkek ses yoksa açılışta BİR kez sorar; onaysız hiçbir yere bağlanmaz."""
+        """Doğal ses yoksa açılışta BİR kez sorar; onaysız hiçbir yere bağlanmaz."""
         await asyncio.sleep(6)
-        asked = app.cfg.data / "erkek-ses.json"
-        if not os.environ.get("GAMM_ENV") or app.gate.lock or asked.exists() or (app.cfg.data / "models" / "tts-erkek" / "tokens.txt").exists():
+        asked = app.cfg.data / "dogal-ses.json"
+        if not os.environ.get("GAMM_ENV") or app.gate.lock or asked.exists() or app.tts.natural():
             return
-        ans = await app.approvals.ask("Erkek sesi indireyim mi?", "Kalın erkek sesi GitHub'dan bir kez iner (20 MB), sonra internetsiz çalışır. Hiçbir verin gitmez. Sonra da Panel > GAMM bölümünden kurabilirsin.", [("yes", "İndir"), ("deny", "Şimdi değil")])
+        ans = await app.approvals.ask("Daha doğal bir ses indireyim mi?", "Yeni ses GitHub'dan bir kez iner (125 MB), sonra internetsiz çalışır. Hiçbir verin gitmez. Beş erkek sesten birini Panel > GAMM > Ses bölümünden seçersin.", [("yes", "İndir"), ("deny", "Şimdi değil")])
         write_json(asked, {"cevap": ans.choice})
         if ans.choice == "yes" and not job["part"]:
-            await install({"part": "ses-erkek"})
+            await install({"part": "ses-dogal"})
 
     async def boot():
         app.spawn(male())

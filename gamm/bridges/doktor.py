@@ -142,7 +142,7 @@ def register(app) -> None:
         if not app.prefs.value["speak"]:
             await app.commands["prefs.set"]({"speak": True})
         if why := app.tts.problem():
-            raise ToolError(f"sesim çalışmıyor: {why}. Panel > GAMM > Erkek ses'i kur")
+            raise ToolError(f"sesim çalışmıyor: {why}. Panel > GAMM > Doğal ses'i kur")
         app.bus.publish("ui.command", {"name": "voice.reset"}, src="doktor")
         await asyncio.sleep(.3)
         return "Sesimi yeniledim. Şimdi duyuyor musunuz efendim? Duymuyorsanız Windows ses karıştırıcısında GAMM kısık ya da başka hoparlöre bağlı olabilir."

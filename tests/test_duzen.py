@@ -166,4 +166,4 @@ async def test_male_voice_is_asked_once(make, monkeypatch):
     for _ in range(2):
         await boot[0]()
         await real(.1)
-    assert [a["title"] for a in asked] == ["Erkek sesi indireyim mi?"]
+    assert [a["title"] for a in asked] == ["Daha doğal bir ses indireyim mi?"]

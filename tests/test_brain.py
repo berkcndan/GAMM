@@ -114,6 +114,7 @@ async def test_new_message_interrupts_old_and_partial_is_saved(make, net):
 
     async def endless(ctx, **kw):
         yield "yarım"
+        yield " kalacak uzun bir cevap, çünkü kullanıcı birazdan lafa girecek."
         await asyncio.sleep(60)
     real, app.brain.stream = app.brain.stream, endless
     tok = app.bus.open("chat.token")
@@ -122,4 +123,4 @@ async def test_new_message_interrupts_old_and_partial_is_saved(make, net):
     app.brain.stream = real
     await say(app, "boşver")
     m = app.archive.messages(app.assistant.session)
-    assert [(x["text"], x["status"]) for x in m[:3]] == [("uzun anlat", "ok"), ("yarım", "cancelled"), ("boşver", "ok")]
+    assert [(x["text"], x["status"]) for x in m[:3]] == [("uzun anlat", "ok"), ("yarım kalacak uzun bir cevap, çünkü kullanıcı birazdan lafa girecek.", "cancelled"), ("boşver", "ok")]

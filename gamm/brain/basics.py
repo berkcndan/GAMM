@@ -29,8 +29,8 @@ def register(app) -> None:
         profile.learn(found[0] if found else "fact", bilgi, source="told")
         return "Aklımda."
 
-    async def erase(cards: list, notes: list, talk: list) -> str:
-        lines = [c["text"] for c in cards] + [n["text"] for n in notes] + [f"{'Sen' if m['role'] == 'user' else 'GAMM'}: {m['text']}" for m in talk]
+    async def erase(cards: list, notes: list, talk: list, learnt: list = ()) -> str:
+        lines = [c["text"] for c in cards] + [f"{x['q']}: {x['text']}" for x in learnt] + [n["text"] for n in notes] + [f"{'Sen' if m['role'] == 'user' else 'GAMM'}: {m['text']}" for m in talk]
         more = f"\n… ve {len(lines) - 12} kayıt daha" if len(lines) > 12 else ""
         if not await perms.allow("memory.delete", "user", "Kalıcı olarak silinecek:\n" + "\n".join(f"• {t[:120]}" for t in lines[:12]) + more):
             return "Silmedim; silmem için ekrandaki onaya basman gerekiyor."
@@ -39,6 +39,8 @@ def register(app) -> None:
         for n in notes:
             archive.delete_note(n["id"])
         archive.delete_messages([m["id"] for m in talk])
+        if learnt:
+            app.learned.forget(lambda t: t in {f"{x['q']} {x['text']}" for x in learnt})
         bus.publish("memory.changed", {"what": "notes"}, src="memory")
         if talk:
             bus.publish("ui.command", {"name": "chat.reload", "session": app.assistant.session}, src="memory")
@@ -53,9 +55,10 @@ def register(app) -> None:
         notes = [n for n in archive.notes(1000) if match(n["text"])]
         now = archive.messages(app.assistant.session, 1) if app.assistant.session else []      # "… unut" cümlesinin kendisi
         talk = [{**h, "role": h["kind"]} for h in archive.search(ne, 60) if h["src"] == "message" and match(h["text"]) and h["id"] not in {m["id"] for m in now}]
-        if not cards and not notes and not talk:
+        learnt = [x for x in app.learned.items if match(f"{x['q']} {x['text']}")] if getattr(app, "learned", None) else []
+        if not cards and not notes and not talk and not learnt:
             return "Bununla ilgili bir kayıt bulamadım; aklımda böyle bir şey yok."
-        return await erase(cards, notes, talk)
+        return await erase(cards, notes, talk, learnt)
 
     async def forget_last() -> str:
         """Düz "unut": bir önceki sözün, cevabı ve ondan öğrenilenler."""

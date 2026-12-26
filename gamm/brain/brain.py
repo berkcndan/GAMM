@@ -266,11 +266,15 @@ class Brain:
                            tools=len(ctx.tools), error=err)
         raise NoRoute(trace)
 
-    async def _read(self, p: Provider, req, classes, ticket, use: dict) -> AsyncIterator[str | ToolCall]:
-        reader, think, loop = p.reader(), ThinkFilter(), asyncio.get_running_loop()
+    async def read_with(self, p: Provider, req, reader, ticket, wait: float) -> str:
+        """Özel okuyucuyla tek istek (web araştırması)."""
+        return "".join([x async for x in self._read(p, req, {"chat"}, ticket, {}, reader, wait) if isinstance(x, str)])
+
+    async def _read(self, p: Provider, req, classes, ticket, use: dict, reader=None, wait: float | None = None) -> AsyncIterator[str | ToolCall]:
+        reader, wait, think, loop = reader or p.reader(), wait or p.first_token, ThinkFilter(), asyncio.get_running_loop()
         try:
-            async with asyncio.timeout_at(loop.time() + p.first_token) as guard:
-                async with self.egress.open(req, classes, timeout=max(p.first_token, 30), ticket=ticket) as r:
+            async with asyncio.timeout_at(loop.time() + wait) as guard:
+                async with self.egress.open(req, classes, timeout=max(wait, 30), ticket=ticket) as r:
                     if r.status_code != 200:
                         raise http_error(r.status_code, r.headers, (await r.aread()).decode("utf-8", "replace"))
                     alive = False
@@ -282,7 +286,7 @@ class Brain:
                         for item in items:
                             if not alive:
                                 alive = True
-                                guard.reschedule(loop.time() + THINKING)
+                                guard.reschedule(loop.time() + max(wait, THINKING))
                             if isinstance(item, str):
                                 item = think.feed(item)
                             if item:

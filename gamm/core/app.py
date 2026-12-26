@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from typing import Any, Awaitable, Callable
 
 import httpx
@@ -58,7 +59,7 @@ class App:
         self.stops: list[Callable[[], Awaitable[None]]] = []
         self.hellos: dict[str, Callable[[], Any]] = {}
         basics.register(self)
-        self.tts = LocalTts(cfg)
+        self.tts = LocalTts(cfg, lambda: self.prefs.value["voice"])
         self.wake = Wake(self.prefs, self.bus)
         self.stt = Stt(cfg, LocalWhisper(cfg), GroqWhisper(cfg, self.gate, self.egress, self.approvals, self.assistant.recent_for), first=lambda: self.prefs.value["stt"])
         self.keeper = Keeper(self.archive, self.profile, self.brain.local_text)
@@ -89,6 +90,7 @@ class App:
         await self.brain.probe(force=True)
         self.spawn(self.keeper.run())
         self.spawn(self._watch())
+        self.spawn(self._ready())
         for fn in self.starts:
             try:
                 await fn()
@@ -110,6 +112,21 @@ class App:
         await self.egress.aclose()
         self.archive.close()
         self.telemetry.close()
+
+    async def _ready(self) -> None:
+        """Açılışta arkada, sırayla: önce konuşma sesi, mikrofon son günlerde kullanıldıysa dinleme modeli."""
+        await asyncio.sleep(.5)
+        mic = self.cfg.data / "mikrofon"
+        try:
+            await self.tts.warm()
+            if self.wake.on or (mic.exists() and time.time() - mic.stat().st_mtime < 7 * 86400):
+                await self._listen_ready()
+        except Exception as e:                                   # hazırlık başarısızsa ilk kullanımda yeniden denenir
+            log.warning("ses hazırlanamadı: %r", e)
+
+    async def _listen_ready(self) -> None:
+        if self.wake.on or self.stt.pick() is self.stt.engines[0]:      # Groq seçiliyse büyük model boşuna yüklenmez
+            await self.stt.engines[0].warm()
 
     async def _watch(self) -> None:
         last = None
@@ -251,10 +268,12 @@ class App:
         self.gate.ask_again(str(d["dest"]))
 
     async def cmd_voice__say(self, d):
-        return await self.tts.say(str(d["text"]), float(d.get("speed", 1)))
+        return await self.tts.say(str(d["text"]), float(d.get("speed", 1)), str(d.get("voice") or ""))
 
     async def cmd_voice__warm(self, d):
-        await self.stt.engines[0].warm()
+        (self.cfg.data / "mikrofon").touch()
+        await self.tts.warm()
+        await self._listen_ready()
 
     async def cmd_permission__set(self, d):
         return self.perms.set(str(d["action"]), str(d["level"]))

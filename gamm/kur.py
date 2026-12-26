@@ -30,6 +30,10 @@ _VOICE = "vits-piper-tr_TR-fahrettin-medium-int8"      # erkek sesi (ortanca 104
 TTS = (SHERPA + f"tts-models/{_VOICE}.tar.bz2", "9897e4da7f26be2bd03dc920d9c698634060832cbdb18b7d2908728db1465089", "tts-erkek",
        {f"{_VOICE}/tr_TR-fahrettin-medium.onnx": "voice.onnx", f"{_VOICE}/tokens.txt": "tokens.txt",
         f"{_VOICE}/MODEL_CARD": "MODEL_CARD", f"{_VOICE}/espeak-ng-data/": "espeak-ng-data/"})
+_ST = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"             # 31 dilli doğal ses, MIT
+NATURAL = (SHERPA + f"tts-models/{_ST}.tar.bz2", "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427", "tts-dogal",
+           {**{f"{_ST}/{n}.int8.onnx": f"{n}.onnx" for n in ("duration_predictor", "text_encoder", "vector_estimator", "vocoder")},
+            **{f"{_ST}/{n}": n for n in ("tts.json", "unicode_indexer.bin", "voice.bin", "LICENSE")}})
 _CORE = "package/tesseract-core-"
 # (adres, sha256, hedef klasör, {arşivdeki ad: diskteki ad}); arşiv değilse son alan dosya adıdır
 PARTS: dict[str, list[tuple]] = {
@@ -37,6 +41,7 @@ PARTS: dict[str, list[tuple]] = {
     "ses-hizli": [_whisper("base", "911b2083efd7c0dca2ac3b358b75222660dc09fb716d64fbfc417ba6c99ff3de"), TTS],
     "ses-buyuk": [_whisper("turbo", "b11acbbcd660b44a8e0df33724feb5aaa709cf65668f2823d59f656312544f22"), TTS],
     "ses-erkek": [TTS],
+    "ses-dogal": [NATURAL],
     "el": [
         (NPM + "@mediapipe/tasks-vision/-/tasks-vision-0.10.35.tgz", "84597a25e13d123b5f4cbe768bb72e97a2c28c7a465f0ace287d8cbe5246bff0", "el",
          {"package/vision_bundle.mjs": "vision_bundle.mjs", "package/wasm/vision_wasm_module_internal.js": "vision_wasm_module_internal.js",

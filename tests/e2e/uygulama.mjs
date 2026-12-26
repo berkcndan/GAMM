@@ -15,7 +15,7 @@ const seen = [], up = process.env.HTTPS_PROXY && new URL(process.env.HTTPS_PROXY
   s.on('connect', () => { if (up) s.write(`CONNECT ${q.url} HTTP/1.1\r\nHost: ${q.url}\r\n${up.username ? `Proxy-Authorization: Basic ${Buffer.from(`${decodeURIComponent(up.username)}:${decodeURIComponent(up.password)}`).toString('base64')}\r\n` : ''}\r\n`); else c.write('HTTP/1.1 200 OK\r\n\r\n'); if (head.length) s.write(head); s.pipe(c); c.pipe(s); }); s.on('error', () => c.destroy()); c.on('error', () => s.destroy()); }).listen(11996, '127.0.0.1');
 const PX = 'http://127.0.0.1:11996', env = { ...process.env, HTTPS_PROXY: PX, HTTP_PROXY: PX, https_proxy: PX, http_proxy: PX, ALL_PROXY: PX, all_proxy: PX, NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', GAMM_KOD: ROOT, GAMM_PYTHON: process.env.PYTHON || 'python3', GAMM_KULLANICI: home, OLLAMA_HOST: `127.0.0.1:${OLL}`, GROQ_API_KEY: '', GEMINI_API_KEY: '' };
 let code = 0; const ok = (n, x = '') => console.log('  ✓', n, x), t0 = Date.now();
-fs.mkdirSync(path.join(home, 'veri'), { recursive: true }); fs.writeFileSync(path.join(home, 'veri', 'erkek-ses.json'), '{}');
+fs.mkdirSync(path.join(home, 'veri'), { recursive: true }); fs.writeFileSync(path.join(home, 'veri', 'dogal-ses.json'), '{}');
 const args = [path.join(ROOT, 'masaustu'), '--no-sandbox', '--enable-unsafe-swiftshader'], ap = await _electron.launch({ executablePath: process.env.ELECTRON, args, env });
 try {
   const w = await ap.firstWindow(); w.setDefaultTimeout(12000); const errors = []; w.on('pageerror', (e) => errors.push(e.message)); const shot = (p, n) => shots && p.screenshot({ path: path.join(shots, n + '.png') });

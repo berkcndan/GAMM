@@ -64,7 +64,7 @@ class WebCall:
         if not self.app.reminders.call["topic"]:
             return "telefon bildirimi kapalı"
         if self.app.tts.problem():
-            return "önce Erkek ses'i kur (Panel > GAMM)"
+            return "önce Doğal ses'i kur (Panel > GAMM)"
         if not self.app.stt.pick():
             return "önce Türkçe konuşma ve dinlemeyi kur ya da Seni anlama'yı Groq yap"
         return None if ALL <= self.app.gate.granted("webtel") and {"query"} <= self.app.gate.granted("ntfy") else "telefon izni verilmemiş"

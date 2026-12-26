@@ -131,6 +131,7 @@ net.on('state.changed', (d) => { core = d.state; paint(); if (d.state === 'alert
 const setWake = (w) => { wake = w; voice.asleep = !w.awake; if (orb) orb.game = w.game; document.body.classList.toggle('oyunda', w.game); paint(); };
 net.on('wake.changed', setWake);
 net.on('voice.error', (d) => toast(d.message));
+net.on('learn.changed', (d) => { if (d.state === 'ariyor') ctx.demoState('scanning', 50000); else { clearTimeout(ctx.demoT); demo = null; paint(); } });
 net.on('agent.report', (d) => { if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification(d.title, { body: d.text, silent: true }); });
 net.on('settings.changed', (d) => { if (d.what === 'mode') panels.refreshGamm(); });
 net.on('bridge.message', (d) => { const t = `${d.who} sana yazdı (${d.where})`; toast(t); if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification('GAMM', { body: t, silent: true }); });
@@ -180,7 +181,7 @@ ctx.hasVoice = () => !!tts.core.ready || !!tts.voice;
 net.on('hello', (d) => {
   if (d.wake) setWake(d.wake);
   if (d.update) panels.setUpdate(d.update);
-  ctx.mode = d.mode; ctx.choices = d.choices; tts.core.ready = !!d.tts; ctx.persona = d.persona; locked = d.privacy.lock; approvals = d.approvals;
+  ctx.mode = d.mode; ctx.choices = d.choices; tts.core.ready = !!d.tts; if (d.tts) tts.core.hazirla(); ctx.persona = d.persona; locked = d.privacy.lock; approvals = d.approvals;
   $('approval').dataset.id = ''; ctx.applyPrefs(d.prefs); kose.set(d.prefs.corners); ctx.applyPersona(); ctx.applyBrain(d.brain); ctx.loadChat(d.session, d.messages); drawApproval(); paint();
 });
 net.on('offline', () => { approvals = []; drawApproval(); live = null; chip(); paint(); });

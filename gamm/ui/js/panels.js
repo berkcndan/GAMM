@@ -52,7 +52,9 @@ async function setup() {
     return el('div.item', {}, el('div', {}, p.label, el('small', { className: p.ready ? 'good' : err ? 'bad' : '', id: `kur-${p.id}` }, run ? run.text : err || (p.ready ? 'Kurulu' : p.about)), run ? el('div.meter', {}, el('i', { id: `kurm-${p.id}`, style: `width:${run.percent || 0}%` })) : ''),
       run ? el('button.btn.sm', { onclick: () => act(call('setup.cancel')) }, 'Durdur') : p.ready ? '' : el('button.btn.sm', { disabled: !!d.busy, onclick: () => act(call('setup.install', { part: p.id }).then(() => show('gamm'))) }, 'Kur'));
   };
-  return [el('h3', {}, 'Yerel özellikler'), el('p', {}, 'Bir kez iner, sonra internetsiz çalışır. İnerken hiçbir verin gitmez.'), ...d.parts.map(row)];
+  const V = { derin: 'Derin', tok: 'Tok', sakin: 'Sakin', net: 'Net', canli: 'Canlı', eski: 'Eski ses' }, dinle = (v) => { ctx.tts.stop(); ctx.tts.core.load('İyi akşamlar efendim. Bütün sistemler hazır, sizi dinliyorum.', ctx.tts.rate, v).then((b) => ctx.tts.core.play(b, 0, () => {}), (e) => toast(e.message)); };
+  const ses = d.natural ? [el('h3', {}, 'GAMM’ın sesi'), seg(Object.entries(V), ctx.prefs.voice, (voice) => act(call('prefs.set', { voice }).then((n) => { ctx.applyPrefs(n); dinle(voice === 'eski' ? '' : voice); show('gamm'); }))), el('p', { style: 'margin-top:6px' }, 'Dokununca seçilir ve bir cümle söyler.')] : [];
+  return [...ses, el('h3', {}, 'Yerel özellikler'), el('p', {}, 'Bir kez iner, sonra internetsiz çalışır. İnerken hiçbir verin gitmez.'), ...d.parts.map(row)];
 }
 
 let upd = null; const UPD = { iniyor: 'İniyor…', deneniyor: 'Yeni sürüm sınanıyor…', yeniden: 'Yeniden başlıyor…' };
@@ -81,7 +83,7 @@ const TABS = {
     return [box, el('details', { style: 'margin:12px 0' }, el('summary', {}, 'Başka cihazda sürdür'), el('p', { style: 'margin-top:8px' }, 'Açık sohbet parolanla şifrelenmiş tek bir dosya olur. Diğer bilgisayardaki GAMM’da aynı parolayla aç.'), pw, el('div.row', { style: 'margin-top:8px' }, btn('Dosyayı oluştur', () => act((async () => { const b = await seal(await call('session.export'), pw.value), a = el('a', { href: URL.createObjectURL(b), download: `sohbet-${new Date().toISOString().slice(0, 10)}.gamm` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); })()), '.sm.main'), btn('Dosya aç', () => file.click(), '.sm'), file)), list];
   },
   async hafiza() {
-    const m = await call('memory.view'), text = el('input.field', { placeholder: 'Yeni bilgi' });
+    const [m, g] = await Promise.all([call('memory.view'), call('learned.view')]), text = el('input.field', { placeholder: 'Yeni bilgi' });
     const kind = el('select.field.narrow', { 'aria-label': 'Tür' }, [['fact', 'Bilgi'], ['preference', 'Tercih'], ['dislike', 'Sevmediğim'], ['style', 'İletişim tarzı'], ['project', 'Proje'], ['note', 'Not'], ['decision', 'Karar']].map(([v, l]) => el('option', { value: v }, l)));
     const add = el('form.row', { onsubmit: (e) => { e.preventDefault(); text.blur(); act(call('memory.add', { kind: kind.value, text: text.value }).then(() => show('hafiza'))); } }, kind, text, el('button.btn', {}, 'Ekle'));
     return [add, el('h3', {}, m.name ? `${m.name} hakkında` : 'Senin hakkında'),
@@ -89,6 +91,9 @@ const TABS = {
       ...m.cards.map((c) => el(`div.item${c.status === 'active' ? '' : '.faded'}`, {}, el('div', {}, c.text, el('small', {}, `${c.label}${c.source === 'inferred' ? ' · sohbetten çıkarıldı' : ''}${c.pinned ? ' · sabit' : c.status === 'faded' ? ' · solgun' : ''}`), el('div.meter', { title: `Güç %${Math.round(c.power * 100)}` }, el('i', { style: `width:${c.power * 100}%` }))),
         el('button.btn.sm', { onclick: () => act(call('memory.pin', { id: c.id, on: !c.pinned })) }, c.pinned ? 'Çöz' : 'Sabitle'),
         el('button.btn.sm', { onclick: () => act(call('memory.delete', { id: c.id, label: c.text })) }, 'Sil'))),
+      el('h3', {}, 'Öğrendiklerim'), el('div.check', {}, el('input', { type: 'checkbox', id: 'ogren', checked: g.on, onchange: (e) => act(call('learned.set', { on: e.target.checked }).then(() => show('hafiza'))) }), el('label', { htmlFor: 'ogren' }, 'Öğrenme modu: araştırdığını aklında tutsun')),
+      g.items.length ? '' : el('p', {}, 'Bilmediği bir şey sorulunca araştırır ve burada biriktirir. “Şunu araştır: …” ya da “Şunu bil: …” diyebilirsin.'),
+      ...g.items.map((x) => el(`div.item${x.fresh ? '' : '.faded'}`, {}, el('details', { style: 'flex:1;min-width:0' }, el('summary', {}, x.q), el('p', { style: 'margin:6px 0' }, x.text), el('small', {}, `${x.by === 'sen' ? 'Sen öğrettin' : x.sources.map((s) => s.site).join(', ') || 'İnternetten'} · ${day(x.ts)}${x.fresh ? '' : ' · eskidi, sorarsan yeniden araştırır'}`)), el('button.btn.sm', { onclick: () => act(call('learned.drop', { id: x.id }).then(() => show('hafiza'))) }, 'Sil'))),
       el('h3', {}, 'Notlar ve kararlar'), m.notes.length ? '' : el('p', {}, '“not al: …” ya da “karar: …” yaz.'),
       ...m.notes.map((n) => el('div.item', {}, el('div', {}, n.text, el('small', {}, `${{ note: 'Not', decision: 'Karar', faded: 'Profilden süzüldü' }[n.kind]} · ${day(n.ts)}`)),
         el('button.btn.sm', { onclick: () => act(call('memory.delete', { what: 'note', id: n.id, label: n.text })) }, 'Sil')))];

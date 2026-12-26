@@ -7,6 +7,8 @@ export function sentences(buf, flush = false) {
   if (flush && buf.trim()) { out.push(buf.trim()); buf = ''; }
   return [out.filter(Boolean), buf];
 }
+/** Cevabın ilk cümlesi uzunsa virgülden bölünür: ilk söz beklemeden duyulur, gerisi o sırada hazırlanır. */
+export function ilk(s) { if (s.length < 75) return [s]; const m = /^(.{22,75}?[,;:])\s+(?=\S.{8,})/.exec(s); return m ? [m[1], s.slice(m[0].length)] : [s]; }
 export const speakable = (s) => s.replace(/```[\s\S]*?```/g, ' ').replace(/https?:\/\/\S+/g, 'bağlantı').replace(/[*_`#>|]/g, '').replace(/^\s*[-•]\s*/, '').trim();
 
 /** Gelen ses gerçekten bu cümle mi? Sessiz, kesik ya da başka kimlikten gelen ses çalınmaz. */
@@ -19,8 +21,8 @@ export function plausible(buf, text, want) {
 /** Çekirdekten gelen ses WebAudio ile çalınır: tarayıcının yankı engelleyicisi böylece işe yarar. */
 export class CoreVoice {
   constructor(call) { this.call = call; this.ready = false; globalThis.navigator?.mediaDevices?.addEventListener?.('devicechange', () => { this.eski = true; }); }
-  async load(text, speed) {
-    const { rate, pcm, voice } = await this.call('voice.say', { text, speed });
+  async load(text, speed, ses = '') {
+    const { rate, pcm, voice } = await this.call('voice.say', { text, speed, ...(ses ? { voice: ses } : {}) });
     this.ctx ??= new AudioContext(); if (this.eski && !this.playing) { this.eski = false; this.renew(); }      // kulaklık takıldı/çıktı: eski çıkışa bağlı kalma
     const raw = atob(pcm), n = raw.length >> 1, buf = this.ctx.createBuffer(1, Math.max(1, n), rate), ch = buf.getChannelData(0);
     for (let i = 0; i < n; i++) { const v = raw.charCodeAt(2 * i) | (raw.charCodeAt(2 * i + 1) << 8); ch[i] = (v > 32767 ? v - 65536 : v) / 32768; }
@@ -30,6 +32,8 @@ export class CoreVoice {
   sound() { if (!this.meter) return [0, 0, 0]; this.meter.getByteFrequencyData(this.bins); return bands(this.bins, this.ctx.sampleRate); }
   /** Telefon hattına giden ses yolu. */
   line() { this.ctx ??= new AudioContext(); return this.ctx.createMediaStreamDestination(); }
+  /** Ses çıkışını önden açar; ilk cümle beklemesin. */
+  hazirla() { this.ctx ??= new AudioContext(); this.ctx.resume(); }
   /** Ses motorunu baştan kurar. Telefondaysak hattın ucu da yenilenir (onLine). */
   renew() { const old = this.ctx, tel = !!this.out; this.ctx = new AudioContext(); this.meter = null; this.yeni = (this.yeni || 0) + 1; if (tel) { this.out = this.line(); this.onLine?.(this.out); } old?.close?.().catch?.(() => {}); }
   route(node) { this.out = node; if (this.meter) { this.meter.disconnect(); this.meter.connect(node || this.ctx.destination); } }
@@ -59,7 +63,7 @@ export class Tts {
   flush() { const [s] = sentences(this.buf, true); this.buf = ''; if (this.able || this.lock) this._add(s); }
   say(text) { this.feed(text); this.flush(); }
   _add(s) {
-    const add = s.map(speakable).filter(Boolean); if (!add.length) return;
+    let add = s.map(speakable).filter(Boolean); if (!add.length) return; if (!this.lock) add = [...ilk(add[0]), ...add.slice(1)];
     // Kimlik kilidi: ses, hız ve motor cevabın ilk cümlesinde seçilir, cevap bitene dek değişmez.
     this.lock ??= { core: !!this.core?.ready, voice: this.core?.ready ? null : this.voice, rate: this.rate, id: null };
     this.q.push(...add.map((text) => ({ text, at: 0, pitch: this.pitch }))); this._next(); this._ahead();

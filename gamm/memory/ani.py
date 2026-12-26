@@ -109,8 +109,8 @@ def register(app) -> None:
         Tool("bag_sor", "Bir kişinin kullanıcıya yakınlığı, uyumu, ilgi ya da baskı işaretleri", ask, None, {**who, "soru": ("string", "sevgi, baski, uyum ya da yakinlik")}, ("kisi", "soru"),
              (say(r"beni (?:seviyor|gerçekten seviyor|önemsiyor) mu", "sevgi"), say(r"(?:beni )?(?:manipüle ediyor|manipüle etmeye çalışıyor|kandırıyor|yönlendiriyor) mu", "baski"),
               say(r"(?:ile|la|le) (?:uyumlu muyuz|uyumumuz (?:nasıl|kaç|ne)|anlaşabilir miyiz)", "uyum"), say(r"(?:bana|benimle) ne kadar yakın", "yakinlik"), say(r"benim için nasıl (?:biri|birisi)", "yakinlik")),
-             hint=r"seviyor|manipul|uyum|yakin|onems", yields=y),
-        Tool("en_yakinlar", "Kullanıcıya en yakın görünen kişileri sıralar", top, None, says=((r"(?:bana )?en yakın(?:ım|larım| olan(?:lar)?)? kim(?:ler)?[.!?]*", lambda m: {}),), hint=r"en yakin", yields=y),
+             hint=r"seviyor|manipul|uyum|yakinlik|(?:bana|benimle|kim).{0,20}yakin|onems", yields=y),
+        Tool("en_yakinlar", "Kullanıcıya en yakın görünen kişileri sıralar", top, None, says=((r"(?:bana )?en yakın(?:ım|larım| olan(?:lar)?)? kim(?:ler)?[.!?]*", lambda m: {}),), hint=r"en yakin(?:im|lar| kim| arkadas| dost| olan)|kim.{0,20}en yakin", yields=y),
         Tool("ani_ekle", "Bir kişinin dalına kullanıcının anlattığı anıyı asar", remember, "note.write", {**who, "ani": ("string", "Kısa anı")}, ("kisi", "ani"),
              ((r"(.+?)(?:['’]?n?[ıiuü]n) dalına (?:şunu )?(?:ekle|as|yaz)\s*[:,]\s*(.+)", lambda m: {"kisi": m[1], "ani": m[2]}),), hint=r"\bani\b|dalina"))
     order = {"bag_sor": 0, "ani_odasi": 0}                       # "Ece benim için nasıl biri", genel "nasıl biri" kalıbından önce denenir

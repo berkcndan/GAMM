@@ -59,6 +59,7 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `approval.request` | title, detail, options, timeout | Karar bekleniyor |
 | `approval.unclear` | id, text | Görüşmede verilen cevap anlaşılmadı, yeniden sorulur |
 | `approval.closed` | id, choice | Karar verildi ya da süre doldu (= hayır) |
+| `learn.changed` | q, state | Bir konu araştırılıyor ya da bitti |
 | `memory.changed` | what | profile, notes ya da archive |
 | `people.changed` | | Kişi kartları değişti |
 | `live.changed` | | Hava, kur ya da manşet güncellendi |

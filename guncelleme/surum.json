@@ -1,11 +1,12 @@
 {
- "surum": "2.18.2",
+ "surum": "2.19.0",
  "taban": 2,
- "sha256": "eaf458f0cec4859d6e2351e845ec322d47f091bf7039fc496e4e4de4d0736e3e",
- "boyut": 4885029,
+ "sha256": "aa768d93f942b1846ada2ec94df265450ce239a729a30fefe2fcc2302b962304",
+ "boyut": 4900071,
  "notlar": [
-  "GAMM'ın sesi bir hatadan sonra kalıcı kapanmıyor, donan ses çıkışı kendiliğinden yenileniyor",
-  "“Sesini duyamıyorum” de: sesini baştan kurup dener. Sorun gider'e “Sesi dene” eklendi",
-  "Yarıda kalan telefon görüşmesinden sonra hemen yeniden arayabilirsin"
+  "GAMM artık “bilmiyorum” deyip geçmiyor: araştırıyor, öğreniyor, sonra hatırlıyor (Panel > Hafıza > Öğrendiklerim)",
+  "Maç, fiyat, haber gibi güncel sorularda önce araştırır, uydurmaz",
+  "Beş yeni doğal erkek ses: Panel > GAMM > GAMM'ın sesi",
+  "Açılışta ses hazırlanıyor, ilk söz beklemiyor"
  ]
 }
