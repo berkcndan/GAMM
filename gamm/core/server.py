@@ -11,8 +11,8 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import PlainTextResponse
-from fastapi.staticfiles import StaticFiles
 
+from .dosya import Files
 from .app import App
 
 log = logging.getLogger("gamm.server")
@@ -124,6 +124,6 @@ def create(gamm: App) -> FastAPI:
 
     models = gamm.cfg.data / "models"                   # el takibi ve OCR dosyaları: yalnızca bu bilgisayardan
     models.mkdir(parents=True, exist_ok=True)
-    api.mount("/varlik", StaticFiles(directory=models))
-    api.mount("/", StaticFiles(directory=UI, html=True))
+    api.mount("/varlik", Files(models))
+    api.mount("/", Files(UI, html=True))
     return api

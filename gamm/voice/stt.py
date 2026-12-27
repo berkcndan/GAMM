@@ -10,12 +10,12 @@ import re
 import time
 import uuid
 import wave
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
 import httpx
 
+from ..core import isci
 from ..core.approvals import Approvals
 from ..core.config import Config
 from ..core.egress import Egress, Request
@@ -63,7 +63,7 @@ class LocalWhisper:
     def __init__(self, cfg: Config):
         self.cfg, self._model, self._from = cfg, None, None
         # Tek işçi: iptal edilen döküm işlemciyi bırakmaz; üst üste binerse bütün bilgisayar kilitlenir.
-        self._pool = ThreadPoolExecutor(1, thread_name_prefix="dokum")
+        self._pool = isci.pool(1, "dokum")
         self.running, self.cost, self.told, self.used = 0, 0.0, False, 0.0
 
     @property
@@ -132,7 +132,7 @@ class LocalWhisper:
         """Takılan dökümün işçisini bırakır; sonraki söz yeni işçiyle çözülür."""
         if self.running:
             self._pool.shutdown(wait=False, cancel_futures=True)
-            self._pool, self.running, self._model = ThreadPoolExecutor(1, thread_name_prefix="dokum"), 0, None
+            self._pool, self.running, self._model = isci.pool(1, "dokum", 5), 0, None
 
     def heavy(self) -> str | None:
         """Model bu bilgisayara ağırsa bir kez uyarır."""

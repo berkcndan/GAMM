@@ -56,6 +56,7 @@ class App:
         self.brain.meter = lambda **k: self.telemetry.add(profile=self.assistant.mode_name, **k)
         # eklentilerin bağlandığı uçlar (gamm/eklenti.py)
         self.checks: list[tuple[str, str, Callable[[], str | None]]] = []
+        self.workers = None                                      # açılışta hazırlanan işçiler (core/isci.py)
         self.starts: list[Callable[[], Awaitable[None]]] = []
         self.stops: list[Callable[[], Awaitable[None]]] = []
         self.hellos: dict[str, Callable[[], Any]] = {}
@@ -88,6 +89,8 @@ class App:
 
     async def start(self) -> None:
         self.bus.bind(asyncio.get_running_loop())
+        if self.workers:                                         # her şeyden önce: döngü kendi işçisini başlatmasın
+            asyncio.get_running_loop().set_default_executor(self.workers)
         await self.brain.probe(force=True)
         self.spawn(self.keeper.run())
         self.spawn(self._watch())

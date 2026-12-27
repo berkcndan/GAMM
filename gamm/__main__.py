@@ -11,7 +11,7 @@ import webbrowser
 
 import uvicorn
 
-from .core import dinle
+from .core import dinle, isci
 from .core.app import App
 from .core.config import Config
 from .core.kabuk import Shell
@@ -85,8 +85,11 @@ def main() -> None:
                 webbrowser.open(url)
             sys.exit(1)
     dinle.install()
+    isci.preload()
+    workers = isci.pool(isci.COUNT, "is")
     app = App(cfg)
     attach(app)
+    app.workers = workers
     server = uvicorn.Server(uvicorn.Config(create(app), host="127.0.0.1", port=cfg.port, log_level="warning",
                                            ws_max_size=48 << 20))
     if a.uygulama:

@@ -6,7 +6,6 @@ import logging
 import os
 import platform
 import asyncio
-import faulthandler
 import shutil
 import sqlite3
 import sys
@@ -95,13 +94,14 @@ def register(app) -> None:
                 rows = traceback.extract_stack(f)[-6:]
                 last["at"] = " < ".join(f"{os.path.basename(r.filename)}:{r.lineno} {r.name}" for r in reversed(rows))
                 log.warning("çekirdek 5 saniyedir cevap vermiyor: %s", last["at"])
+                for i, g in list(sys._current_frames().items()):      # bekleten başka bir iş parçacığı olabilir
+                    top = [f"{os.path.basename(r.filename)}:{r.lineno} {r.name}" for r in reversed(traceback.extract_stack(g)[-4:])]
+                    if i not in (main, threading.get_ident()) and not top[0].endswith((" _worker", " wait")):
+                        log.warning("  o sırada çalışan: %s", " < ".join(top))
 
     async def beat() -> None:                                    # çekirdek ne zaman, ne yaparken cevap veremedi?
         while True:
             last["t"] = time.monotonic()
-            if app.egress.shell and last["t"] - last.get("kur", 0) > 1:      # Python tümden kilitlense bile C tarafı satırı stderr'e yazar
-                last["kur"] = last["t"]
-                faulthandler.dump_traceback_later(8, file=sys.stderr)
             t = time.perf_counter()
             await asyncio.sleep(.25)
             if (gap := (time.perf_counter() - t - .25) * 1000) > 1500:
@@ -121,8 +121,6 @@ def register(app) -> None:
 
     async def halt():
         last["stop"] = True
-        if app.egress.shell:
-            faulthandler.cancel_dump_traceback_later()
     app.stops.append(halt)
 
     async def lag(d):

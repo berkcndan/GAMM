@@ -9,9 +9,9 @@ import base64
 import importlib.util
 import os
 import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from ..core import isci
 from ..core.config import Config
 from .tasarruf import room_for
 
@@ -28,7 +28,7 @@ class LocalTts:
         self.chosen = chosen                                     # tercih: VOICES'tan biri ya da "eski"
         self.cfg, self._model, self._from, self._lock = cfg, None, None, asyncio.Lock()
         self.used = 0.0
-        self._pool = ThreadPoolExecutor(1, thread_name_prefix="okuma")      # kendi işçisi: başka işler takılsa da konuşur
+        self._pool = isci.pool(1, "okuma")      # kendi işçisi: başka işler takılsa da konuşur
 
     @property
     def path(self) -> Path:
@@ -78,5 +78,5 @@ class LocalTts:
             try:
                 return await asyncio.wait_for(asyncio.get_running_loop().run_in_executor(self._pool, self._run, text[:600], max(.6, min(1.6, speed)), *([voice] if voice else [])), FIRST if self._model is None else LONG)
             except asyncio.TimeoutError:
-                self._pool, self._model = ThreadPoolExecutor(1, thread_name_prefix="okuma"), None
+                self._pool, self._model = isci.pool(1, "okuma", 5), None
                 raise ValueError("Ses takıldı, yeniden kuruyorum.") from None
