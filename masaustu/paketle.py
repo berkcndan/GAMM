@@ -59,7 +59,7 @@ def check_deps(site: Path) -> None:
         raise SystemExit("Eksik ya da uyumsuz bağımlılık:\n" + "\n".join(bad))
 
 
-APP_FILES = ("package.json", "onyukle.js", "main.js", "secici-onyukleme.js", "secici.html", "secici.js", "acilis.html", "gamm.ico", "gamm.png")
+APP_FILES = ("package.json", "onyukle.js", "main.js", "nobet.js", "secici-onyukleme.js", "secici.html", "secici.js", "acilis.html", "gamm.ico", "gamm.png")
 
 
 def update(out: Path, notes: list[str]) -> None:
@@ -113,7 +113,7 @@ def main(cache: Path, out: Path) -> None:
     shutil.copytree(ROOT, code, ignore=lambda d, names: [n for n in names if (n in SKIP and not (n == "data" and Path(d).name == "ui")) or n.endswith((".pyc", ".bat", ".sh", ".egg-info"))])
     shell = app / "resources" / "app"
     shell.mkdir()
-    for f in ("package.json", "onyukle.js", "main.js", "secici-onyukleme.js", "secici.html", "secici.js", "acilis.html", "gamm.ico", "gamm.png"):
+    for f in ("package.json", "onyukle.js", "main.js", "nobet.js", "secici-onyukleme.js", "secici.html", "secici.js", "acilis.html", "gamm.ico", "gamm.png"):
         shutil.copy2(HERE / f, shell / f)
     # GAMM.exe: simge ve ad
     tool = cache / "resedit"

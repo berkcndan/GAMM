@@ -1,10 +1,11 @@
 {
- "surum": "2.20.3",
+ "surum": "2.20.4",
  "taban": 2,
- "sha256": "dd8095c3fe9efef5c3ac106065554377b93fc11fa65a3313d4dd45b3e17e1f17",
- "boyut": 5021170,
+ "sha256": "66dc058d105008b4a46757bcb2bd26f835aed1d2742a6627e5bd84e062d6d903",
+ "boyut": 5027960,
  "notlar": [
-  "Telefondaki ders sayfasında üstte Anahtar düğmesi var",
-  "Groq ağ yüzünden reddederse “anahtar geçersiz” yerine VPN uyarısı çıkıyor"
+  "Bağlantı koparsa GAMM kendini daha çabuk toparlıyor",
+  "Takılırsa nerede takıldığı ve boş bellek ekranda yazıyor",
+  "Bellek azken kullanılmayan ses modelleri bırakılıyor"
  ]
 }

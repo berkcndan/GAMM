@@ -16,6 +16,7 @@ from ..brain.quota import Quota
 from ..memory.archive import Archive
 from ..memory.keeper import Keeper
 from ..memory.profile import Profile
+from ..voice import tasarruf
 from ..voice.session import VoiceSession
 from ..voice.stt import GroqWhisper, LocalWhisper, Stt
 from ..voice.tts import LocalTts
@@ -91,6 +92,7 @@ class App:
         self.spawn(self.keeper.run())
         self.spawn(self._watch())
         self.spawn(self._ready())
+        self.spawn(tasarruf.watch((self.tts, self.stt.engines[0])))
         for fn in self.starts:
             try:
                 await fn()

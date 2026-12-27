@@ -21,6 +21,7 @@ from ..core.config import Config
 from ..core.egress import Egress, Request
 from ..core.privacy import PrivacyGate, redact
 from ..core.text import fold
+from .tasarruf import room_for
 
 RATE = 16000
 QUICK, HEAVY = 1.0, 5.0                                          # sn: erken döküm yalnızca bu kadar hızlıysa · bundan yavaşsa model bu bilgisayara ağır
@@ -63,7 +64,7 @@ class LocalWhisper:
         self.cfg, self._model, self._from = cfg, None, None
         # Tek işçi: iptal edilen döküm işlemciyi bırakmaz; üst üste binerse bütün bilgisayar kilitlenir.
         self._pool = ThreadPoolExecutor(1, thread_name_prefix="dokum")
-        self.running, self.cost, self.told = 0, 0.0, False
+        self.running, self.cost, self.told, self.used = 0, 0.0, False, 0.0
 
     @property
     def speculative(self) -> bool:
@@ -92,6 +93,7 @@ class LocalWhisper:
 
     def _run(self, pcm: bytes) -> str:
         import numpy as np
+        self.used = time.monotonic()
         m = self._load()
         st = m.create_stream()
         st.accept_waveform(RATE, np.frombuffer(pcm, np.int16).astype(np.float32) / 32768)
@@ -100,7 +102,8 @@ class LocalWhisper:
 
     async def warm(self) -> None:
         """Mikrofon açılınca model belleğe alınır; ilk cümle beklemesin."""
-        if self.problem() is None:
+        if self.problem() is None and (self._model is not None or room_for(self.path)):
+            self.used = time.monotonic()
             await self._do(self._load)
 
     async def transcribe(self, pcm: bytes) -> str:

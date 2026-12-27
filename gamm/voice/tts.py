@@ -8,10 +8,12 @@ import asyncio
 import base64
 import importlib.util
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ..core.config import Config
+from .tasarruf import room_for
 
 
 LONG, FIRST = 25.0, 180.0                                        # sn: bir cümle bundan uzun sürerse işçi takılmıştır; ilk açılışta model diskten gelir, beklenir
@@ -25,6 +27,7 @@ class LocalTts:
     def __init__(self, cfg: Config, chosen=lambda: "sakin"):
         self.chosen = chosen                                     # tercih: VOICES'tan biri ya da "eski"
         self.cfg, self._model, self._from, self._lock = cfg, None, None, asyncio.Lock()
+        self.used = 0.0
         self._pool = ThreadPoolExecutor(1, thread_name_prefix="okuma")      # kendi işçisi: başka işler takılsa da konuşur
 
     @property
@@ -45,7 +48,7 @@ class LocalTts:
     def _run(self, text: str, speed: float, voice: str = "") -> dict:
         import numpy as np
         import sherpa_onnx as so
-        p = self.path
+        p, self.used = self.path, time.monotonic()
         if self._model is None or self._from != p:            # ses uygulama açıkken kurulabilir
             self._from = p
             kind = ({"supertonic": so.OfflineTtsSupertonicModelConfig(*(str(p / f) for f in NATURAL))} if p.name == "tts-dogal" else
@@ -65,7 +68,7 @@ class LocalTts:
 
     async def warm(self) -> None:
         """Ses modelini önden yükler; ilk cümle beklemesin."""
-        if self._model is None and self.problem() is None:
+        if self._model is None and self.problem() is None and room_for(self.path):
             await self.say("Merhaba.")
 
     async def say(self, text: str, speed: float = 1.0, voice: str = "") -> dict:

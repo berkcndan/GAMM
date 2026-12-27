@@ -15,7 +15,7 @@ function emit(type, data, ev) {
 }
 
 export function connect() {
-  ws = new WebSocket(`ws://${location.host}/ws`);
+  const s = ws = new WebSocket(`ws://${location.host}/ws`), birak = setTimeout(() => { if (!online || ws !== s) koptu(); }, 7000); let bitti = false;      // askıda kalan bağlantı beklenmez
   ws.binaryType = 'arraybuffer';
   ws.onmessage = (m) => {
     const msg = JSON.parse(m.data);
@@ -24,11 +24,12 @@ export function connect() {
       if (w) msg.ok ? w.ok(msg.data) : w.no(new Error(msg.error));
       return;
     }
-    if (msg.type === 'hello') { online = true; delay = 300; }
+    if (msg.type === 'hello') { clearTimeout(birak); online = true; document.body.dataset.hat = 'var'; delay = 300; }
     emit(msg.type, msg.data, msg);
   };
-  ws.onclose = () => {
-    const was = online; online = false;
+  const koptu = s.onclose = () => {
+    if (bitti) return; bitti = true; clearTimeout(birak); s.onmessage = null; try { s.close(); } catch { /* zaten kapalı */ }
+    const was = online; online = false; document.body.dataset.hat = 'yok';
     if (was) emit('offline', {});
     for (const w of waiting.values()) w.no(new Error('Bağlantı koptu'));
     waiting.clear();

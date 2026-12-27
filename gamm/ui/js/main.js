@@ -22,12 +22,13 @@ let orb = null, live = null, session = null, core = 'idle', approvals = [], last
 const altyazi = new Altyazi();
 const tts = new Tts({ core: new CoreVoice(net.call), onLine: (l) => altyazi.show(l) }); tts.onFail = (why) => toast(`Sesim çıkmıyor: ${why}. “Sesini duyamıyorum” de ya da Sorun gider’den dene.`);
 let demo = null, wake = { on: false, awake: true, game: false, phrase: '' };
+let takildi = '';      // donma olursa nöbetçi nedenini buraya yazar
 function paint() {
   document.body.classList.toggle('asking', approvals.length > 0);
   const s = demo || (core === 'alert' ? 'alert' : voice.vad.active && voice.on && wake.awake ? 'listening' : tts.speaking ? 'speaking' : core === 'idle' && live ? 'thinking' : core);
   B.state = s; orb?.setState(s);
   document.body.classList.toggle('busy', !!live);
-  $('status').textContent = !net.online ? 'Çekirdeğe bağlanılıyor…' : { listening: 'Dinliyorum', thinking: 'Düşünüyorum', speaking: '', scanning: 'Tarıyorum', alert: '', idle: !voice.on ? '' : voice.ext ? 'Telefondan dinliyorum, bu bilgisayarın mikrofonu kapalı' : wake.awake ? 'Konuşabilirsin' : `Uykuda. “${wake.phrase}” de` }[s];
+  $('status').textContent = !net.online ? (takildi ? `Arka plan takıldı, yeniden başlatıyorum. (${takildi})` : 'Çekirdeğe bağlanılıyor…') : { listening: 'Dinliyorum', thinking: 'Düşünüyorum', speaking: '', scanning: 'Tarıyorum', alert: '', idle: !voice.on ? '' : voice.ext ? 'Telefondan dinliyorum, bu bilgisayarın mikrofonu kapalı' : wake.awake ? 'Konuşabilirsin' : `Uykuda. “${wake.phrase}” de` }[s];
 }
 ctx.demoState = (s, ms = 3500) => { demo = s; paint(); clearTimeout(ctx.demoT); ctx.demoT = setTimeout(() => { demo = null; paint(); }, ms); };
 
@@ -184,9 +185,10 @@ ctx.hasVoice = () => !!tts.core.ready || !!tts.voice;
 net.on('hello', (d) => {
   if (d.wake) setWake(d.wake);
   if (d.update) panels.setUpdate(d.update);
-  ctx.mode = d.mode; ctx.choices = d.choices; tts.core.ready = !!d.tts; if (d.tts) tts.core.hazirla(); ctx.persona = d.persona; locked = d.privacy.lock; approvals = d.approvals;
+  if (takildi) { toast(`Takıldım ama toparladım. (${takildi})`); takildi = ''; } ctx.mode = d.mode; ctx.choices = d.choices; tts.core.ready = !!d.tts; if (d.tts) tts.core.hazirla(); ctx.persona = d.persona; locked = d.privacy.lock; approvals = d.approvals;
   $('approval').dataset.id = ''; ctx.applyPrefs(d.prefs); kose.set(d.prefs.corners); ctx.applyPersona(); ctx.applyBrain(d.brain); ctx.loadChat(d.session, d.messages); drawApproval(); paint(); stage.kaldigi();
 });
+addEventListener('gamm-takildi', (e) => { takildi = String(e.detail || '').slice(0, 260); paint(); });
 net.on('offline', () => { approvals = []; drawApproval(); live = null; chip(); paint(); });
 net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
 net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });

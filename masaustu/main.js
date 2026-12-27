@@ -1,6 +1,7 @@
 // GAMM masaüstü uygulaması. Python çekirdeğini gizli çalıştırır, arayüzü kendi penceresinde gösterir.
 // Çekirdekle stdin/stdout üzerinden konuşur (gamm/core/kabuk.py); uzaktan denetim portu açılmaz.
 const { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, nativeTheme, Tray, session, shell, globalShortcut, powerMonitor, screen } = require('electron');
+const { nobet } = require('./nobet');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs'), net = require('node:net'), path = require('node:path'), readline = require('node:readline');
 
@@ -24,11 +25,12 @@ function log(line) { tail.push(line); if (tail.length > 60) tail.shift(); logFil
 const own = (u) => { try { return new URL(u).origin === url; } catch { return false; } };
 const freePort = () => new Promise((ok, no) => { const s = net.createServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
+let izle = null;
 async function start() {
   const home = app.getPath('userData'), data = path.join(home, 'veri'); fs.mkdirSync(data, { recursive: true });
   const lp = path.join(home, 'gamm.log'); try { if (fs.statSync(lp).size > 2e6) fs.renameSync(lp, lp + '.eski'); } catch {}
   logFile = fs.createWriteStream(lp, { flags: 'a' }); if (UP.state) log(`güncelleme: ${UP.state}`); log(`--- ${new Date().toISOString()} GAMM ${app.getVersion()}`);
-  const port = await freePort(); url = `http://127.0.0.1:${port}`; guard();
+  const port = await freePort(); url = `http://127.0.0.1:${port}`; guard(); await session.defaultSession.setProxy({ mode: 'direct' });      // arayüz yalnızca bu bilgisayarla konuşur; VPN'in vekil ayarına uğramaz
   main = new BrowserWindow({ width: 1280, height: 820, minWidth: 420, minHeight: 560, backgroundColor: '#0b0c0f', show: false, icon: ICON, title: 'GAMM', webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false } });
   main.once('ready-to-show', () => { if (!process.argv.includes('--gizli')) main.show(); });
   main.on('close', (e) => { if (back.on && tray && !exiting && !quitting && !failed) { e.preventDefault(); main.hide(); if (!told) { told = true; tray.displayBalloon?.({ iconType: 'none', title: 'GAMM çalışmaya devam ediyor', content: 'Sağ alttaki simgeden açabilir ya da çıkabilirsin.' }); } } }); main.on('closed', () => { main = null; app.quit(); }); main.on('page-title-updated', (e) => e.preventDefault());
@@ -42,7 +44,7 @@ async function start() {
   globalShortcut.register('Control+Alt+S', () => shoot().then(() => { raise(); setTimeout(() => tell({ event: 'shot' }), 300); }).catch((e) => log(`ekran alınamadı: ${e.message}`)));
   launch(port, data, home);
   for (let i = 0; i < 480; i++) {
-    if (!core || quitting) return; try { if ((await fetch(url + '/health')).ok) { if (UP.pending()) { UP.ok(); log('güncelleme tamam'); } if (main) await main.loadURL(url); nobet(port, data, home); return; } } catch {}
+    if (!core || quitting) return; try { if ((await fetch(url + '/health')).ok) { if (UP.pending()) { UP.ok(); log('güncelleme tamam'); } if (main) await main.loadURL(url); if (!izle) izle = nobet({ url: () => url, pencere: () => main, hazir: () => core && !quitting && !failed && !toparla, yeniden: () => { toparla = true; tail = []; core?.kill('SIGKILL'); }, log, dokum: () => tail.slice(-60), uyandi: (f) => powerMonitor.on('resume', f) }); return; } } catch {}
     await new Promise((r) => setTimeout(r, 250));
   }
   fail(new Error('Çekirdek iki dakikada açılmadı.'));
@@ -56,15 +58,7 @@ function launch(port, data, home) {
   readline.createInterface({ input: core.stdout }).on('line', (l) => (l.startsWith(MARK) ? serve(l) : log(l))); readline.createInterface({ input: core.stderr }).on('line', log);
   core.on('exit', (c) => { core = null; log(`çekirdek kapandı (${c})`); if (toparla && !quitting) { launch(port, data, home); toparla = false; return; } if (!quitting) fail(new Error(`Çekirdek beklenmedik şekilde kapandı (${c}).`)); });
 }
-/** Nöbetçi: çekirdek yarım dakika hiç cevap vermezse yeniden başlatılır; pencere açık kalır, arayüz kendiliğinden bağlanır. */
 let toparla = false;
-function nobet(port, data, home) {
-  let kac = 0, son = []; powerMonitor.on('resume', () => { kac = -6; });
-  setInterval(async () => {
-    if (quitting || failed || !core || toparla) return; try { await fetch(url + '/health', { signal: AbortSignal.timeout(4500) }); kac = 0; return; } catch { kac++; } if (kac < 6 || quitting || !core) return;
-    son = son.filter((t) => Date.now() - t < 600000); if (son.length >= 3) return; son.push(Date.now()); kac = -6; log('çekirdek 30 saniyedir cevap vermiyor, yeniden başlatılıyor'); toparla = true; core.kill('SIGKILL');
-  }, 5000);
-}
 let told = false;
 function makeTray() {
   try { tray = new Tray(ICON); } catch { return; }
