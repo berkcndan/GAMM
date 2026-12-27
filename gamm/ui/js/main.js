@@ -185,7 +185,7 @@ net.on('hello', (d) => {
   if (d.wake) setWake(d.wake);
   if (d.update) panels.setUpdate(d.update);
   ctx.mode = d.mode; ctx.choices = d.choices; tts.core.ready = !!d.tts; if (d.tts) tts.core.hazirla(); ctx.persona = d.persona; locked = d.privacy.lock; approvals = d.approvals;
-  $('approval').dataset.id = ''; ctx.applyPrefs(d.prefs); kose.set(d.prefs.corners); ctx.applyPersona(); ctx.applyBrain(d.brain); ctx.loadChat(d.session, d.messages); drawApproval(); paint();
+  $('approval').dataset.id = ''; ctx.applyPrefs(d.prefs); kose.set(d.prefs.corners); ctx.applyPersona(); ctx.applyBrain(d.brain); ctx.loadChat(d.session, d.messages); drawApproval(); paint(); stage.kaldigi();
 });
 net.on('offline', () => { approvals = []; drawApproval(); live = null; chip(); paint(); });
 net.on('privacy.changed', (d) => { locked = d.lock; chip(); });

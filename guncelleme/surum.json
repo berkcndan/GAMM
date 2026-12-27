@@ -1,14 +1,11 @@
 {
- "surum": "2.20.0",
+ "surum": "2.20.1",
  "taban": 2,
- "sha256": "6bab30957511dc9c7b74b4ea73f8422e5373222a242369215e3aea8c2260dd9e",
- "boyut": 5016670,
+ "sha256": "d197c514d4dd5ac32ae361c7d304f1d7a024970b9065424991bb61ec9bd85ec5",
+ "boyut": 5019064,
  "notlar": [
-  "Ders çalışma modu: 10. sınıfın 10 dersi, 224 konu, anlatım, test ve dört yazılıya göre bölünmüş konular",
-  "Yanlışta hatanın yerini gösterir, bilmediğin konuyu en temele kadar anlatır; konu videosu bulur, yazılı provası yapar",
-  "Ctrl+Alt+S ile ekrandan soru çözer",
-  "Notlarını denetler, yanlış anladığını düzeltir, PDF verir",
-  "Arkadaşına ders erişimi: anahtarla telefonundan yalnızca ders kısmını kullanır, çalıştıkları sana görünmez",
-  "Menü yeni gösterge görünümünde"
+  "“Ders çalış açılamadı” hatası giderildi",
+  "Yarıda kesilen bir bağlantı artık yeni ekranların açılmasını engellemiyor",
+  "Bir ekran açılamazsa GAMM kendini toparlayıp aynı ekranı açıyor"
  ]
 }

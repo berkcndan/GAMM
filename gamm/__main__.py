@@ -11,6 +11,7 @@ import webbrowser
 
 import uvicorn
 
+from .core import dinle
 from .core.app import App
 from .core.config import Config
 from .core.kabuk import Shell
@@ -83,6 +84,7 @@ def main() -> None:
             if not a.tarayici_acma:
                 webbrowser.open(url)
             sys.exit(1)
+    dinle.install()
     app = App(cfg)
     attach(app)
     server = uvicorn.Server(uvicorn.Config(create(app), host="127.0.0.1", port=cfg.port, log_level="warning",

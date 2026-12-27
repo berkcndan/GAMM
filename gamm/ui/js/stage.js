@@ -34,8 +34,14 @@ export async function open(id, arg) {
     if (g !== gen) return;
     root.replaceChildren(); close_ = (await m.default(root, ctx, arg)) || (() => {});
     if (g !== gen) { close_(); close_ = null; }
-  } catch (e) { if (g === gen) { console.error(e); close(); toast(`${STAGES[id][0]} açılamadı: ${e.message}`); } }      // sahne çökerse asistan sürer
+  } catch (e) { if (g === gen) { console.error(e); close(); if (/import|fetch/i.test(e.message) && await toparla(id)) return; toast(`${STAGES[id][0]} açılamadı: ${e.message}`); } }      // sahne çökerse asistan sürer
 }
+/** Ekranın dosyası gelmediyse tarayıcı bunu sayfa yenilenene kadar hatırlar: çekirdeği bekler, sayfayı tazeler, aynı ekranı açar. */
+async function toparla(id) {
+  const son = JSON.parse(sessionStorage.toparla || 'null'); if (son && Date.now() - son.t < 120000) return false; toast(`${STAGES[id][0]} için GAMM kendini toparlıyor, birazdan açılacak…`);
+  for (let i = 0; i < 60; i++) { try { if ((await fetch('/health', { cache: 'no-store', signal: AbortSignal.timeout(2000) })).ok) { sessionStorage.toparla = JSON.stringify({ id, t: Date.now(), ac: true }); location.reload(); return true; } } catch { /* çekirdek henüz gelmedi */ } await new Promise((r) => setTimeout(r, 1000)); } return false;
+}
+export function kaldigi() { const s = JSON.parse(sessionStorage.toparla || 'null'); if (!s?.ac) return; sessionStorage.toparla = JSON.stringify({ ...s, ac: false }); open(s.id); }
 export function close() {
   gen++; if (!current) return;
   try { close_?.(); } catch (e) { console.error(e); }
