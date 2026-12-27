@@ -9,6 +9,8 @@ from ..core.config import Config
 from ..core.store import read_json, write_json
 
 
+BLOCKED = "bu ağdan girişe izin vermiyor (VPN açıksa kapat)"
+
 class Quota:
     def __init__(self, data: Path, cfg: Config, clock=time.time):
         self._path, self.cfg, self.clock = data / "quota.json", cfg, clock
@@ -52,6 +54,8 @@ class Quota:
             self._until[p] = (self.clock() + min(retry_after or 30, 3600), "kota doldu")
         elif kind == "auth":
             self._until[p] = (self.clock() + 300, "anahtar geçersiz")
+        elif kind == "net":
+            self._until[p] = (self.clock() + 20, BLOCKED)
         elif n >= 3:
             self._until[p] = (self.clock() + 60, "üst üste hata")
 

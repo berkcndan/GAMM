@@ -22,7 +22,7 @@ from ..core.egress import Egress
 from ..core.privacy import CLASSES, CLOUD, PrivacyBlocked, PrivacyGate, redact
 from ..core.tools import Tool
 from .providers import Gemini, Groq, Ollama, Provider, ProviderError, ToolCall, http_error
-from .quota import Quota
+from .quota import BLOCKED, Quota
 
 ORDER = ("groq", "gemini", "ollama")
 ROUTES = ("auto", "local", "groq", "gemini")
@@ -258,7 +258,7 @@ class Brain:
                 self.quota.fail(name, e.kind, e.retry_after)
                 if not first:
                     raise
-                skip({"unreachable": "ulaşılamadı", "rate": "kota doldu", "auth": "anahtar geçersiz", "timeout": "çok yavaş",
+                skip({"unreachable": "ulaşılamadı", "rate": "kota doldu", "auth": "anahtar geçersiz", "net": BLOCKED, "timeout": "çok yavaş",
                       "model": f"model bulunamadı: {p.model(heavy, bool(ctx.images))}"}.get(e.kind, str(e)))
             finally:
                 tin, tout = use.get("usage", (0, 0))

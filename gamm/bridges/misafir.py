@@ -65,6 +65,11 @@ class Room:
     """Bir arkadaşın ders odası: ders modüllerinin gördüğü küçük uygulama. Kullanıcının araçları, kişileri, ekranı ve hafızası burada yoktur."""
     veri = "misafir"
 
+    @staticmethod
+    def model_yok(trace: list[dict]) -> str:
+        why = "; ".join(t["why"] for t in trace if t["provider"] != "ollama") or "model kapalı"
+        return f"Bilgisayardaki yapay zekâ şu an cevap veremiyor ({why}). Bunu sana erişimi veren kişi kendi GAMM'ında düzeltir; senin bir şey girmen gerekmez."
+
     def __init__(self, host, g: dict):
         self.host, self.g, self.used = host, g, [str(date.today()), 0]
         folder = host.cfg.data / "misafir" / g["id"]

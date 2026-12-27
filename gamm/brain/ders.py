@@ -12,7 +12,7 @@ from datetime import date, timedelta
 
 from ..core.store import read_json, write_json
 from ..core.text import fold
-from .brain import NoRoute, find_json
+from .brain import LABEL, NoRoute, find_json
 from .mufredat import PLAN, find, frame, guess, txt, txts
 from .providers import ProviderError
 
@@ -46,6 +46,12 @@ Soru:
 SAME = """Aynı sorunun iki cevabı aynı anlama mı geliyor? Yalnızca JSON döndür: {"ayni":true}
 1: %s
 2: %s"""
+
+
+
+def no_model(trace: list[dict]) -> str:
+    why = "; ".join(f"{LABEL[t['provider']]}: {t['why']}" for t in trace)
+    return f"Yapay zekâ cevap veremedi. {why}." + (" Yeni anahtarı Panel > Gizlilik'te Groq'un altındaki kutuya yaz." if "anahtar" in why else "")
 
 
 def same(a: str, b: str) -> bool:
@@ -95,7 +101,7 @@ class Study:
         try:
             j = find_json(await self.app.brain.ask(prompt, system="Sabırlı ve titiz bir lise öğretmenisin. İstenen JSON dışında bir şey yazma.", heavy=True, needs=set(needs), only=bool(needs), images=[image] if image else [], max_tokens=tokens, info=info))
         except NoRoute as e:
-            raise ValueError("Bunun için model gerekiyor: " + "; ".join(t["why"] for t in e.trace)) from None
+            raise ValueError(getattr(self.app, "model_yok", no_model)(e.trace)) from None
         except ProviderError as e:
             raise ValueError(f"Model cevabı yarıda kaldı: {e}") from None
         if not isinstance(j, dict):

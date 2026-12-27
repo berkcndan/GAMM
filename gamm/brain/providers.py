@@ -37,8 +37,11 @@ def http_error(status: int, headers, body: str) -> ProviderError:
     except ValueError:
         wait = None
     kind = {401: "auth", 403: "auth", 404: "model", 429: "rate", 408: "timeout"}.get(status, "server")
-    if status == 400 and "api key" in body.lower():
+    low = body.lower()
+    if status == 400 and "api key" in low:
         kind = "auth"
+    elif status == 403 and "api key" not in low and "api_key" not in low or status == 400 and "location is not supported" in low:
+        kind = "net"                                             # anahtar sağlam; ağ ya da VPN adresi engelli
     return ProviderError(kind, f"HTTP {status}: {body[:200]}", wait)
 
 

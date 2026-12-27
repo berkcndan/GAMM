@@ -16,7 +16,7 @@ from ..memory import learn
 from ..voice.baglam import follow_up
 from ..memory.archive import Archive
 from ..memory.profile import Profile
-from .brain import LABEL, Brain, Context, NoRoute, is_heavy
+from .brain import BLOCKED, LABEL, Brain, Context, NoRoute, is_heavy
 from .providers import ProviderError, ToolCall
 
 WEB = "internette_ara"
@@ -309,6 +309,8 @@ def no_route_help(trace: list[dict]) -> str:
         tip = "Gizlilik panelinden Groq anahtarı ekleyebilir ya da Ollama'yı başlatabilirsin."
     elif "anahtar geçersiz" in why:
         tip = "Kayıtlı anahtar kabul edilmedi. Gizlilik panelinde Değiştir'e basıp yenisini gir."
+    elif BLOCKED in why:
+        tip = "Anahtarın sağlam olabilir, bağlandığın ağ engelleniyor. VPN açıksa kapatıp tekrar dene."
     else:                                                        # kayıtlı anahtar varken yeniden anahtar istenmez
         tip = "Anahtarın kayıtlı, yeniden girmen gerekmiyor. Birazdan tekrar dene ya da Ollama'yı başlat."
     return f"Şu an cevap verebilecek bir model yok.\n{lines}\n\n{tip}"

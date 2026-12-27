@@ -1,10 +1,10 @@
 {
- "surum": "2.20.2",
+ "surum": "2.20.3",
  "taban": 2,
- "sha256": "8dc848a9ee4528e06e900762cc3ff2b5e64cafc8ee363766f391efd8374f6464",
- "boyut": 5020045,
+ "sha256": "dd8095c3fe9efef5c3ac106065554377b93fc11fa65a3313d4dd45b3e17e1f17",
+ "boyut": 5021170,
  "notlar": [
-  "Anahtar oluştur’a basınca onay ve bağlantı hemen altında çıkıyor",
-  "Ders ekranının çizgileri seçtiğin renge uyuyor"
+  "Telefondaki ders sayfasında üstte Anahtar düğmesi var",
+  "Groq ağ yüzünden reddederse “anahtar geçersiz” yerine VPN uyarısı çıkıyor"
  ]
 }

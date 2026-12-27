@@ -82,3 +82,11 @@ async def test_only_sealed_fresh_offers_reach_the_ui(app):
     app.guests.offer(g, src, p())
     app.guests.offer(g, src, p())                                # aynı teklifin tekrarı
     assert len(got._q) == 1
+
+
+async def test_friend_is_told_the_owner_fixes_the_api_key(app, net):
+    from gamm.brain.providers import http_error
+    assert [http_error(*x).kind for x in ((401, {}, ""), (403, {}, "Access denied. Please check your network settings."), (403, {}, "API key not valid"), (400, {}, "User location is not supported"))] == ["auth", "net", "auth", "net"]
+    g = await friend(app)
+    text = app.guests.room(app.guests.get(g["id"])).model_yok([{"provider": "groq", "why": "anahtar geçersiz"}, {"provider": "ollama", "why": "Ollama çalışmıyor"}])
+    assert "senin bir şey girmen gerekmez" in text and "Ollama" not in text
