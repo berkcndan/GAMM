@@ -1,12 +1,14 @@
 {
- "surum": "2.19.0",
+ "surum": "2.20.0",
  "taban": 2,
- "sha256": "aa768d93f942b1846ada2ec94df265450ce239a729a30fefe2fcc2302b962304",
- "boyut": 4900071,
+ "sha256": "6bab30957511dc9c7b74b4ea73f8422e5373222a242369215e3aea8c2260dd9e",
+ "boyut": 5016670,
  "notlar": [
-  "GAMM artık “bilmiyorum” deyip geçmiyor: araştırıyor, öğreniyor, sonra hatırlıyor (Panel > Hafıza > Öğrendiklerim)",
-  "Maç, fiyat, haber gibi güncel sorularda önce araştırır, uydurmaz",
-  "Beş yeni doğal erkek ses: Panel > GAMM > GAMM'ın sesi",
-  "Açılışta ses hazırlanıyor, ilk söz beklemiyor"
+  "Ders çalışma modu: 10. sınıfın 10 dersi, 224 konu, anlatım, test ve dört yazılıya göre bölünmüş konular",
+  "Yanlışta hatanın yerini gösterir, bilmediğin konuyu en temele kadar anlatır; konu videosu bulur, yazılı provası yapar",
+  "Ctrl+Alt+S ile ekrandan soru çözer",
+  "Notlarını denetler, yanlış anladığını düzeltir, PDF verir",
+  "Arkadaşına ders erişimi: anahtarla telefonundan yalnızca ders kısmını kullanır, çalıştıkları sana görünmez",
+  "Menü yeni gösterge görünümünde"
  ]
 }
