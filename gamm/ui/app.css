@@ -123,7 +123,7 @@ body.staged.wide #stream { display: none; } body.staged.wide #ui { pointer-event
 
 /* menüye bağlı kare bilgi kutusu */
 #ui > #menu.kareli { grid-template-columns: minmax(0, 1fr) 270px; } .menu-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 0 4px; align-content: start; }
-.kare { min-height: 270px; height: max-content; padding: 12px 14px; background: #0b0c0f; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; } .kare small { display: block; color: var(--muted); } .kare small.bad { margin: 2px 0 4px; } .kare small.up { color: #ff9a90; } .kare small.down { color: var(--ok); }
+.kare { min-height: 270px; padding: 12px 14px; background: #0b0c0f; border: 1px solid var(--line); border-radius: 14px; font-size: 14px; } .kare small { display: block; color: var(--muted); } .kare small.bad { margin: 2px 0 4px; } .kare small.up { color: #ff9a90; } .kare small.down { color: var(--ok); }
 .kare-top { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; } .kare-top strong { flex: 1; font-weight: 600; } #menu .kare button { padding: 3px 9px; } #menu .kare .kare-sehir { display: flex; gap: 10px; align-items: baseline; width: 100%; padding: 4px 6px; margin-left: -6px; } .kare-sehir b { font-size: 25px; font-weight: 600; }
 .kare-kur { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; } .kare-kur b { font-size: 18px; font-weight: 600; } .kare-haber { margin: 0; padding: 7px 0; border-top: 1px solid var(--line); line-height: 1.35; } #menu .kare-ac { justify-self: end; color: var(--muted); font-size: 13px; }
 /* altyazı */
