@@ -1,0 +1,1706 @@
+{
+"sinif": 10,
+"kaynak": "MEB, Türkiye Yüzyılı Maarif Modeli, tymm.meb.gov.tr",
+"alindi": "2026-12-27",
+"dersler": [
+{
+"id": "matematik",
+"ad": "Matematik",
+"uniteler": [
+{
+"ad": "Geometrik Şekiller",
+"konular": [
+"Dik üçgende trigonometrik oranlar ve özdeşlikler",
+"Üçgende yardımcı elemanlar",
+"Üçgenin alanı",
+"Sinüs ve kosinüs teoremleri"
+],
+"kavram": "ağırlık merkezi, alan, birim çember, çevrel çember, dış açıortay, dış teğet çember, iç açıortay, iç teğet çember, kenar orta dikme, kosinüs teoremi, sinüs teoremi, trigonometrik oranlar, yönlü açı, yükseklik",
+"cikti": [
+"Dik üçgende trigonometrik oranlara (sinüs, kosinüs, tanjant, kotanjant) ve trigonometrik özdeşliklere ilişkin çıkarım yapabilme",
+"Üçgenin yardımcı elemanlarının özellikleri ile ilgili çıkarım yapabilme",
+"Üçgenin bir kenarı ve o kenara ait yüksekliğinin değişimine bağlı olarak alanının değişimine ilişkin çıkarım yapabilme",
+"Sinüs ve kosinüs teoremlerini doğrulayabilme veya ispatlayabilme"
+],
+"sinav": [
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+]
+]
+},
+{
+"ad": "İstatistiksel Araştırma Süreci",
+"konular": [
+"İki kategorik değişkenli veriler ve iki yönlü tablo",
+"Başkalarının oluşturduğu verileri inceleme"
+],
+"kavram": "iki kategorik değişken, iki yönlü tablo, ilişkililik, koşullu göreli sıklıklar, kümeli sütun grafikleri, veri dağılımları",
+"cikti": [
+"İki kategorik değişkenli veri ile çalışabilme ve iki kategorik değişken arasındaki ilişkililiğe dayalı karar verebilme",
+"Başkaları tarafından oluşturulan iki kategorik değişkenli verilerin ilişkililiğine dayalı istatistiksel sonuç veya yorumları tartışabilme"
+],
+"sinav": [
+[
+"1-1",
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Sayılar",
+"konular": [
+"Asal çarpanlar ve bölenler",
+"En büyük ortak bölen, en küçük ortak kat",
+"Bölünebilme"
+],
+"kavram": "aralarında asal, asal sayı, bölen, bölme, bölüm, bölünebilme, çarpan, en büyük ortak bölen, en küçük ortak kat, kalan, kat, ortak bölen, ortak kat",
+"cikti": [
+"Bir doğal sayı ile asal çarpanları ve bölenleri arasındaki ilişkilere dair çıkarım yapabilme",
+"Birden çok doğal sayının ortak bölenleriyle bunların en büyüğü ve ortak katlarıyla bunların en küçüğü arasındaki ilişkilere dair muhakeme yapabilme",
+"Bir doğal sayının belirli doğal sayılara bölümünden kalanlarına dair muhakeme yapabilme"
+],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Nicelikler ve Değişimler",
+"konular": [
+"Fonksiyon olma şartları ve nitel özellikler",
+"Karesel fonksiyon",
+"Karekök fonksiyonu",
+"Rasyonel fonksiyon",
+"Ters fonksiyonlar",
+"Fonksiyonlarla denklem ve eşitsizlik problemleri"
+],
+"kavram": "artanlık-azalanlık, bire birlik, fonksiyon, fonksiyonun işareti, fonksiyonun sıfırı, karekök fonksiyonu, karesel fonksiyon, kök, maksimum-minimum değer, maksimum-minimum nokta, örtenlik, parabol, rasyonel fonksiyon, simetri doğrusu, teklik-çiftlik, ters fonksiyon",
+"cikti": [
+"Gerçek sayılarda fonksiyon olma şartları ile gerçek sayılarda tanımlı fonksiyonların nitel özelliklerini matematiksel temsillerle değerlendirebilme",
+"Gerçek sayılarda f(x) = x² şeklinde tanımlı karesel referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) karesel fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme",
+"Gerçek sayılarda f(x) = √x şeklinde tanımlı karekök referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) karekök fonksiyonlarının nitel özelliklerine ilişkin matematiksel muhakeme yapabilme",
+"Gerçek sayılarda f(x) = 1/x (x ≠ 0) şeklinde tanımlı rasyonel referans fonksiyonun nitel özellikleri ile bu fonksiyondan türetilen (g(x) = a ∙ f(x ± r) ± k (a, r, k ∈ ℝ, a ≠ 0)) rasyonel fonksiyonların nitel özelliklerine ilişkin matematiksel muhakeme yapabilme",
+"Doğrusal, karesel, karekök ve rasyonel referans fonksiyonlar ile bu fonksiyonlardan türetilebilen fonksiyonların ters fonksiyonlarına dair çıkarım yapabilme",
+"Doğrusal, karesel, karekök, rasyonel referans fonksiyonlar ve bunlardan türetilen fonksiyonlarla ifade edilebilen denklem ve eşitsizlikler içeren problemleri çözebilme"
+],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1",
+"2-2"
+]
+]
+},
+{
+"ad": "Sayma, Algoritma ve Bilişim",
+"konular": [
+"Sayma stratejileri",
+"İşlemlerin algoritmik yapısı"
+],
+"kavram": "algoritma, faktöriyel, sayma, seçme sayısı, sıralama sayısı",
+"cikti": [
+"Sayma stratejileri kullanarak problem çözebilme",
+"Cebirsel ve fonksiyonel işlemleri algoritmik bir dille yapılandırabilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+},
+{
+"ad": "Analitik İnceleme",
+"konular": [
+"Noktanın analitik incelenmesi",
+"Doğrunun analitik incelenmesi"
+],
+"kavram": "çakışma, dik koordinat sistemi, doğru, eğim, eğim açısı, iki nokta arasındaki uzaklık, kesişme, paralellik",
+"cikti": [
+"Dik koordinat sisteminde iki nokta arasındaki uzaklık ve bir doğru parçasını belli oranda bölen noktanın koordinatlarıyla ilgili çıkarım yapabilme",
+"Dik koordinat sistemini doğrunun özelliklerini incelemek ve doğru ile ilgili problemleri çözebilmek için uygun bir temsil aracı olarak kullanabilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+},
+{
+"ad": "Veriden Olasılığa",
+"konular": [
+"Koşullu olasılık",
+"Bayes teoremi"
+],
+"kavram": "bağımlı olay, bağımsız olay, Bayes teoremi, koşullu olasılık",
+"cikti": [
+"Koşullu olasılık ile çıkarım yapabilme",
+"Bir olayın gerçekleşmesinin diğer bir olayın meydana gelmesine bağlı olduğu durumların olasılığını mevcut bilgiye/veriye dayalı tahmin edebilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"bu yıl",
+"tahmin"
+]
+},
+{
+"id": "fizik",
+"ad": "Fizik",
+"uniteler": [
+{
+"ad": "Kuvvet ve Hareket",
+"konular": [
+"Sabit hızlı hareket",
+"Bir boyutta sabit ivmeli hareket"
+],
+"kavram": "konum, yol, yer değiştirme, sürat, hız, ivme",
+"cikti": [
+"Yatay doğrultuda sabit hızlı hareket ile ilgili tümevarımsal akıl yürütebilme",
+"İvme ve hız değişimi arasındaki ilişkiye yönelik tümevarımsal akıl yürütebilme",
+"Yatay doğrultuda sabit ivmeyle hareket eden cisimlerin hareket grafiklerinden elde edilen matematiksel modelleri yorumlayabilme"
+],
+"sinav": [
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+]
+]
+},
+{
+"ad": "Enerji",
+"konular": [
+"İş, enerji ve güç",
+"Enerji biçimleri",
+"Mekanik enerji",
+"Enerji kaynakları"
+],
+"kavram": "iş, enerji, güç, enerji biçimi, mekanik enerji, mekanik enerjinin korunumu, yenilenebilen enerji, yenilenemeyen enerji",
+"cikti": [
+"Kuvvet-yer değiştirme grafiği kullanılarak iş ile ilgili tümevarımsal akıl yürütebilme",
+"İş, enerji ve güç kavramlarına ilişkin çıkarım yapabilme",
+"Enerji biçimlerini karşılaştırabilme",
+"Mekanik enerjiyi çözümleyebilme",
+"Yenilenebilen ve yenilenemeyen enerji kaynaklarını karşılaştırabilme"
+],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Elektrik",
+"konular": [
+"Basit elektrik devreleri",
+"Elektrik akımı",
+"Ohm Yasası",
+"Dirençlerin bağlanması",
+"Üreteçlerin bağlanması",
+"Elektrik akımının tehlikeleri ve önlemler",
+"Topraklamanın önemi"
+],
+"kavram": "elektrik akımı, potansiyel fark, direnç, Ohm Yasası, kısa devre, eşdeğer direnç, topraklama",
+"cikti": [
+"Basit elektrik devresinde potansiyel fark, elektrik akımı ve direnç kavramlarının tanımına ilişkin analojik akıl yürütebilme",
+"Elektrik yükünün hareketi üzerinden elektrik akımı kavramını çözümleyebilme",
+"Ohm Yasası ile ilgili tümevarımsal akıl yürütebilme",
+"Dirençlerin bağlanma türüne göre eşdeğer dirence ilişkin bilimsel çıkarım yapabilme",
+"Üreteçlerin bağlanma türüne göre devreye sağladıkları potansiyel farka ilişkin bilimsel çıkarım yapabilme",
+"Elektrik akımının oluşturabileceği tehlikelere karşı alınması gereken önlemlerle ilgili bilgi toplayabilme",
+"Topraklama olayının önemini sorgulayabilme"
+],
+"sinav": [
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+]
+]
+},
+{
+"ad": "Dalgalar",
+"konular": [
+"Periyodik hareketler",
+"Dalgaların temel kavramları",
+"Dalgaların sınıflandırılması",
+"Dalgaların yayılma süratini etkileyen etmenler",
+"Su dalgalarında yansıma ve kırılma",
+"Rezonans ve deprem"
+],
+"kavram": "periyodik hareket, salınım hareketi, dalga tepesi, dalga çukuru, dalga boyu, frekans, periyot, genlik, dalgaların yayılma sürati, mekanik dalga, elektromanyetik dalga, titreşim doğrultusu, doğal titreşim frekansı, yansıma, kırılma, deprem, rezonans, odak noktası, merkez üssü, depremin şiddeti, depremin büyüklüğü",
+"cikti": [
+"Periyodik hareketlere ilişkin deneyimlerini yansıtabilme",
+"Dalgaların temel kavramlarına ilişkin operasyonel tanımlama yapabilme",
+"Dalgaları özelliklerine göre sınıflandırabilme",
+"Dalgaların yayılma süratini etkileyen etmenlere ilişkin bilimsel gözleme dayalı tahmin yapabilme",
+"Su dalgalarında yansıma ve kırılma ile ilgili tümevarımsal akıl yürütebilme",
+"Rezonans ve depreme ilişkin kavramlar üzerinden depremi sorgulayabilme",
+"Depremle ilgili bilimsel model oluşturabilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"bu yıl",
+"geçen yıl"
+]
+},
+{
+"id": "kimya",
+"ad": "Kimya",
+"uniteler": [
+{
+"ad": "Etkileşim",
+"konular": [
+"Kimyasal değişimin göstergeleri",
+"Kimyasal tepkimelerin oluşumu",
+"Kimyasal tepkime türleri",
+"Mol kavramı",
+"Tepkime denklemlerinin denkleştirilmesi",
+"Kimyasal (stokiyometrik) hesaplamalar",
+"Gazların özellikleri ve kinetik moleküler teori",
+"Gaz yasaları",
+"İdeal gaz yasası",
+"Graham difüzyon ve efüzyon yasası"
+],
+"kavram": "asit-baz tepkimesi, çökelme tepkimesi, difüzyon, efüzyon, gaz basıncı, hacim, ideal gaz, indirgenme-yükseltgenme tepkimesi (redoks), kimyasal tepkime, mol, mutlak sıcaklık, sınırlayıcı bileşen, standart-normal şartlar, tepkime denklemleri, yüzde verim",
+"cikti": [
+"Kimyasal değişimlere ilişkin kanıtları belirlemeye yönelik bilimsel gözlem yapabilme",
+"Kimyasal tepkimelerin oluşumunu açıklamak için bilimsel model oluşturabilme",
+"Kimyasal tepkime türlerinin oluşum sürecine ilişkin bilimsel gözlem yapabilme",
+"Mol kavramına ilişkin operasyonel tanımlama yapabilme",
+"Saf maddelerin ölçülebilir özellikleri arasındaki ilişkileri belirlemeye yönelik tümdengelimsel akıl yürütebilme",
+"Kimyasal tepkime denklemlerinde tanecik sayılarının tutarsızlıklarına ilişkin çelişkiyi giderebilme",
+"Kimyasal tepkimelerde stokiyometrik ilişkilere yönelik tümdengelimsel akıl yürütebilme",
+"Gazların özelliklerine ilişkin bilimsel gözlem yapabilme",
+"Gazların özellikleri arasındaki ilişkileri bilimsel sorgulayabilme",
+"İdeal gaz denklemini tümevarımsal akıl yürütme yoluyla oluşturabilme",
+"Gazların farklı ortamlarda yayılmasına ilişkin deney yapabilme"
+],
+"sinav": [
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2",
+"2-1"
+],
+[
+"2-1"
+]
+]
+},
+{
+"ad": "Çeşitlilik",
+"konular": [
+"Çözünme süreci",
+"Maddelerin birbiri içinde çözünebilirliği",
+"Çözünme olayının sınıflandırılması",
+"Çözünürlük",
+"Çözünürlüğe etki eden faktörler",
+"Çözeltilerin sınıflandırılması",
+"Derişim birimleri (molarite ve ppm)",
+"Koligatif özellikler"
+],
+"kavram": "aşırı doymuş çözelti, çözelti, çözücü, çözünen, çözünme, çözünürlük, derişik çözelti, doymuş çözelti, doymamış çözelti, elektrolit çözelti, elektrolit olmayan çözelti, iyonik çözünme, koligatif özellik, milyonda bir derişim (ppm), molar derişim, moleküler çözünme, seyreltik çözelti",
+"cikti": [
+"Çözünme sürecine ilişkin bilimsel model oluşturabilme",
+"Farklı maddelerin birbiri içinde çözünebilirliğini kanıt kullanarak açıklayabilme",
+"Çözünme olayını sınıflandırabilme",
+"Çözünürlük kavramına ilişkin operasyonel tanımlama yapabilme",
+"Çözünürlüğe etki eden faktörleri belirlemeye yönelik kanıt kullanabilme",
+"Çözeltileri sınıflandırabilme",
+"Çözeltilerin molar derişimine ilişkin tümevarımsal akıl yürütebilme",
+"Çözünen maddenin tanecik sayısının çözeltilerin kaynama ve donma noktasına etkisini belirlemeye yönelik hipotez oluşturabilme"
+],
+"sinav": [
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1",
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+},
+{
+"ad": "Sürdürülebilirlik",
+"konular": [
+"Yeşil kimya: makro ve mikro ölçekli deneyler",
+"Atmosferdeki tepkimeler ve küresel sorunlar"
+],
+"kavram": "asit yağmurları, atom ekonomisi, emisyon ayak izi, hava kirliliği, küresel ısınma, makro ölçekli deney, mikro ölçekli deney, ozon azalımı, sera etkisi, sera gazı, su ayak izi",
+"cikti": [
+"Kimya dersinde mikro ölçekli deney tercih etmenin sonuçlarını ekosistem açısından değerlendirebilme",
+"Kimyasal tepkimeler sonucunda atmosferin doğasındaki değişimin ekosisteme etkilerine yönelik problem çözebilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"bu yıl",
+"geçen yıl"
+]
+},
+{
+"id": "biyoloji",
+"ad": "Biyoloji",
+"uniteler": [
+{
+"ad": "Enerji",
+"konular": [
+"Canlılık için enerji ve ATP",
+"Fotosentez",
+"Fotosentez hızına etki eden faktörler",
+"Kemosentez",
+"Hücre içi ve hücre dışı sindirim",
+"Canlılarda sindirim yapıları",
+"İnsanda sindirim, emilim ve taşınma",
+"Hücresel solunum",
+"Besinlerin solunuma katılma yolları",
+"Fermantasyon",
+"Enerji ve metabolizma ilişkisi"
+],
+"kavram": "ışık enerjisi, kimyasal enerji, pigment, fotoliz, Calvin döngüsü, sindirim, sindirim sistemi, emilim, hücresel solunum, fermantasyon, elektron taşıma sistemi, ATP sentezi",
+"cikti": [
+"Canlıların yaşamına devam edebilmesi için enerjinin gerekliliğini sorgulayabilme",
+"Fotosentez reaksiyonlarıyla ilgili bilimsel model oluşturabilme",
+"Fotosentezde kullanılan ve üretilen maddelerle ilgili deney yapabilme",
+"Kemosentez hakkında bilgi toplayabilme",
+"Canlılarda sindirim çeşitlerini ve yapılarını sınıflandırabilme",
+"İnsanda enerji eldesi için sindirim, emilim ve taşıma süreçlerinin gerekliliği ile ilgili bilimsel çıkarım yapabilme",
+"Hücresel solunum reaksiyonlarıyla ilgili bilimsel model oluşturabilme",
+"Farklı besin gruplarından enerji eldesi süreçlerini karşılaştırabilme",
+"Fermantasyon ile ilgili deney yapabilme",
+"Besinlerden elde edilen enerjinin canlının metabolik süreçlerine katkısı ile ilgili bilimsel çıkarım yapabilme"
+],
+"sinav": [
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"2-1"
+]
+]
+},
+{
+"ad": "Ekoloji",
+"konular": [
+"Ekosistemin bileşenleri",
+"Tür içi ve türler arası etkileşimler",
+"Süksesyon",
+"Popülasyon dinamikleri",
+"Ekosistemde madde ve enerji akışı",
+"Madde döngüleri (su, karbon, azot)",
+"Ekolojik sürdürülebilirliğin önemi",
+"Sürdürülebilirliği engelleyen durumlar",
+"Ekolojik sürdürülebilirliğin sağlanması"
+],
+"kavram": "rekabet, süksesyon, erozyon, endemik, iklim değişikliği, ötrofikasyon, çevre direnci, taşıma kapasitesi",
+"cikti": [
+"Ekosistemin cansız ve canlı bileşenleri arasındaki ilişkileri çözümleyebilme",
+"Komünitelerde ve popülasyonlarda görülen etkileşimleri ve değişimleri sorgulayabilme",
+"Ekosistemdeki enerji akışıyla ilgili tümevarımsal akıl yürütebilme",
+"Madde döngüleri ile ilgili bilimsel model oluşturabilme",
+"Ekolojik sürdürülebilirliğin önemini yorumlayabilme",
+"Çevresinde sürdürülebilirliği kısıtlayan durumlarla ilgili gözleme dayalı tahmin yapabilme",
+"Ekolojik ayak izini küçültebilme yollarını bilimsel olarak sorgulayabilme",
+"Doğal kaynakların ve biyoçeşitliliğin korunması için alınan önlemleri sorgulayabilme",
+"Çevresinde atık yönetimi konusunda yapılan çalışmalarla ilgili bilgi toplayabilme"
+],
+"sinav": [
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1",
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"geçen yıl",
+"geçen yıl"
+]
+},
+{
+"id": "edebiyat",
+"ad": "Türk Dili ve Edebiyatı",
+"uniteler": [
+{
+"ad": "Sözün Ezgisi",
+"konular": [
+"Koşuk ve türkü",
+"Koşma ve ninni (ara metin)",
+"Masal",
+"Ezgi, ahenk ve ritim",
+"İsim ve sıfatlar, isim ve sıfat tamlamaları",
+"Şiir dinletisi ve film şeridi yazma"
+],
+"kavram": "ahenk, anonim, ezgi, gelenek, kurmaca, masal anlatıcısı, masalın bölümleri, olağanüstülük, ritim, sözlü kültür, varyant, yapı unsurları (olay, kişiler, zaman, mekân)",
+"cikti": [],
+"sinav": [
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+]
+]
+},
+{
+"ad": "Kelimelerin Ritmi",
+"konular": [
+"Gazel",
+"Saf şiir",
+"Ahenk unsurları: ölçü, kafiye, aruz",
+"Zamir, edat, bağlaç ve ünlem",
+"Bilgilendirici metni edebî metne dönüştürme"
+],
+"kavram": "açık ve örtük ileti, ahenk unsurları, aruz, beyit, gerçeklik, imge, kafiye, ölçü, ritim, sembol (simge)",
+"cikti": [],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Dünden Bugüne",
+"konular": [
+"Destan (doğal ve yapma destan)",
+"Mesnevi",
+"Halk hikâyesi",
+"Fabl ve fabl yazma",
+"Destan sunumu"
+],
+"kavram": "anlatım biçimleri, destan, didaktik üslup, doğal destan, fabl, halk hikâyesi, kurmaca, mesnevi, motif, olağanüstülük, sözlü gelenek, yapma destan",
+"cikti": [],
+"sinav": [
+[
+"2-1",
+"2-2"
+],
+[
+"2-1",
+"2-2"
+],
+[
+"2-1",
+"2-2"
+],
+[
+"2-1",
+"2-2"
+],
+[
+"2-1",
+"2-2"
+]
+]
+},
+{
+"ad": "Nesillerin Mirası",
+"konular": [
+"Dede Korkut hikâyeleri",
+"Tanzimat Dönemi şiiri",
+"Servetifünun romanı ve Fecriati şiiri",
+"Millî Edebiyat Dönemi",
+"Fiiller",
+"Hikâyeyi şiire dönüştürme"
+],
+"kavram": "açık ve örtük ileti, değişim, dönem, hikâye, kurmaca, millî bilinç, millî edebiyat, olağanüstülük, roman, sözlü kültür, şiir, yaşantı, yenilik",
+"cikti": [],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"bu yıl",
+"geçen yıl"
+]
+},
+{
+"id": "tarih",
+"ad": "Tarih",
+"uniteler": [
+{
+"ad": "Türkistan’dan Türkiye’ye (1040-1299)",
+"konular": [
+"Önemli askerî mücadeleler (1040-1299)",
+"Türk devlet ve ordu teşkilatında değişim",
+"Sosyal yaşam ve ekonomik faaliyetler",
+"Türk-İslam medeniyetinde bilim, kültür, eğitim ve sanat"
+],
+"kavram": "Ahilik, fetih, fütüvvet, gaza, Haçlı, medrese, örf, sultan, şifahane, tekke, Türkiye",
+"cikti": [
+"Türkistan’dan Türkiye’ye uzanan süreçte 1040-1299 yılları arasında meydana gelen önemli askerî mücadelelerin Türk tarihinin seyrine etkilerini karşılaştırabilme",
+"Türkistan’dan Türkiye’ye uzanan süreçte Türklerde devlet ve ordu teşkilatında meydana gelen değişim ve sürekliliği yorumlayabilme",
+"Türkistan’dan Türkiye’ye uzanan süreçte Türklerin sosyoekonomik faaliyetleri ile yerleşme ve şehirleşme anlayışları arasındaki ilişkiyi sorgulayabilme",
+"Türkistan’dan Türkiye’ye uzanan süreçte Türk-İslam medeniyetinde bilim, kültür, eğitim ve sanat alanlarında meydana gelen gelişmeleri Anadolu’nun Türkleşme ve İslamlaşma sürecine etkisi açısından değerlendirebilme"
+],
+"sinav": [
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Beylikten Devlete Osmanlı (1299-1453)",
+"konular": [
+"Osmanlı’nın kuruluşuna dair farklı görüşler",
+"Anadolu ve Rumeli’deki siyasi ve askerî mücadeleler",
+"Devletleşme: ordu, hukuk ve toprak sistemi",
+"Fethedilen topraklarda kalıcı olma politikaları",
+"İlim ve irfan geleneği: mekânlar ve kişiler"
+],
+"kavram": "devşirme sistemi, irfan, iskân, istimalet, kapıkulu, Rumeli Türklüğü, tımar, vakıf",
+"cikti": [
+"Osmanlı Devleti’nin kuruluşuna dair farklı görüşleri tartışabilme",
+"1299-1453 yılları arasında Osmanlı Devleti’nin Anadolu ve Rumeli’de gerçekleştirdiği siyasi ve askerî mücadeleleri yorumlayabilme",
+"Osmanlı Devleti’nin ordu, hukuk ve toprak sistemi ile devletleşme süreci arasındaki ilişkiyi çözümleyebilme",
+"Osmanlı Devleti’nin fethettiği topraklarda kalıcı olabilmek için izlediği politikaları sorgulayabilme",
+"Osmanlı Devleti’nin ilim ve irfan geleneğinin oluşmasında şehir, kurum ve şahsiyetlerin etkilerine dair fikirler üretebilme"
+],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+]
+]
+},
+{
+"ad": "Cihan Devleti Osmanlı (1453-1683)",
+"konular": [
+"1453-1683 arası siyasi ve askerî mücadeleler",
+"Yönetim ve ordu yapısında değişim",
+"Avrupa’nın sömürgeci politikalarının etkileri",
+"Önemli isyanlar: neden ve sonuçları",
+"Bilim, kültür, eğitim ve sanat (1453-1683)"
+],
+"kavram": "Celâli, cihanşümul, ıslahat, isyan, koloni, rasathane, sömürgecilik, vezir",
+"cikti": [
+"1453-1683 yılları arasındaki siyasi ve askerî mücadelelerin Osmanlı Devleti’nin cihan devleti hâline gelmesindeki rolüne ilişkin özgün fikirler üretebilme",
+"1453-1683 yılları arasında Osmanlı Devleti’nin yönetim ve ordu yapısında meydana gelen değişim ve sürekliliğe ilişkin kaynakları yorumlayabilme",
+"Avrupalıların sömürgeci politikalarının etkilerini tarihsel bağlamı içerisinde değerlendirebilme",
+"1453-1683 yılları arasında Osmanlı Devleti’nde gerçekleşen önemli isyanların neden ve sonuçlarını müzakere edebilme",
+"1453-1683 yılları arasında Osmanlı Devleti’nde bilim, kültür, eğitim ve sanat alanlarında ortaya çıkan gelişmelere ilişkin oluşturduğu özgün ürünleri paylaşabilme"
+],
+"sinav": [
+[
+"2-1",
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"bu yıl",
+"geçen yıl"
+]
+},
+{
+"id": "cografya",
+"ad": "Coğrafya",
+"uniteler": [
+{
+"ad": "Coğrafyanın Doğası",
+"konular": [
+"Coğrafi bakış"
+],
+"kavram": "coğrafi bakış, dağılış, değişim, hareket, konum, mekân, zaman",
+"cikti": [
+"Örnek olay, olgu ve/veya mekânı coğrafyanın temel kavramları ile ilişkilendirebilme"
+],
+"sinav": [
+[
+"1-1"
+]
+]
+},
+{
+"ad": "Mekânsal Bilgi Teknolojileri",
+"konular": [
+"CBS ve uzaktan algılamanın uygulama alanları",
+"Mekânsal verilerin haritalara aktarılması"
+],
+"kavram": "CBS, uydu görüntüsü, uzaktan algılama, veri",
+"cikti": [
+"Örnek uygulamalar üzerinden CBS ve uzaktan algılamanın kullanım alanlarını özetleyebilme",
+"Mekânsal bilgi teknolojilerini kullanarak altlık haritalar üzerinde mekânsal veriler oluşturabilme"
+],
+"sinav": [
+[
+"1-1"
+],
+[
+"1-1"
+]
+]
+},
+{
+"ad": "Doğal Sistemler ve Süreçler",
+"konular": [
+"Tektonik süreçler",
+"İklim ve kayaç yapısının aşınma ve çözünmeye etkisi",
+"Aşınım ve birikim süreçleri",
+"Yeryüzü şekilleri: gözlem ve saha çalışması",
+"Yeryüzü şekilleri ve beşerî faaliyetler"
+],
+"kavram": "alüvyal, antroposen, aşınma, birikme, çözünme, deprem, fay, jeolojik zaman, jeotermal, karstlaşma, kayaç döngüsü (kayaç çevrimi), levha, orojenez, taşınma, tektonizma, topoğrafya, volkanizma",
+"cikti": [
+"Yerkürenin tektonik yapısını çözümleyebilme",
+"Yeryüzü şekillerinin oluşumunda etkili olan aşınma ve çözünme süreçleri ile iklim ve kayaç özellikleri arasındaki ilişkileri yapılandırabilme",
+"Yeryüzü şekillerinin oluşumunu aşınım ve birikim süreçleri açısından çözümleyebilme",
+"Yeryüzü şekillerinin oluşumunda doğal süreçlerin etkilerini saha/sanal saha çalışmalarıyla araştırabilme",
+"Yakın çevresindeki yeryüzü şekilleri ile beşerî faaliyetler arasındaki etkileşimi sorgulayabilme"
+],
+"sinav": [
+[
+"1-1"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Beşerî Sistemler ve Süreçler",
+"konular": [
+"Yerleşmelerin kuruluşu ve gelişimi",
+"Yerleşmelerin fonksiyonları"
+],
+"kavram": "bağlantı, konum, mekân, şehir, yerleşme, yerleşme fonksiyonu",
+"cikti": [
+"Yerleşme yeri seçiminde ve yerleşmelerin gelişiminde etkili olan coğrafi faktörleri sorgulayabilme",
+"Türkiye ve dünyadaki yerleşmeleri fonksiyonlarına göre sınıflandırabilme"
+],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2",
+"2-1"
+]
+]
+},
+{
+"ad": "Ekonomik Faaliyetler ve Etkileri",
+"konular": [
+"Ekonomik faaliyetlerin özellikleri",
+"Ekonomik sektörler ve gelişmişlik",
+"Türkiye ekonomisinin sektörel dağılımı"
+],
+"kavram": "ekonomik faaliyet, ekonomik sektör, gayrisafi millî hasıla (GSMH), gayrisafi yurt içi hasıla (GSYİH), gelişmişlik, istihdam",
+"cikti": [
+"Ekonomik faaliyetleri sektörlere göre sınıflandırabilme",
+"Ekonomik sektörlerin dağılımını gösteren tablo, grafik, şekil ve/veya diyagramlar üzerinden farklı gelişmişlik seviyesine sahip ülkeleri karşılaştırabilme",
+"Ekonomik sektörlerin Türkiye ekonomisindeki yeri ve önemini gösteren tablo, grafik, şekil ve/veya diyagram hazırlayabilme"
+],
+"sinav": [
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1",
+"2-2"
+]
+]
+},
+{
+"ad": "Afetler ve Sürdürülebilir Çevre",
+"konular": [
+"Afetlerle mücadelede iyi uygulama örnekleri",
+"Afetlere karşı dirençli yaşam alanları",
+"Afetlerden korunma",
+"Afet bilinci"
+],
+"kavram": "afet bilinci, afete dirençli toplum, afete dirençli yaşam alanı, Yeşil Vatan",
+"cikti": [
+"Afetlerle mücadelede iyi uygulama örneklerini sorgulayabilme",
+"Afete dirençli yaşam alanlarının coğrafi koşullarını çözümleyebilme",
+"Mekânın özelliklerine göre afetlerden korunma uygulamalarına karar verebilme",
+"Afetlerden korunma amacı ile afet bilinci oluşturmanın faydalarını yansıtabilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+},
+{
+"ad": "Bölgeler, Ülkeler ve Küresel Bağlantılar",
+"konular": [
+"Türk kültürünün mekânsal özellikleri"
+],
+"kavram": "kültür ocağı, kültürel miras, Türkistan, Türk dünyası, Türk kültürü",
+"cikti": [
+"Türk dünyasının ortak kültürel özellikleri hakkında analojik çıkarım yapabilme"
+],
+"sinav": [
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"bu yıl",
+"geçen yıl"
+]
+},
+{
+"id": "felsefe",
+"ad": "Felsefe",
+"uniteler": [
+{
+"ad": "Felsefenin Doğası",
+"konular": [
+"Felsefenin anlamı",
+"Felsefi düşüncenin özellikleri",
+"Felsefi düşüncenin gelişimi",
+"Felsefi sorunun temel özellikleri",
+"Felsefenin diğer alanlarla ilişkisi",
+"Felsefenin bireysel ve toplumsal işlevi"
+],
+"kavram": "bilgelik, felsefe, filozof, refleksiyon, sorgulama",
+"cikti": [
+"Felsefenin anlamını, gelişim sürecini ve işlevini sorgulayabilme"
+],
+"sinav": [
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+]
+]
+},
+{
+"ad": "Felsefe, Mantık ve Argümantasyon",
+"konular": [
+"Düşünme ve dil ilişkisi",
+"Mantık ve argümantasyonun temel kavramları",
+"Argümantasyonun yapısı"
+],
+"kavram": "akıl yürütme, argüman, dil, düşünme, mantık, safsata, tutarlılık",
+"cikti": [
+"Düşünme ve dil ilişkisini yapılandırabilme",
+"Mantığın temel kavramlarını ve argümantasyon sürecini yorumlayabilme."
+],
+"sinav": [
+[
+"1-1"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+]
+]
+},
+{
+"ad": "Varlık Felsefesi",
+"konular": [
+"Varlık felsefesinin konusu ve kavramları",
+"Varlık felsefesinin temel problemleri"
+],
+"kavram": "fenomen, idea, madde, oluş, öz, töz, varlık, varoluş",
+"cikti": [
+"Varlık felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme"
+],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Bilgi Felsefesi",
+"konular": [
+"Bilgi felsefesinin konusu ve kavramları",
+"Bilginin imkânı, kaynağı ve doğruluk ölçütleri"
+],
+"kavram": "bilgi, doğruluk, gerçeklik",
+"cikti": [
+"Bilgi felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme"
+],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Ahlak Felsefesi",
+"konular": [
+"Ahlak felsefesinin konusu ve kavramları",
+"Evrensel ahlak yasası, özgürlük ve sorumluluk"
+],
+"kavram": "ahlak, erdem, etik, iyi, kötü, özgürlük, sorumluluk, vicdan",
+"cikti": [
+"Ahlak felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme"
+],
+"sinav": [
+[
+"2-1",
+"2-2"
+],
+[
+"2-1",
+"2-2"
+]
+]
+},
+{
+"ad": "Estetik ve Sanat Felsefesi",
+"konular": [
+"Estetik ve sanat felsefesinin konusu ve kavramları",
+"Sanatın ne olduğu, güzellik ve ortak estetik yargılar"
+],
+"kavram": "estetik, hoş, güzellik, sanat, sanat eseri",
+"cikti": [
+"Estetik ve sanat felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme"
+],
+"sinav": [
+[
+"2-1",
+"2-2"
+],
+[
+"2-1",
+"2-2"
+]
+]
+},
+{
+"ad": "Siyaset Felsefesi",
+"konular": [
+"Siyaset felsefesinin konusu ve kavramları",
+"Devletin kökeni, iktidarın kaynağı, ideal düzen ve ütopyalar"
+],
+"kavram": "adalet, birey, devlet, eşitlik, iktidar, özgürlük, toplum, ütopya",
+"cikti": [
+"Siyaset felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+},
+{
+"ad": "Din Felsefesi",
+"konular": [
+"Din felsefesinin konusu ve kavramları",
+"Tanrı’nın varlığı, evrenin sonluluğu, ruhun ölümsüzlüğü"
+],
+"kavram": "din, ibadet, iman, inanç, kutsal, mucize, Tanrı, vahiy",
+"cikti": [
+"Din felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+},
+{
+"ad": "Bilim Felsefesi",
+"konular": [
+"Bilim felsefesinin konusu ve kavramları",
+"Bilimin ne olduğu ve bilimi oluşturan unsurlar"
+],
+"kavram": "bilim, bilimsel yöntem, gözlem, hipotez, kuram, paradigma, yasa",
+"cikti": [
+"Bilim felsefesinin konusunu, kavramlarını ve problemlerini muhakeme edebilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"bu yıl",
+"geçen yıl"
+]
+},
+{
+"id": "din",
+"ad": "Din Kültürü ve Ahlak Bilgisi",
+"uniteler": [
+{
+"ad": "İslam’da Varlık ve Bilgi",
+"konular": [
+"İslam’da bilgi ve bilginin kaynakları",
+"Allah-âlem ilişkisi",
+"Kur’an’dan mesajlar: İsra 36, Mülk 23"
+],
+"kavram": "akıl, bilgi, gayb, mütevatir, sadık haber, şehadet, varlık",
+"cikti": [
+"İslam’da bilginin yerini ve kaynaklarını çözümleyebilme",
+"Allah-âlem ilişkisini tefekkür ederek sorgulayabilme",
+"İsra suresi 36 ve Mülk suresi 23. ayetlerin mesajlarını özetleyebilme"
+],
+"sinav": [
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+],
+[
+"1-1",
+"1-2"
+]
+]
+},
+{
+"ad": "Allah’ı Tanımak",
+"konular": [
+"Allah’ın varlığının delilleri",
+"Allah’ı isim ve sıfatlarıyla tanımak",
+"Kur’an’dan mesajlar: Haşr 22-24"
+],
+"kavram": "delil, evren, gaye, marifetullah, nizam, teleoloji",
+"cikti": [
+"Allah’ın (cc) varlığının delilleri üzerine akıl yürütebilme",
+"Allah’ı (cc) gereği gibi tanıyabilmek için O’nun isim ve sıfatlarını hayata yansıması bakımından sentezleyebilme",
+"Haşr suresi 22-24. ayetlerin mesajlarını özetleyebilme"
+],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "İslam’ın Evrensel Mesajları",
+"konular": [
+"İslam’ın tevhit ilkesi",
+"İslam’da adalet ve eşitlik",
+"İslam ve barış",
+"Kur’an’dan mesajlar: Nahl 90, Nisa 58, Bakara 208"
+],
+"kavram": "cihat, emanet, emniyet, güven, hak, hukuk, liyakat",
+"cikti": [
+"İslam’ın evrensel mesajlarından biri olan tevhit ilkesi hakkında bilgi toplayabilme",
+"İslam’ın adalet ve eşitlik ilkeleri arasındaki ilişkiyi sentezleyebilme",
+"İslam ve barış ilişkisini yorumlayabilme",
+"Nahl suresi 90, Nisa suresi 58 ve Bakara suresi 208. ayetlerin mesajlarını özetleyebilme"
+],
+"sinav": [
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+]
+]
+},
+{
+"ad": "Din, Çevre ve Teknoloji",
+"konular": [
+"İnsan, çevre ve ahlak",
+"Teknoloji ve ahlak",
+"Çevre ve teknoloji",
+"Kur’an’dan mesajlar: Rum 41"
+],
+"kavram": "çevre, teknoloji",
+"cikti": [
+"İnsan, çevre ve ahlak arasındaki ilişkiyi yorumlayabilme",
+"Teknoloji ve ahlak ilişkisini çözümleyebilme",
+"Çevre ve teknoloji ilişkisini özetleyebilme",
+"Rum suresi 41. ayetin mesajlarını özetleyebilme"
+],
+"sinav": [
+[
+"2-1",
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+},
+{
+"ad": "İslam Düşüncesinde İtikadi-Siyasi ve Fıkhi Yorumlar",
+"konular": [
+"Dinî yorum farklılıklarının sebepleri",
+"İtikadi-siyasi ve fıkhi yorumlar",
+"Kur’an’dan mesajlar: Hucurat 13"
+],
+"kavram": "Ehlisünnet, fıkıh, itikat, mezhep, tevil",
+"cikti": [
+"Dinî yorum farklılıklarının ortaya çıkış sebeplerini sentezleyebilme",
+"İslam düşüncesindeki itikadi-siyasi ve fıkhi yorumları karşılaştırabilme",
+"Hucurat suresi 13. ayetin mesajını özetleyebilme"
+],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"geçen yıl",
+"geçen yıl"
+]
+},
+{
+"id": "ingilizce",
+"ad": "İngilizce",
+"uniteler": [
+{
+"ad": "School Life & Education",
+"konular": [
+"Types of schools and extracurricular activities",
+"School anxiety and stress",
+"National days and celebrations",
+"Grammar: Simple Present and Present Progressive",
+"Grammar: Nothing, something, anything",
+"Grammar: Question tags (present)",
+"Grammar: Adverbs of frequency"
+],
+"kavram": "",
+"cikti": [],
+"sinav": [
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+]
+]
+},
+{
+"ad": "Classroom Life & Learning",
+"konular": [
+"Learning activities in the classroom",
+"Personal learning styles",
+"Learning with technology",
+"Grammar: Will and be going to",
+"Grammar: Should, ought to, must, have to",
+"Grammar: Reflexive pronouns",
+"Grammar: Can and might"
+],
+"kavram": "",
+"cikti": [],
+"sinav": [
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+],
+[
+"1-1"
+]
+]
+},
+{
+"ad": "Personal Life & Well-being",
+"konular": [
+"Body parts and illnesses",
+"Well-being today and in the future",
+"Fashion and personal preferences",
+"Grammar: Future tenses (review)",
+"Grammar: Comparative adjectives",
+"Grammar: Adjectives ending in -ing and -ed",
+"Grammar: As…as, same…as, like, alike"
+],
+"kavram": "",
+"cikti": [],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Family Life & Home",
+"konular": [
+"Family routines today and in the past",
+"Hobbies and interests of family members",
+"Houses and families from the world",
+"Grammar: Simple Past",
+"Grammar: Could for ability",
+"Grammar: Used to"
+],
+"kavram": "",
+"cikti": [],
+"sinav": [
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+],
+[
+"1-2"
+]
+]
+},
+{
+"ad": "Life in the Neighbourhood & City",
+"konular": [
+"Activities in attractions",
+"Getting help from services",
+"Pros and cons of transportation",
+"Grammar: Past Progressive",
+"Grammar: Simple Past and Past Progressive",
+"Grammar: Question tags (past)"
+],
+"kavram": "",
+"cikti": [],
+"sinav": [
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+]
+]
+},
+{
+"ad": "Life in the World & Culture",
+"konular": [
+"Continents, countries and nationalities",
+"Shopping for food",
+"Food culture around the world",
+"Grammar: Present Perfect (since, for, already, just)",
+"Grammar: Be able to",
+"Grammar: Countable and uncountable nouns",
+"Grammar: Need and needn’t"
+],
+"kavram": "",
+"cikti": [],
+"sinav": [
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+],
+[
+"2-1"
+]
+]
+},
+{
+"ad": "Life in Nature & Global Problems",
+"konular": [
+"Natural resources",
+"Problems related to natural resources",
+"Protecting natural resources",
+"Grammar: Defining relative clauses",
+"Grammar: Connecting words: so"
+],
+"kavram": "",
+"cikti": [],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+},
+{
+"ad": "Life in the Universe & the Future",
+"konular": [
+"Planets and space",
+"Life in the universe",
+"Space explorations",
+"Grammar: Zero conditional",
+"Grammar: First conditional"
+],
+"kavram": "",
+"cikti": [],
+"sinav": [
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+],
+[
+"2-2"
+]
+]
+}
+],
+"dayanak": [
+"tahmin",
+"tahmin"
+]
+}
+],
+"sinavlar": {
+"1-1": "1. dönem 1. sınav",
+"1-2": "1. dönem 2. sınav",
+"2-1": "2. dönem 1. sınav",
+"2-2": "2. dönem 2. sınav"
+},
+"sinav_kaynagi": "MEB ÖDSGM konu soru dağılım tabloları, odsgm.meb.gov.tr"
+}

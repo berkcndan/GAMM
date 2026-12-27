@@ -130,6 +130,14 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 
 **Android (normal arama gibi çalar):** Panel > GAMM > Beni ara > **Telefonu eşle** de, karekodu telefonunun kamerasıyla okut. Açılan sayfadan **Uygulamayı indir**, kur, sayfaya dönüp **Uygulamayla eşle**'ye bas. Uygulamanın istediği izinleri ver. Kaynağı `telefon/` klasöründedir.
 
+**Ders çalışma modu:** `ders modunu aç`, `fotosentez çalışalım`, `40 dakika çalışalım` ya da **+ > Ders çalış**. 10. sınıfın 10 dersi ve 224 konusu MEB'in resmî programından ([tymm.meb.gov.tr](https://tymm.meb.gov.tr)) alınmıştır. Konuya dokun: anlatır; **Test**: beceri temelli sorular yazar, cevaplarını ikinci kez çözüp denetler. Yanlışların 1, 3, 7, 16 ve 35 gün sonra yeniden sorulur. Süre tutar, mola verdirir, çalışırken mesaj bildirimlerini susturur.
+
+**Ekrandan soru çözme:** Her yerde **Ctrl+Alt+S** (ya da `ekrandaki soruyu çöz`, ya da görüntüyü ders ekranına Ctrl+V). Soruyu çerçevele; önce ipucu verir, istersen adım adım çözer. Soru iki kez çözülür, sonuçlar tutmazsa bunu söyler. Yalnızca seçtiğin parça, izin verdiğin modele gider. Anlatım ve çözümler modeldendir, yanlış olabilir.
+
+**Sınavlar, temel, notlar:** Konular dört yazılıya bölünmüştür (1. dönem 1-2, 2. dönem 1-2). Kaynak MEB ÖDSGM'nin konu soru dağılım tablolarıdır; o yılın tablosu yayımlanmamışsa geçen yılınki, o da yoksa tahmin kullanılır ve ekranda yazar. Okulun farklıysa konuyu taşı. **Yazılı provası** açık uçlu sorar ve puanlar. Yanlışta **Nerede hata yaptım?** hatanın yerini, altındaki eksik konuyu bulur; bilmediğin konuya dokundukça en temele iner. **Notlarım**: yazdığın notta yanlış anladığın yeri gösterir, kabul edersen düzeltir, hepsini PDF yapar.
+
+**Arkadaşına ders erişimi:** Panel > GAMM > **Arkadaşına ders erişimi**. Bir ad yaz, anahtarı ya da bağlantıyı arkadaşına gönder; telefonundan [GAMM Ders](https://berkcndan.github.io/GAMM/ders/) sayfasını açar. Yalnızca ders kısmını kullanır, çalıştıkları ayrı tutulur ve sana gösterilmez. Cevapları senin bilgisayarındaki GAMM hazırlar (açık olmalı) ve senin Groq/Gemini kotandan düşer; anahtarların bilgisayarından çıkmaz. İstediğin an kapat ya da sil.
+
 **Ses seçimi:** Panel > GAMM > *GAMM'ın sesi*: beş doğal erkek sesten birine dokun, hem seçilir hem bir cümle söyler (ilk seferde 125 MB iner, sonra internetsiz çalışır).
 
 **Öğrenme modu:** Güncel ya da bilmediği bir şey sorulunca GAMM Groq'un veya Gemini'nin web aramasıyla araştırır, bulduğunu kaynağıyla Panel > Hafıza > *Öğrendiklerim*'e yazar ve sonra oradan kullanır. `şunu araştır: …`, `şunu bil: …`, `ne öğrendin`, `unut: …`, `öğrenme modunu kapat`. Fiyat, skor gibi bilgiler dört saat sonra yeniden araştırılır.

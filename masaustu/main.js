@@ -1,6 +1,6 @@
 // GAMM masaüstü uygulaması. Python çekirdeğini gizli çalıştırır, arayüzü kendi penceresinde gösterir.
 // Çekirdekle stdin/stdout üzerinden konuşur (gamm/core/kabuk.py); uzaktan denetim portu açılmaz.
-const { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, nativeTheme, Tray, session, shell, globalShortcut, powerMonitor } = require('electron');
+const { app, BrowserWindow, Menu, desktopCapturer, dialog, ipcMain, nativeTheme, Tray, session, shell, globalShortcut, powerMonitor, screen } = require('electron');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs'), net = require('node:net'), path = require('node:path'), readline = require('node:readline');
 
@@ -39,6 +39,7 @@ async function start() {
   makeTray();
   await main.loadFile(path.join(__dirname, 'acilis.html'));
   globalShortcut.register('Control+Alt+G', () => (main?.isFocused() ? main.minimize() : raise()));
+  globalShortcut.register('Control+Alt+S', () => shoot().then(() => { raise(); setTimeout(() => tell({ event: 'shot' }), 300); }).catch((e) => log(`ekran alınamadı: ${e.message}`)));
   launch(port, data, home);
   for (let i = 0; i < 480; i++) {
     if (!core || quitting) return; try { if ((await fetch(url + '/health')).ok) { if (UP.pending()) { UP.ok(); log('güncelleme tamam'); } if (main) await main.loadURL(url); nobet(port, data, home); return; } } catch {}
@@ -103,7 +104,27 @@ const part = (k) => session.fromPartition(`persist:hesap-${k}`);
 const cdp = (k, m, p) => { const w = wins.get(k); if (!w) throw new Error('pencere kapalı'); return w.webContents.debugger.sendCommand(m, p); };
 async function run(k, expression) { if (k === 'alisveris' && !HOSTS[k].test(new URL(wins.get(k)?.webContents.getURL() || 'about:blank').hostname)) throw new Error('mağaza sayfasında değil');      // banka ya da ödeme sayfasına GAMM hiç dokunmaz
   const r = await cdp(k, 'Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description?.split('\n')[0] || 'sayfa hatası'); return r.result.value; }
+/** Farenin bulunduğu ekranın tek karesi. Bellekte durur, diske yazılmaz, istenince bir kez verilir. */
+let shot = null;
+async function shoot() {
+  const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()), k = d.scaleFactor || 1, src = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: Math.round(d.size.width * k), height: Math.round(d.size.height * k) } });
+  const s = src.find((x) => x.display_id === String(d.id)) || src[0]; if (!s || s.thumbnail.isEmpty()) throw new Error('ekran görüntüsü alınamadı'); shot = s.thumbnail.toJPEG(92).toString('base64');
+}
 const OPS = {
+  /** Ders notlarını PDF yapar: betiksiz, ağsız gizli pencere. Dosya İndirilenler'e yazılır, klasörü gösterilir. */
+  async pdf({ html, name }) {
+    const w = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false, partition: 'pdf' } }), tmp = path.join(app.getPath('temp'), `gamm-${process.pid}-${Date.now()}.html`);
+    try {
+      w.webContents.session.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !d.url.startsWith('file:') })); fs.writeFileSync(tmp, String(html), 'utf8'); await w.loadFile(tmp);
+      const b = await w.webContents.printToPDF({ pageSize: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#888"><span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
+      const base = path.join(app.getPath('downloads'), path.basename(String(name)).slice(0, 90)); let to = `${base}.pdf`; for (let i = 2; fs.existsSync(to); i++) to = `${base} (${i}).pdf`;
+      fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, b); shell.showItemInFolder(to); return to;
+    } finally { w.destroy(); fs.rmSync(tmp, { force: true }); }
+  },
+  async shot({ last }) {
+    if (!last || !shot) { const v = main?.isVisible() && !main.isMinimized(); if (v) { main.hide(); await new Promise((r) => setTimeout(r, 380)); } try { await shoot(); } finally { if (v) { main.show(); main.focus(); } } }
+    const s = shot; shot = null; return s;
+  },
   async open({ k, url: u, quiet }) {
     if (!TITLES[k] || !HOSTS[k].test(new URL(u).hostname)) throw new Error('bilinmeyen hesap'); if (wins.has(k)) return quiet ? OPS.go({ k, url: u }) : OPS.show({ k });
     const s = part(k); s.setPermissionRequestHandler((_, p, cb) => cb(false)); s.setPermissionCheckHandler(() => false); s.removeAllListeners('will-download'); s.on('will-download', (e) => e.preventDefault());

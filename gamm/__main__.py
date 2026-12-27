@@ -25,6 +25,8 @@ def run_under_shell(app: App, server: uvicorn.Server) -> None:
     def event(e: dict) -> None:
         if e["event"] == "closed" and (accounts := getattr(app, "accounts", None)) and e.get("k") in accounts.win:
             accounts.win[e["k"]].on_close()
+        if e["event"] == "shot":                                   # Ctrl+Alt+S: kare kabukta bekliyor, ders ekranı onu ister
+            app.bus.publish("ui.command", {"name": "stage.open", "stage": "ders", "arg": {"ss": True, "last": True}}, src="kabuk")
     shell.on_event = event
 
     async def boot() -> None:

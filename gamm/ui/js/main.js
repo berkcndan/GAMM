@@ -7,6 +7,7 @@ import { Voice } from './voice.js';
 import * as stage from './stage.js';
 import { eldeki } from './eldeki.js';
 import { Hands } from './hands.js';
+import { Misafir } from './misafir.js';
 import { WebAra } from './web-ara.js';
 import { Arama } from './arama.js';
 import { Kose } from './kose.js';
@@ -126,7 +127,7 @@ net.on('chat.done', (d, ev) => {
   if (d.status === 'ok') tts.flush(); else tts.stop();
   paint();
 });
-net.on('route.decided', (d, ev) => { lastRoute = { ...d, corr: ev.corr }; chip(); });
+net.on('route.decided', (d, ev) => { if (d.classes?.includes('misafir')) return; lastRoute = { ...d, corr: ev.corr }; chip(); });
 net.on('state.changed', (d) => { core = d.state; paint(); if (d.state === 'alert') setTimeout(() => { if (core === 'alert') { core = 'idle'; paint(); } }, 4000); });
 const setWake = (w) => { wake = w; voice.asleep = !w.awake; if (orb) orb.game = w.game; document.body.classList.toggle('oyunda', w.game); paint(); };
 net.on('wake.changed', setWake);
@@ -134,7 +135,9 @@ net.on('voice.error', (d) => toast(d.message));
 net.on('learn.changed', (d) => { if (d.state === 'ariyor') ctx.demoState('scanning', 50000); else { clearTimeout(ctx.demoT); demo = null; paint(); } });
 net.on('agent.report', (d) => { if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification(d.title, { body: d.text, silent: true }); });
 net.on('settings.changed', (d) => { if (d.what === 'mode') panels.refreshGamm(); });
-net.on('bridge.message', (d) => { const t = `${d.who} sana yazdı (${d.where})`; toast(t); if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification('GAMM', { body: t, silent: true }); });
+let ders = false; net.on('study.changed', () => { net.call('study.view').then((v) => { ders = v.timer.mod === 'calis'; }, () => {}); });
+net.on('bridge.message', (d) => { if (ders) return;      // çalışırken bölünmez; kimin yazdığı molada söylenir
+  const t = `${d.who} sana yazdı (${d.where})`; toast(t); if (!document.hasFocus() && globalThis.Notification?.permission === 'granted') new Notification('GAMM', { body: t, silent: true }); });
 net.on('ui.command', (d) => {
   if (d.name === 'chat.reload' && session === d.session) net.call('archive.open', { id: d.session }).then((m) => ctx.loadChat(d.session, m), () => {});
   if (d.name === 'held.look') held.look(); if (d.name === 'voice.reset') tts.reset();
@@ -189,7 +192,7 @@ net.on('privacy.changed', (d) => { locked = d.lock; chip(); });
 net.on('health.changed', (d) => { for (const h of d.items) { const p = brain?.providers.find((x) => x.id === h.id); if (p) p.problem = h.problem; } chip(); });
 $('route').onclick = () => panels.show('gizlilik');
 
-panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); ctx.webara = new WebAra(ctx); ctx.inCall = () => (ctx.webara.live && ctx.webara.id !== 'es') || document.body.classList.contains('gorusmede'); const kose = new Kose(ctx); goz = new PcGoz(ctx, cameraMode); ctx.shellFront = () => net.call('shell.front').catch(() => {});
+panels.init(ctx); stage.init(ctx); ctx.tts = tts; ctx.voice = voice; new Arama(ctx); ctx.webara = new WebAra(ctx); new Misafir(ctx); ctx.inCall = () => (ctx.webara.live && ctx.webara.id !== 'es') || document.body.classList.contains('gorusmede'); const kose = new Kose(ctx); goz = new PcGoz(ctx, cameraMode); ctx.shellFront = () => net.call('shell.front').catch(() => {});
 new ResizeObserver(() => { stream.scrollTop = stream.scrollHeight; }).observe(stream);
 net.connect();
 startOrb();

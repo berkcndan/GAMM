@@ -83,15 +83,21 @@ def request(app, name: str, question: str, today: str, model: str = ""):
 
 
 async def research(app, question: str) -> tuple[str, list[dict]]:
-    """-> (kısa cevap, kaynaklar). İzin yoksa sorulur; olmazsa nedeni ValueError ile döner."""
-    brain, why = app.brain, []
+    """-> (kısa cevap, kaynaklar)"""
+    text, found = await search(app, question)
+    return text, sources(found)
+
+
+async def search(app, question: str) -> tuple[str, list[tuple[str, str]]]:
+    """-> (kısa cevap, bulunan bütün (adres, başlık)). İzin yoksa sorulur; olmazsa nedeni ValueError ile döner."""
+    brain, why, kind = app.brain, [], getattr(app, "veri", "chat")      # arkadaşın isteği kendi sınıfıyla gider
     question = " ".join(question.split())[:400]
     for name in (n for n in brain.plan() if n != "ollama"):
         p = brain.p[name]
         if x := p.ready() or brain.quota.blocked(name):
             why.append(f"{LABEL[name]}: {x}")
             continue
-        ctx = Context("", [{"role": "user", "content": question, "classes": {"chat"}}])
+        ctx = Context("", [{"role": "user", "content": question, "classes": {kind}}], needs={kind})
         allowed = await brain._consent(name, ctx)
         if allowed is None:
             why.append(f"{LABEL[name]}: izin verilmedi")
@@ -101,7 +107,7 @@ async def research(app, question: str) -> tuple[str, list[dict]]:
             req, web = request(app, name, question, time.strftime("%d.%m.%Y"), model), _Web(_OpenAiReader() if name == "groq" else _GeminiReader())
             brain.quota.spend(name)
             try:
-                text = await brain.read_with(p, req, web, app.gate.ticket(name, {"chat"}, req.body), WAIT)
+                text = await brain.read_with(p, req, web, app.gate.ticket(name, {kind}, req.body), WAIT)
                 break
             except (ProviderError, PrivacyBlocked) as e:
                 log.warning("araştırma %s %s: %s", name, model, e)
@@ -111,6 +117,6 @@ async def research(app, question: str) -> tuple[str, list[dict]]:
         found = web.found + [(u, "") for u in _URL.findall(text)]
         out = clean(text)
         if out and "BULUNAMADI" not in out:
-            return out, sources(found)
+            return out, found
         why.append(f"{LABEL[name]}: bir şey bulamadı")
     raise ValueError("; ".join(why) or "araştırma için Groq ya da Gemini gerekiyor; şu an yalnızca yerel model açık")

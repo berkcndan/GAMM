@@ -59,6 +59,7 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `approval.request` | title, detail, options, timeout | Karar bekleniyor |
 | `approval.unclear` | id, text | Görüşmede verilen cevap anlaşılmadı, yeniden sorulur |
 | `approval.closed` | id, choice | Karar verildi ya da süre doldu (= hayır) |
+| `study.changed` | – | Ders sayacı, ilerleme ya da tekrar listesi değişti |
 | `learn.changed` | q, state | Bir konu araştırılıyor ya da bitti |
 | `memory.changed` | what | profile, notes ya da archive |
 | `people.changed` | | Kişi kartları değişti |
@@ -80,6 +81,9 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `pool.changed` | busy, done, total | Kişi havuzu ilerledi |
 | `webcall.ring` | id | Telefon hattını hazırla |
 | `webcall.msg` | payload | Telefondaki sayfa arıyor (mühürlü teklif) |
+| `guest.offer` | g, c, src, payload | Arkadaşın telefonu ders için bağlanıyor |
+| `guest.out` | g, m | Arkadaşın telefonuna gidecek ders haberi; bu ekranda gösterilmez |
+| `guest.end` | g | Arkadaş erişimi kapandı |
 | `webcall.end` | id | Telefon hattını kapat |
 | `setup.progress` | part, text, state | Yerel model kurulumu: run, done, error |
 | `self.changed` | id, status | Yama atölyesinde durum değişti |

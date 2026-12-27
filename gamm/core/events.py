@@ -32,6 +32,7 @@ EVENTS: dict[str, Spec] = {
     "approval.unclear": Spec(("id", "text"), "Görüşmede verilen cevap anlaşılmadı, yeniden sorulacak"),
     "approval.closed": Spec(("id", "choice"), "Onay cevaplandı ya da süresi doldu"),
     # hafıza
+    "study.changed": Spec((), "Ders çalışma: sayaç, ilerleme ya da tekrar listesi değişti"),
     "learn.changed": Spec(("q", "state"), "Öğrenme: araştırma başladı ya da bitti (state = ariyor | bitti)"),
     "memory.changed": Spec(("what",), "Profil, not veya arşiv değişti: what = profile | notes | archive"),
     "people.changed": Spec((), "Kişi kartları değişti"),
@@ -63,6 +64,9 @@ EVENTS: dict[str, Spec] = {
     "pool.changed": Spec(("busy", "done", "total"), "Kişi havuzu ilerledi"),
     "webcall.ring": Spec(("id",), "Telefon hattını hazırla"),
     "webcall.msg": Spec(("payload",), "Telefondaki sayfa arıyor (mühürlü teklif)"),
+    "guest.offer": Spec(("g", "c", "src", "payload"), "Arkadaşın telefonu ders için bağlanıyor (mührü açılmış teklif)"),
+    "guest.out": Spec(("g", "m"), "Arkadaşın telefonuna gidecek ders haberi; bu ekranda gösterilmez"),
+    "guest.end": Spec(("g",), "Arkadaş erişimi kapandı"),
     "webcall.end": Spec(("id",), "Telefon hattını kapat"),
     "setup.progress": Spec(("part", "text", "state"), "Yerel model kurulumu ilerledi: run | done | error"),
     "self.changed": Spec(("id", "status"), "Yama atölyesinde durum değişti"),

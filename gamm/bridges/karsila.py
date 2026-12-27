@@ -57,6 +57,8 @@ class Welcome:
             return False
         hour = datetime.fromtimestamp(now).hour
         busy = a.reminders.talk or a.reminders.ringing or a.wake.game or (getattr(a, "webcall", None) and a.webcall.state) or a.assistant.busy or a.approvals.pending() or getattr(getattr(a, "sleep", None), "on", False)
+        if getattr(a, "study", None) and a.study.timer["mod"]:       # ders çalışırken sohbet açılmaz
+            return False
         if not a.prefs.value["chatty"] or idle is None or idle > 60 or busy or not 9 <= hour < 24 or now - max(self.heard, self.last) < QUIET:
             self.next = max(self.next, now + 60)
             return False
