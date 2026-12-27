@@ -212,11 +212,7 @@ def register(app) -> None:
             raise ValueError(f"En çok {MAX_GUESTS} kişiye erişim verebilirsin; önce birini sil.")
         if app.gate.lock:
             raise ValueError("Gizlilik kilidi açık.")
-        a = await app.approvals.ask(f"{ad} ders kısmını telefonundan kullansın mı?", f"{ad}, vereceğin anahtarla yalnızca ders ekranını kullanır; dosyalarına, mesajlarına, ekranına ve sohbetine erişemez. "
-                                    "Ders soruları ve yüklediği soru fotoğrafları senin Groq ve Gemini hesabınla cevaplanır, yani senin kotandan düşer (günde en çok "
-                                    f"{DAILY} istek). GAMM açıkken bilgisayarın PeerJS buluşma sunucusuna bağlı kalır; bağlanırken PeerJS, Cloudflare ve Google sunucuları IP adresini görür, içeriği göremez.",
-                                    [("yes", "Evet, anahtar ver"), ("deny", "Hayır")], kind="privacy")
-        if a.choice != "yes":
+        if d.get("onay") is not True:                            # kapsamı panelde, düğmenin hemen altında yazar (panel-arkadas.js)
             raise ValueError("Anahtar oluşturulmadı.")
         w.items.append({"id": secrets.token_hex(6), "ad": ad, "key": base64.urlsafe_b64encode(secrets.token_bytes(32)).decode().rstrip("="), "on": True})
         w.save()

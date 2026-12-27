@@ -1,11 +1,10 @@
 {
- "surum": "2.20.1",
+ "surum": "2.20.2",
  "taban": 2,
- "sha256": "d197c514d4dd5ac32ae361c7d304f1d7a024970b9065424991bb61ec9bd85ec5",
- "boyut": 5019064,
+ "sha256": "8dc848a9ee4528e06e900762cc3ff2b5e64cafc8ee363766f391efd8374f6464",
+ "boyut": 5020045,
  "notlar": [
-  "“Ders çalış açılamadı” hatası giderildi",
-  "Yarıda kesilen bir bağlantı artık yeni ekranların açılmasını engellemiyor",
-  "Bir ekran açılamazsa GAMM kendini toparlayıp aynı ekranı açıyor"
+  "Anahtar oluştur’a basınca onay ve bağlantı hemen altında çıkıyor",
+  "Ders ekranının çizgileri seçtiğin renge uyuyor"
  ]
 }

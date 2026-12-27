@@ -4,7 +4,6 @@ import time
 
 import pytest
 
-from conftest import answer
 from gamm.bridges.misafir import CLOUDS, DAILY, topic
 from gamm.core.muhur import pack
 
@@ -17,15 +16,14 @@ async def app(make):
 
 
 async def friend(app, name="Ece"):
-    answer(app, "yes")
-    return (await app.commands["guest.add"]({"ad": name}))[-1]
+    return (await app.commands["guest.add"]({"ad": name, "onay": True}))[-1]
 
 
 async def test_key_needs_owner_approval(app):
-    answer(app, "deny")
+    asked = app.bus.open("approval.request")
     with pytest.raises(ValueError, match="oluşturulmadı"):
         await app.commands["guest.add"]({"ad": "Ece"})
-    assert not await app.commands["guest.view"]({}) and "misafir" not in app.gate.granted("groq")
+    assert not asked._q and not await app.commands["guest.view"]({}) and "misafir" not in app.gate.granted("groq")
     g = await friend(app)
     assert g["kod"].startswith("gamm_") and g["link"].endswith(g["kod"][5:]) and all("misafir" in app.gate.granted(c) for c in CLOUDS)
     assert "chat" not in app.gate.granted("groq")                # kendi sohbetin için izin sayılmaz
