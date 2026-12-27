@@ -20,7 +20,7 @@ export function eldeki(ctx) {
       if (!r.name) { show(el('h3', {}, 'Seçemedim'), el('p', {}, 'Biraz yaklaştır, ışığa tut ve tekrar dene.'), btn('Tekrar bak', look, '.sm')); return; }
       const tl = (n) => n.toLocaleString('tr-TR'), fiyat = r.price ? (r.price[0] === r.price[1] ? `${tl(r.price[0])} TL` : `${tl(r.price[0])} – ${tl(r.price[1])} TL`) : '';
       show(el('h3', {}, r.name), r.sure === 'yuksek' ? '' : el('p.faded', {}, r.sure === 'orta' ? 'Büyük ihtimalle bu.' : 'Emin değilim.'), el('ul', {}, r.features.map((f) => el('li', {}, f))), fiyat ? el('p', {}, el('b', {}, fiyat), el('small', {}, ' Tahmini fiyat; güncel olmayabilir.')) : el('p.faded', {}, 'Fiyat tahmin edemedim.'),
-        el('div.row', {}, btn('Güncel fiyatlara bak', () => ctx.call('held.prices', { q: r.search }).catch((e) => ctx.toast(e.message)), '.sm.main'), btn('Tekrar bak', look, '.sm')));
+        el('div.row', {}, btn('Güncel fiyatlara bak', () => ctx.call('held.prices', { q: r.search }).catch((e) => ctx.toast(e.message)), '.sm.main'), btn('3B modelini çıkar', () => { close(); ctx.stage.open('sekil', { scan: true }); }, '.sm'), btn('Tekrar bak', look, '.sm')));
       if (ctx.tts.able) ctx.tts.say(`${r.sure === 'dusuk' ? 'Emin değilim ama ' : ''}${r.name}.${r.price ? ` Tahminen ${tl(r.price[0])} ile ${tl(r.price[1])} lira arası.` : ''}`);
     } catch (e) { close(); ctx.toast(e.message); } finally { busy = false; }
   }

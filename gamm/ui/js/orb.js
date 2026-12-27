@@ -45,6 +45,7 @@ export class Orb {
     new ResizeObserver(() => this._size()).observe(canvas);
     this.last = 0; this._loop = this._loop.bind(this); requestAnimationFrame(this._loop);
   }
+  kapat() { this.bitti = true; try { this.r.dispose(); } catch { /* bağlam zaten yok */ } }
   _size() { const c = this.r.domElement; if (c.clientWidth) { this.r.setSize(c.clientWidth, c.clientHeight, false); } }
   _mat(dots, alpha) {
     return new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
@@ -63,7 +64,7 @@ export class Orb {
     this._size();
   }
   setState(s) { this.state = STATES[s] ? s : 'idle'; }
-  _loop(ms) {
+  _loop(ms) { if (this.bitti) return;
     requestAnimationFrame(this._loop);
     const fps = targetFps(this.state, this.docked, document.hidden, this.game), dt = Math.min((ms - this.last) / 1000, .1);
     if (!fps || this.lost || dt < 1 / fps - .003) return;

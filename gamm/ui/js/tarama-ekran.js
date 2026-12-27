@@ -9,7 +9,7 @@ export async function tara(root, ctx, { sure = 24, kare = 48 } = {}) {
     let bg = null, on = true, frames = null, t0 = 0, last = 0, seen = null; root.append(box); ctx.hands.stop();
     const end = (r) => { if (!on) return; on = false; clearInterval(timer); box.remove(); bitti(r); };
     const grab = () => { sx.drawImage(v, 0, 0, W, H); return sx.getImageData(0, 0, W, H).data; };
-    const step = (t, ...b) => { say.textContent = t; row.replaceChildren(...b, btn('Vazgeç', () => end(null), '.sm')); };
+    const step = (t, ...b) => { say.textContent = t; ctx.tts.stop(); ctx.tts.say(t); row.replaceChildren(...b, btn('Vazgeç', () => end(null), '.sm')); };
     async function empty() {      // 10 karenin ortalaması: kamera gürültüsü silinir
       step('Kıpırdama, boş görüntüyü alıyorum…'); const sum = new Float32Array(W * H * 4); for (let i = 0; i < 10; i++) { const d = grab(); for (let k = 0; k < d.length; k++) sum[k] += d[k]; await new Promise((r) => setTimeout(r, 70)); } if (!on) return; bg = Uint8ClampedArray.from(sum, (s) => s / 10);
       step('Şimdi nesneyi ortaya koy. Yeşil alan yalnızca nesneyi kaplamalı; elini ve gövdeni kadrajdan çek.', btn('Çevirmeye başla', spin, '.sm.main'), btn('Boş görüntüyü yenile', first, '.sm'));

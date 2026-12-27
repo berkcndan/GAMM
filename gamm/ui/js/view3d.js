@@ -8,6 +8,7 @@ export class View {
     this.root = root; this.tick = tick; this.cv = el('canvas.stage3d', { tabIndex: 0 }); root.append(this.cv);
     this.r = new T.WebGLRenderer({ canvas: this.cv, antialias: true, alpha: true, powerPreference: 'low-power' });
     this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.setClearColor(0x0b0c0f, 1);
+    this.cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (this.on) dispatchEvent(new Event('gamm-3b-dustu')); });
     this.scene = new T.Scene(); this.cam = new T.PerspectiveCamera(fov, 1, .01, 200); this.pins = []; this.on = true;
     this.api = { drag: onDrag, zoom: onZoom, tap: (x, y) => onTap?.(...this.ndc(x, y)) };
     const p = new Map(); let gap = 0, moved = 0;

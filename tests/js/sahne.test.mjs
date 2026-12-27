@@ -4,7 +4,6 @@ import { bands } from '../../gamm/ui/js/orb-look.js';
 import { Tts, plausible } from '../../gamm/ui/js/tts.js';
 import { timing } from '../../gamm/ui/js/zaman.js';
 import { Hold, gesture } from '../../gamm/ui/js/smooth.js';
-import { ANA, step } from '../../gamm/ui/js/yorunge.js';
 import { KONTROLLER } from '../../gamm/ui/js/kontroller.js';
 import { seal, unseal } from '../../gamm/ui/js/tasima.js';
 
@@ -29,10 +28,6 @@ test('Yumruk -> açma dalgası; tek karelik titreme sayılmaz', () => {
   run('yumruk', .6); h.push('acik', t += .05); h.push('yumruk', t += .05); assert.equal(h.g, 'yumruk'); assert.ok(run('acik', .4).includes('dalga')); assert.ok(h.held(t) > .2); run(null, 1); assert.ok(!run('acik', .5).includes('dalga'));
 });
 test('Kontrol listesi geçerli ve hiçbir jest onay veremez', () => { for (const k of KONTROLLER) { assert.ok(['basparmak', 'zafer', 'yumruk', 'acik', 'isaret'].includes(k.jest) && k.sure >= .5 && k.ad); assert.ok(k.eylem.soyle || ['sustur', 'mikrofon'].includes(k.eylem.yap)); } });
-test('Gezegen: fırlatılır, kenardan seker, ekrandan kaçmaz, yörüngeye döner', () => {
-  const b = { ...ANA[2], x: 0, y: 0, vx: 26, vy: 9, s: 1, a: 0, free: true }; let hit = false; for (let i = 0; i < 1200; i++) { step(b, 1 / 60, 9, 5); if (b.vx < 0) hit = true; assert.ok(Math.abs(b.x) <= 9 && Math.abs(b.y) <= 5); } assert.ok(hit && Math.hypot(b.vx, b.vy) < 2);
-  b.back = true; for (let i = 0; i < 600; i++) step(b, 1 / 60, 9, 5); assert.ok(!b.free && Math.abs(Math.hypot(b.x, b.y / .55) - b.orbit) < .1);
-});
 test('Devam dosyası: doğru parolayla açılır, yanlışla açılmaz, içerik okunmaz', async () => {
   const f = await (await seal({ messages: [{ text: 'gizli söz' }] }, 'dogru-parola')).arrayBuffer(); assert.equal((await unseal(f, 'dogru-parola')).messages[0].text, 'gizli söz'); await assert.rejects(unseal(f, 'yanlis-parola'), /Parola yanlış/); assert.ok(!Buffer.from(f).toString().includes('gizli')); await assert.rejects(seal({}, '123')); await assert.rejects(unseal(new ArrayBuffer(9), 'x'), /değil/);
 });

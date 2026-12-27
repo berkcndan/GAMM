@@ -3,8 +3,8 @@ import { $, el, toast } from './dom.js';
 import { kare } from './kare.js';
 
 export const STAGES = {
-  ders: ['Ders çalış', '10. sınıf konuları, test, SS ile soru'], brifing: ['Aydınlat beni', 'Günün görsel özeti'], dunya: ['Dünya', 'Olaylar, işaretler, tarama'], anilar: ['Anı Odası', 'İnsanlar, yakınlık, anılar'], sepet: ['Alışveriş', 'Fiyat karşılaştır, sepete koy'], merak: ['Merak penceresi', 'Ekrandan bir bölge seç'], oda: ['3B oda', 'Kamera ve cihaz yerleşimi'],
-  sim: ['Simülasyon', 'Varsayımlarla dene'], tartisma: ['Tartışma', 'Kısa, sesli turlar'], sekil: ['3B atölye', 'Elinle şekil yap, çiz, indir'], uzay: ['Uzay', 'Gezegenleri elinle fırlat'], oyun: ['Oyunlar', 'Satranç ve oyun öğretmeni'], ajan: ['Beceriler ve ajanlar', 'Zamanlı özet, izleme, MCP'], atolye: ['Yama atölyesi', 'GAMM’ı güvenle geliştir'], durum: ['Sorun gider', 'Denetim ve kullanım'],
+  ders: ['Ders çalış', '10. sınıf konuları, test, SS ile soru'], brifing: ['Aydınlat beni', 'Günün görsel özeti'], dunya: ['Dünya', 'Olaylar, işaretler, tarama'], anilar: ['Anı Odası', 'İnsanlar, yakınlık, anılar'], sepet: ['Alışveriş', 'Fiyat karşılaştır, sepete koy'], merak: ['Merak penceresi', 'Ekrandan bir bölge seç'], oda: ['3B oda', 'Etrafında dön, odanı çıkarsın'],
+  sim: ['Simülasyon', 'Varsayımlarla dene'], tartisma: ['Tartışma', 'Kısa, sesli turlar'], sekil: ['3B atölye', 'Elinle şekil yap, çiz, indir'], oyun: ['Oyunlar', 'Satranç ve oyun öğretmeni'], ajan: ['Beceriler ve ajanlar', 'Zamanlı özet, izleme, MCP'], atolye: ['Yama atölyesi', 'GAMM’ı güvenle geliştir'], durum: ['Sorun gider', 'Denetim ve kullanım'],
 };
 let current = null, close_ = null, gen = 0, ctx = null;
 export const name = () => current;
@@ -18,12 +18,13 @@ export function init(c) {
     if (!menu.hidden) return toggle(false);
     const w = ctx.prefer().widget ? kare(ctx) : el('button.kare-ac', { type: 'button', onclick: () => ctx.setPref({ widget: true }) }, 'Bilgi kutusunu göster');
     menu.classList.toggle('kareli', ctx.prefer().widget); menu.replaceChildren(el('div.menu-liste', {}, ...Object.entries(STAGES).map(([id, [label, hint]]) => el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(id === current), onclick: () => { toggle(false); open(id); } }, label, el('small', {}, hint))),
-      el('button', { type: 'button', role: 'menuitem', onclick: () => { toggle(false); ctx.openCamera().then((ok) => ok && ctx.call('eye.scan', { on: true, yer: 'pc' })).catch((e) => ctx.toast(e.message)); } }, 'Analiz modu', el('small', {}, 'Gördüğünü tanır')), el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(ctx.hands.on), onclick: () => { toggle(false); ctx.hands.toggle(); } }, 'El takibi', el('small', {}, ctx.hands.on ? 'Açık' : 'GAMM’ı elinle gez')), el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(ctx.hands.desk), onclick: () => { toggle(false); ctx.hands.setDesk(!ctx.hands.desk); } }, 'Elle fare', el('small', {}, ctx.hands.desk ? 'Açık' : 'Bütün bilgisayarı elinle')), el('button', { type: 'button', role: 'menuitem', onclick: () => { toggle(false); ctx.held.look(); } }, 'Elimde ne var', el('small', {}, 'Özellikleri ve tahmini fiyatı'))), w);
+      el('button', { type: 'button', role: 'menuitem', onclick: () => { toggle(false); ctx.openCamera().then((ok) => ok && ctx.call('eye.scan', { on: true, yer: 'pc' })).catch((e) => ctx.toast(e.message)); } }, 'Analiz modu', el('small', {}, 'Gördüğünü tanır')), el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(ctx.hands.on), onclick: () => { toggle(false); ctx.hands.toggle(); } }, 'El takibi', el('small', {}, ctx.hands.on ? 'Açık' : 'GAMM’ı elinle gez')), el('button', { type: 'button', role: 'menuitem', 'aria-pressed': String(ctx.hands.desk), onclick: () => { toggle(false); ctx.hands.setDesk(!ctx.hands.desk); } }, 'Elle fare', el('small', {}, ctx.hands.desk ? 'Açık' : 'Bütün bilgisayarı elinle')), el('button', { type: 'button', role: 'menuitem', onclick: () => { toggle(false); ctx.held.look(); } }, 'Elimde ne var', el('small', {}, 'Özellikleri ve tahmini fiyatı')), el('button', { type: 'button', role: 'menuitem', onclick: () => { toggle(false); open('sekil', { scan: true }); } }, 'Eşyayı 3B yap', el('small', {}, 'Kameranın önünde çevir'))), w);
     toggle(true); menu.querySelector('button').focus();
   };
   ctx.redrawMenu = () => { if (!menu.hidden) { menu.hidden = true; plus.click(); } }; ctx.on('live.changed', () => menu.querySelector('.kare')?.refresh());
   addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !plus.contains(e.target)) toggle(false); });
 }
+addEventListener('gamm-3b-dustu', () => { const id = current; if (!id) return; close(); toast('Ekran kartı yenilendi, ekranı geri açıyorum.'); setTimeout(() => { if (!current) open(id); }, 1500); });
 export async function open(id, arg) {
   if (!STAGES[id]) return;
   if (id === current) return close_?.api?.show?.(arg);

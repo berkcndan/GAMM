@@ -16,6 +16,9 @@ app.setName('GAMM'); if (WIN) app.setAppUserModelId('GAMM.Asistan');
 if (process.env.GAMM_KULLANICI) app.setPath('userData', process.env.GAMM_KULLANICI);
 nativeTheme.themeSource = 'dark'; Menu.setApplicationMenu(null);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+for (const s of ['enable-unsafe-swiftshader', 'ignore-gpu-blocklist', 'disable-gpu-process-crash-limit']) app.commandLine.appendSwitch(s);      // ekran kartı düşerse 3B bırakılmaz
+const YAZILIM = path.join(app.getPath('userData'), 'yazilim-cizim'), gpu = []; try { if (Date.now() - fs.statSync(YAZILIM).mtimeMs < 7 * 864e5) app.disableHardwareAcceleration(); } catch {}      // sürücü üst üste çöktüyse bir hafta işlemciyle çizilir
+app.on('child-process-gone', (_, d) => { log(`${d.type} süreci düştü: ${d.reason}`); if (d.type !== 'GPU' || d.reason === 'clean-exit') return; gpu.push(Date.now()); if (gpu.filter((t) => Date.now() - t < 600000).length === 3) try { fs.writeFileSync(YAZILIM, ''); } catch {} });
 for (const s of ['disable-component-update', 'disable-background-networking', 'disable-domain-reliability', 'no-pings']) app.commandLine.appendSwitch(s);      // Chromium kendi başına Google'a bağlanmasın
 app.on('session-created', (s) => { s.setSpellCheckerLanguages([]); s.setSpellCheckerEnabled(false); s.setSpellCheckerDictionaryDownloadURL('http://127.0.0.1:9/'); });      // yoksa açılışta sözlük indirir
 if (!app.requestSingleInstanceLock()) app.quit(); else { app.on('second-instance', raise); app.whenReady().then(start).catch(fail); }

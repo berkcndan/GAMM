@@ -33,11 +33,14 @@ function paint() {
 ctx.demoState = (s, ms = 3500) => { demo = s; paint(); clearTimeout(ctx.demoT); ctx.demoT = setTimeout(() => { demo = null; paint(); }, ms); };
 
 // ---------- küre: yüklenemezse/bozulursa CSS küre; asistan etkilenmez ----------
+let kurNo = 0, kurTm = 0;
+/** Ekran kartı düşüp dönmediyse küre yeni tuvalle baştan kurulur; art arda düşerse bırakılır. */
+function yeniKure() { if (!orb?.lost || kurNo > 5) return; const c = $('orb-canvas'), y = c.cloneNode(); orb.kapat(); c.replaceWith(y); startOrb(); }
 async function startOrb() {
   try {
     const { Orb } = await import('./orb.js');
     orb = new Orb($('orb-canvas'), {
-      onLost: () => { B.orb = 'css'; report('orb', false, 'WebGL bağlamı kayboldu'); },
+      onLost: () => { B.orb = 'css'; report('orb', false, 'WebGL bağlamı kayboldu'); clearTimeout(kurTm); kurTm = setTimeout(yeniKure, 4000 * ++kurNo); },
       onBack: () => { B.orb = 'gl'; report('orb', true); },
     });
     orb.sound = () => (tts.speaking ? tts.sound() : voice.on && wake.awake && voice.vad.active ? [orb.level * .7, orb.level, orb.level * .6] : null);
@@ -67,7 +70,7 @@ async function cameraMode(on) {
 let goz = null;
 $('mode-exit').onclick = () => cameraMode(false);
 $('cam-btn').onclick = () => (camera.state === 'off' ? openCamera() : camera.close());
-const hands = new Hands({ video: $('cam'), openCamera, onError: toast, target: () => stage.api(), call: net.call, onChange: () => ctx.redrawMenu?.(), onAction(k) {
+const hands = new Hands({ video: $('cam'), openCamera, onError: toast, onMissing: () => panels.show('gamm'), target: () => stage.api(), call: net.call, onChange: () => ctx.redrawMenu?.(), onAction(k) {
   toast(k.ad); if (k.eylem.soyle) net.call('chat.send', { text: k.eylem.soyle }).catch((e) => toast(e.message));
   if (k.eylem.yap === 'sustur') stop(); if (k.eylem.yap === 'mikrofon') $('mic').click();
 } });

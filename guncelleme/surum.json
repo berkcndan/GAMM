@@ -1,11 +1,13 @@
 {
- "surum": "2.20.4",
+ "surum": "2.21.0",
  "taban": 2,
- "sha256": "66dc058d105008b4a46757bcb2bd26f835aed1d2742a6627e5bd84e062d6d903",
- "boyut": 5027960,
+ "sha256": "91a15fd62a59b74841f7a877fb21b3a197fe515d1273bcce168987071f54ae49",
+ "boyut": 5035089,
  "notlar": [
-  "Bağlantı koparsa GAMM kendini daha çabuk toparlıyor",
-  "Takılırsa nerede takıldığı ve boş bellek ekranda yazıyor",
-  "Bellek azken kullanılmayan ses modelleri bırakılıyor"
+  "3B oda: etrafında yavaşça dön, GAMM yönlendirsin ve odanı çıkarsın",
+  "Eşyayı 3B yap menüye geldi",
+  "Açık avuçta mühür ve alev geri geldi",
+  "Ekran kartı takılırsa 3B ekranlar ve el takibi kendiliğinden geri geliyor",
+  "Uzay ekranı kaldırıldı"
  ]
 }

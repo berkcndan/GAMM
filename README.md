@@ -51,7 +51,7 @@ Hepsi yazıyla ve sesle çalışır. Diğer ekranlar **+** menüsündedir. `Esc`
 
 ## El hareketleri
 
-Avucunu aç: mühür ve alev. Yumruğunu birden aç: dalga. Çimdik: tut, sürükle, **Uzay** ekranında gezegeni fırlat. Başparmak (1 sn): aydınlat beni. Zafer (0,9 sn): mikrofon. Yumruk (1,6 sn): sustur. Yenisini eklemek için `gamm/ui/js/kontroller.js` dosyasına bir satır yaz. Onaylar elle verilemez.
+Avucunu aç: mühür ve alev. Yumruğunu birden aç: dalga. Çimdik: tut ve sürükle. Başparmak (1 sn): aydınlat beni. Zafer (0,9 sn): mikrofon. Yumruk (1,6 sn): sustur. Yenisini eklemek için `gamm/ui/js/kontroller.js` dosyasına bir satır yaz. Onaylar elle verilemez.
 
 ## Başka bilgisayarda sürdürmek
 
@@ -115,6 +115,8 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 ## El, ekran ve 3B
 
 - **Elle gezinme:** `el takibini aç`. İşaret parmağı imleç, kısa çimdik tık, açık eli savurmak kaydırma, yumrukla çekmek sayfayı kaydırma. `elle fareyi aç` bunu bütün bilgisayara taşır (Windows). Onaylar elle verilemez.
+- **3B oda:** `odamı tara` ya da **+ > 3B oda > Etrafını çevir**. Olduğun yerde yavaşça bir tur dön; eşyaları ve duvarları yaklaşık yerlerine koyar. Kareler modele gider, önce sorulur.
+- **Eşyayı 3B yap:** `bunu 3d tara` ya da **+ > Eşyayı 3B yap**. Nesneyi kameranın önünde bir tur çevir; model bu bilgisayarda çıkarılır.
 - **3B atölye:** `3b atölyeyi aç`, `3b kırmızı araba yap`. Çimdikle tut, iki elle büyüt ve çevir, havada çiz, STL indir.
 - **360° tarama:** `bunu tara`. Boş görüntüyü al, nesneyi koy, halkayla aynı hızda bir tur çevir. İçi görünmeyen çukurlar dolu çıkar; ölçü gerçek boyut değildir.
 - **Elimde ne var:** `elimde ne var`. Fiyat modelin tahminidir.
