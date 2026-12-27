@@ -138,6 +138,14 @@ Panel > Köprüler > WhatsApp'ta sohbetin altındaki **Takip et** ya da `Ece'yi 
 
 **Sınavlar, temel, notlar:** Konular dört yazılıya bölünmüştür (1. dönem 1-2, 2. dönem 1-2). Kaynak MEB ÖDSGM'nin konu soru dağılım tablolarıdır; o yılın tablosu yayımlanmamışsa geçen yılınki, o da yoksa tahmin kullanılır ve ekranda yazar. Okulun farklıysa konuyu taşı. **Yazılı provası** açık uçlu sorar ve puanlar. Yanlışta **Nerede hata yaptım?** hatanın yerini, altındaki eksik konuyu bulur; bilmediğin konuya dokundukça en temele iner. **Notlarım**: yazdığın notta yanlış anladığın yeri gösterir, kabul edersen düzeltir, hepsini PDF yapar.
 
+**Görsel sor:** Yazı kutusunun yanındaki resim düğmesi, Ctrl+V ya da sürükle bırak. Okur, anlatır, sorunu cevaplar. Görsel ancak sen gönderince modele gider.
+
+**Yayın modu:** `yayını aç` ya da **+ > Yayın modu**. GAMM küçülür, ekranın altında küçük bir çubuk kalır. `kaydete dokun`, `dosyaya dokun sonra yeni projeye dokun`, `buraya merhaba yaz` de ya da ekranla ilgili soru sor. Sürekli kayıt yoktur: yalnızca sen bir şey isteyince o anki tek kare alınır. Satın alma, silme, gönderme her seferinde sorulur. `yayını kapat` izni de kapatır.
+
+**Beat öğretmeni:** `beat öğret` ya da **+ > Beat stüdyosu**. Tarzı seç; parlayan kutulara dokunarak beat'i adım adım kur, nedenini öğren. **Ne eksik?** beat'ini dinler, **Daha kaliteli yap** değişiklik önerir, öncesini ve sonrasını dinletir. WAV olarak alırsın. FL Studio gibi kendi programında öğrenmek için `ekranda beat öğret`: ekranına bakar, sıradaki adımı yerinde çerçeveler. Başka programlar için `ekranda photoshopta arka plan silmeyi öğret` gibi söyle.
+
+**Ses dosyası:** `ses dosyası yap: metin`, `cevabını ses dosyası yap` ya da **+ > Ses dosyası**. WAV olarak İndirilenler'e yazılır, metin bilgisayarından çıkmaz.
+
 **Arkadaşına ders erişimi:** Panel > GAMM > **Arkadaşına ders erişimi**. Bir ad yaz, anahtarı ya da bağlantıyı arkadaşına gönder; telefonundan [GAMM Ders](https://berkcndan.github.io/GAMM/ders/) sayfasını açar. Yalnızca ders kısmını kullanır, çalıştıkları ayrı tutulur ve sana gösterilmez. Cevapları senin bilgisayarındaki GAMM hazırlar (açık olmalı) ve senin Groq/Gemini kotandan düşer; anahtarların bilgisayarından çıkmaz. İstediğin an kapat ya da sil.
 
 **Ses seçimi:** Panel > GAMM > *GAMM'ın sesi*: beş doğal erkek sesten birine dokun, hem seçilir hem bir cümle söyler (ilk seferde 125 MB iner, sonra internetsiz çalışır).

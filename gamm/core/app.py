@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import logging
 import time
 from typing import Any, Awaitable, Callable
@@ -56,6 +57,7 @@ class App:
         self.brain.meter = lambda **k: self.telemetry.add(profile=self.assistant.mode_name, **k)
         # eklentilerin bağlandığı uçlar (gamm/eklenti.py)
         self.checks: list[tuple[str, str, Callable[[], str | None]]] = []
+        self.stream = self.stream_event = self.look_first = self.teacher = None      # yayin.py, ekran.py ve ekran_ders.py bağlar
         self.workers = None                                      # açılışta hazırlanan işçiler (core/isci.py)
         self.starts: list[Callable[[], Awaitable[None]]] = []
         self.stops: list[Callable[[], Awaitable[None]]] = []
@@ -174,7 +176,13 @@ class App:
         a = d.get("attach")                    # yalnızca arayüzde görünen, kullanıcının iliştirdiği metin
         if a is not None:
             a = {"cls": "screen", "label": str(a["label"])[:80], "text": str(a["text"])[:8000]}
-        await self.assistant.submit(str(d["text"]), a)
+        text = str(d.get("text") or "")
+        if pics := [str(i) for i in (d.get("images") or [])[:3]]:
+            if any(len(i) > 5_000_000 or not base64.b64decode(i, validate=True)[:4].startswith((b"\xff\xd8", b"\x89PNG")) for i in pics):
+                raise ValueError("Görsel okunamadı.")
+            a = {"cls": "gorsel", "images": pics}
+            text = text.strip() or "Bu görselde ne var? Yazı varsa oku."
+        await self.assistant.submit(text, a)
 
     async def cmd_chat__stop(self, d):
         await self.assistant.cancel()

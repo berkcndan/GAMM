@@ -67,6 +67,8 @@ EVENTS: dict[str, Spec] = {
     "guest.offer": Spec(("g", "c", "src", "payload"), "Arkadaşın telefonu ders için bağlanıyor (mührü açılmış teklif)"),
     "guest.out": Spec(("g", "m"), "Arkadaşın telefonuna gidecek ders haberi; bu ekranda gösterilmez"),
     "guest.end": Spec(("g",), "Arkadaş erişimi kapandı"),
+    "stream.changed": Spec(("on",), "Yayın modu açıldı ya da kapandı"),
+    "voicefile.progress": Spec(("i", "n"), "Ses dosyası hazırlanıyor: kaçıncı parça"),
     "webcall.end": Spec(("id",), "Telefon hattını kapat"),
     "setup.progress": Spec(("part", "text", "state"), "Yerel model kurulumu ilerledi: run | done | error"),
     "self.changed": Spec(("id", "status"), "Yama atölyesinde durum değişti"),

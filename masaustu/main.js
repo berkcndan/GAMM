@@ -152,7 +152,7 @@ const OPS = {
   close({ k }) { const w = wins.get(k); wins.delete(k); w?.destroy(); return null; },
   async forget({ k }) { OPS.close({ k }); if (!TITLES[k]) throw new Error('bilinmeyen hesap'); await part(k).clearStorageData(); await part(k).clearCache(); return null; },
 };
-const tell = (m) => core?.stdin.write(JSON.stringify(m) + '\n');
+const tell = (m) => core?.stdin.write(JSON.stringify(m) + '\n'); Object.assign(OPS, require('./yayin')({ main: () => main, tell, app }));
 async function serve(line) { let m; try { m = JSON.parse(line.slice(MARK.length)); } catch { return; } try { if (!Object.hasOwn(OPS, m.op)) throw new Error('bilinmeyen işlem'); tell({ id: m.id, ok: true, data: (await OPS[m.op](m)) ?? null }); } catch (e) { tell({ id: m.id, ok: false, error: e.message }); } }
 
 // ---------- kapanış: çekirdek verisini kapatsın, sonra çık ----------

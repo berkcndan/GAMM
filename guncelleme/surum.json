@@ -1,10 +1,12 @@
 {
- "surum": "2.21.2",
+ "surum": "2.22.0",
  "taban": 2,
- "sha256": "f73041921eb24566b609b0bb539ff52c3c4699a9eb0f2b21db040443fd00ea87",
- "boyut": 5040434,
+ "sha256": "10c6bb57a62d31eed36ab2624a6f8094163c4618d25c1bce4f8e896abe6a9d54",
+ "boyut": 5079804,
  "notlar": [
-  "Ekran açarken donma giderildi: arka plan işçileri artık açılışta hazırlanıyor",
-  "Ekranlar daha çabuk açılıyor"
+  "Yayın modu: ekranını aç, “şuna dokun” de, dokunsun",
+  "Beat stüdyosu ve ekranda adım adım gösteren öğretmen",
+  "Sohbete görsel ekle ya da yapıştır, okusun",
+  "Yazıdan ses dosyası üretir"
  ]
 }

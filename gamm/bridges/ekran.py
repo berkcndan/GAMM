@@ -146,6 +146,42 @@ class Screen:
             u.mouse_event(2, 0, 0, 0, 0)
             u.mouse_event(4, 0, 0, 0, 0)
 
+    def touch(self, x: int, y: int, times: int = 1, right: bool = False) -> None:
+        """Gerçek ekran noktasına dokunur; Windows ölçeği (%125, %150) ne olursa olsun kaymaz."""
+        import ctypes
+        u = ctypes.windll.user32
+        u.SetThreadDpiAwarenessContext.restype, u.SetThreadDpiAwarenessContext.argtypes = ctypes.c_void_p, (ctypes.c_void_p,)
+        old = u.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
+        try:
+            u.SetCursorPos(int(x), int(y))
+            time.sleep(.05)
+            for _ in range(times):
+                u.mouse_event(8 if right else 2, 0, 0, 0, 0)
+                u.mouse_event(16 if right else 4, 0, 0, 0, 0)
+        finally:
+            u.SetThreadDpiAwarenessContext(ctypes.c_void_p(old))
+
+    def write(self, text: str) -> None:
+        """Odaktaki kutuya harf harf yazar (SendInput, Unicode); pano kullanılmaz."""
+        import ctypes
+        from ctypes import wintypes as w
+
+        class Key(ctypes.Structure):
+            _fields_ = [("vk", w.WORD), ("scan", w.WORD), ("flags", w.DWORD), ("time", w.DWORD), ("extra", ctypes.c_size_t)]
+
+        class Union(ctypes.Union):
+            _fields_ = [("k", Key), ("pad", ctypes.c_byte * 32)]
+
+        class Input(ctypes.Structure):
+            _fields_ = [("type", w.DWORD), ("u", Union)]
+        raw = text.encode("utf-16-le")
+        for i in range(0, len(raw), 2):
+            c = int.from_bytes(raw[i:i + 2], "little")
+            for up in (0, 2):
+                n = Input(1, Union(k=Key(0, c, 4 | up, 0, 0)))
+                ctypes.windll.user32.SendInput(1, ctypes.byref(n), ctypes.sizeof(n))
+            time.sleep(.008)
+
     def keys(self, hwnd: int, name: str) -> None:
         import ctypes
         u = ctypes.windll.user32
@@ -178,7 +214,7 @@ def register(app) -> None:
             raise ToolError("ekran komutları yalnızca Windows'ta çalışıyor")
         return app.screen
 
-    async def click(ne: str = "", kez: int = 1) -> str:
+    async def click(ne: str = "", kez: int = 1, sade: bool = False) -> str:
         s = eyes()
         if not ne.strip():
             await asyncio.to_thread(s.click, None, None, 2 if kez == 2 else 1)
@@ -186,6 +222,8 @@ def register(app) -> None:
         h, title = await asyncio.to_thread(s.target)
         i = choose(await asyncio.to_thread(s.items, h), ne)
         if not i:
+            if app.stream and app.stream.on and not sade:        # yayın açık: gözle bul
+                return await app.stream.touch(ne, 2 if kez == 2 else 1)
             raise ToolError(f"“{title[:50]}” penceresinde “{ne.strip()}” diye bir şey göremedim")
         name = re.sub(r"\s+", " ", i["name"])[:90]
         if RISK.search(fold(name)) and not await app.perms.allow("pc.click.risk", "user", f"{title[:80]} penceresinde şu düğmeye basılacak:\n{name}"):
@@ -193,6 +231,8 @@ def register(app) -> None:
         if not await asyncio.to_thread(s.press, h, i):
             raise ToolError(f"“{name}” düğmesine basamadım; sayfa değişmiş olabilir")
         return f"“{name}” tıklandı."
+
+    app.look_first = lambda ne: click(ne, sade=True)
 
     async def move(ne: str) -> str:
         s = eyes()

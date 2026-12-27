@@ -26,6 +26,7 @@ CLASSES = {
     "audio": "Mikrofon kaydın",
     "screen": "Ekran görüntün",
     "camera": "Kamera karen",
+    "gorsel": "Sohbete eklediğin görsel",
     "contact": "Başkalarının mesaj ve bilgileri",
     "sticker": "Sohbetlerdeki çıkartma resimleri",
     "query": "Genel sorgu (kişisel veri yok, IP adresin görünür)",

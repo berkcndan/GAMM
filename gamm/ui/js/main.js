@@ -7,6 +7,7 @@ import { Voice } from './voice.js';
 import * as stage from './stage.js';
 import { eldeki } from './eldeki.js';
 import { Hands } from './hands.js';
+import { Ek } from './ek.js';
 import { Misafir } from './misafir.js';
 import { WebAra } from './web-ara.js';
 import { Arama } from './arama.js';
@@ -102,12 +103,13 @@ const via = (p) => (NAMES[p] ? el('span.via', {}, NAMES[p]) : '');
 ctx.loadChat = (id, msgs) => { session = id; live = null; tts.stop(); stream.replaceChildren(); msgs.forEach((m) => add(m.role, m.text, { ...m, mid: m.id })); stream.scrollTop = stream.scrollHeight; };
 
 function send() {
-  const text = $('input').value.trim();
-  if (!text) return;
+  const text = $('input').value.trim(), images = ek.al();
+  if (!text && !images.length) return;
   tts.stop();
-  net.call('chat.send', { text }).then(() => { $('input').value = ''; grow(); }, (e) => toast(e.message));
+  net.call('chat.send', { text, images }).then(() => { $('input').value = ''; ek.yolda(); grow(); }, (e) => { ek.geri(); toast(e.message); });
 }
-$('bar').onsubmit = (e) => { e.preventDefault(); if (live && !$('input').value.trim()) stop(); else send(); };
+const ek = new Ek({ kutu: $('bar'), dugme: $('ek'), toast, serbest: () => !stage.name() });
+$('bar').onsubmit = (e) => { e.preventDefault(); if (live && !$('input').value.trim() && !ek.liste.length) stop(); else send(); };
 const stop = () => { tts.stop(); net.call('chat.stop').catch(() => {}); };
 const grow = () => { const i = $('input'); i.style.height = 'auto'; i.style.height = `${i.scrollHeight}px`; };
 $('input').oninput = grow;
@@ -115,7 +117,7 @@ $('input').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isCom
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (B.mode === 'kamera') { cameraMode(false); return; } if (live || tts.busy) stop(); else if (document.body.classList.contains('drawer')) panels.show(null, false); else stage.close(); } });
 $('new').onclick = () => net.call('chat.new').then(() => ctx.loadChat(null, []), (e) => toast(e.message));
 
-net.on('chat.user', (d) => { tts.stop(); if (session !== null && d.session !== session) stream.replaceChildren(); session = d.session; add('user', d.text); });
+net.on('chat.user', (d) => { tts.stop(); if (session !== null && d.session !== session) stream.replaceChildren(); session = d.session; ek.goster(add('user', d.text)); });
 net.on('chat.start', (d, ev) => { live = { id: ev.corr, text: '', node: null, due: false }; paint(); });
 net.on('chat.token', (d, ev) => {
   if (live?.id !== ev.corr) return;

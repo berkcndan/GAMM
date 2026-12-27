@@ -84,6 +84,8 @@ Zarf: `{v, id, type, ts, src, corr, data}`. `corr` aynı cevaba ait olayları ba
 | `guest.offer` | g, c, src, payload | Arkadaşın telefonu ders için bağlanıyor |
 | `guest.out` | g, m | Arkadaşın telefonuna gidecek ders haberi; bu ekranda gösterilmez |
 | `guest.end` | g | Arkadaş erişimi kapandı |
+| `stream.changed` | on | Yayın modu açıldı ya da kapandı |
+| `voicefile.progress` | i, n | Ses dosyası hazırlanıyor: kaçıncı parça |
 | `webcall.end` | id | Telefon hattını kapat |
 | `setup.progress` | part, text, state | Yerel model kurulumu: run, done, error |
 | `self.changed` | id, status | Yama atölyesinde durum değişti |
