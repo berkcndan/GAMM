@@ -58,5 +58,6 @@ async function basla(k) {
   try { await bagla(); yaz(KEY, k); $('ses').hidden = !globalThis.speechSynthesis; $('anahtar').hidden = false; sesDugme(); $('kok').replaceChildren(); kapat = await ders($('kok'), ctx, null); } catch (e) { if (oku(KEY) !== k) return giris(e.message); $('anahtar').hidden = false; $('kok').replaceChildren(el('section.giris-ekran', {}, el('h1', {}, 'Şu an ulaşamadım'), el('p', { role: 'alert' }, e.message), btn('Yeniden dene', () => basla(k), '.main'))); }
 }
 const h = /k=([\w-]{43})/.exec(location.hash)?.[1]; if (h) history.replaceState(null, '', location.pathname);      // anahtar adres çubuğunda ve geçmişte kalmasın
+document.body.dataset.hazir = '1';      // bekci.js: sayfa sağlam açıldı
 if (!globalThis.RTCPeerConnection || !globalThis.CompressionStream) giris('Bu tarayıcı eski. Chrome ya da Safari’yi güncelle.'); else if (h || temiz(oku(KEY) || '')) basla(h || oku(KEY)); else giris();
 addEventListener('hashchange', () => location.reload());
