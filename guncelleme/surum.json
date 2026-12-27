@@ -1,13 +1,10 @@
 {
- "surum": "2.21.0",
+ "surum": "2.21.1",
  "taban": 2,
- "sha256": "91a15fd62a59b74841f7a877fb21b3a197fe515d1273bcce168987071f54ae49",
- "boyut": 5035089,
+ "sha256": "2f0a81ccd33d91f2c76d7350596caec509b45f9933a90084523016b0607aa551",
+ "boyut": 5036884,
  "notlar": [
-  "3B oda: etrafında yavaşça dön, GAMM yönlendirsin ve odanı çıkarsın",
-  "Eşyayı 3B yap menüye geldi",
-  "Açık avuçta mühür ve alev geri geldi",
-  "Ekran kartı takılırsa 3B ekranlar ve el takibi kendiliğinden geri geliyor",
-  "Uzay ekranı kaldırıldı"
+  "El efektleri ve parmak okları kaldırıldı",
+  "Elin yanında küçük analiz: kaç parmak, durum, uzaklık ve elinde ne var"
  ]
 }

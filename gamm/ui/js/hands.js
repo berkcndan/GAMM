@@ -2,12 +2,10 @@
 // yumrukla tutup çek = sayfayı kaydır. "Elle fare" açıkken aynı hareketler bütün bilgisayarda gerçek fareyi sürer (bridges/el.py).
 // Görüntü bu bilgisayardan, hatta bu sayfadan çıkmaz.
 import { el } from './dom.js';
-import { Efekt } from './efekt.js';
+import { ElAnaliz } from './el-analiz.js';
 import { KONTROLLER } from './kontroller.js';
 import { Glide, Hold, Pinch, Swipe, gesture, reach, read } from './smooth.js';
 
-// Parmak okları: her parmağa bir renk, ucunda ok. İnce ve yarı saydam; hareketin önüne geçmez.
-const OKLAR = [[[1, 2, 3, 4], '#ff8a5c'], [[5, 6, 7, 8], '#ffd166'], [[9, 10, 11, 12], '#6fd08c'], [[13, 14, 15, 16], '#5cb8ff'], [[17, 18, 19, 20], '#b48cff']];
 const HIT = 'button, a, summary, input, select, textarea, [role=button]';
 export class Hands {
   constructor({ video, openCamera, onError, target, onAction, call, onChange }) { Object.assign(this, { video, openCamera, onError, target, onAction, call, onChange }); this.on = this.desk = false; }
@@ -16,7 +14,7 @@ export class Hands {
     if (!this.on) {
       if (!await fetch('varlik/el/hand_landmarker.task', { method: 'HEAD' }).then((r) => r.ok, () => false)) { this.onMissing?.(); return this.onError('El takibi kurulu değil. Açılan panelde “Kamerayla el takibi”nin yanındaki Kur’a bas.'); }
       if (!await this.openCamera() || this.on) return;
-      this.on = true; this.fx = new Efekt(); this.hands = []; this.waiting = true; this.sent = 0; this.fps = 0;
+      this.on = true; this.an = new ElAnaliz(this.video); this.hands = []; this.waiting = true; this.sent = 0; this.fps = 0;
       this.cv = el('canvas', { id: 'hand' }); document.body.append(this.cv);
       this.w = new Worker('js/hand-worker.js', { type: 'module' });
       this.w.onmessage = ({ data }) => this._got(data); this.w.onerror = () => { this.stop(); this.onError('El takibi başlatılamadı.'); };
@@ -32,7 +30,7 @@ export class Hands {
     try { this.desk = (await this.call('hand.desk', { on })).on; } catch (e) { this.desk = false; this.onError(e.message); }
     this.onChange?.();
   }
-  stop() { if (!this.on) return; if (this.desk) this.call('hand.desk', { on: false }).catch(() => {}); this.on = this.desk = false; clearInterval(this.timer); this.w.terminate(); this.cv.remove(); this._hover(null); this.two = null; this.onChange?.(); }
+  stop() { if (!this.on) return; if (this.desk) this.call('hand.desk', { on: false }).catch(() => {}); this.on = this.desk = false; clearInterval(this.timer); this.w.terminate(); this.an.kapat(); this.cv.remove(); this._hover(null); this.two = null; this.onChange?.(); }
   /** Gerçek fare mi? GAMM öndeyken 3B sahnede iki el gerektiği için sahne kendi yolunu kullanır. */
   get os() { return this.desk && !(document.hasFocus() && this.target()?.grab); }
   _send(what, d = {}) { this.call('hand.do', { what, ...d }).catch((e) => { if (this.desk) { this.desk = false; this.onError(e.message); this.onChange?.(); } }); }
@@ -53,10 +51,10 @@ export class Hands {
       const g = h.p.held ? null : gesture(lm, aspect), open = g === 'acik' && r.pinch > .6;
       h.lm = lm; h.r = r; h.seen = t; h.c = { x: 1 - (lm[0].x + lm[9].x * 2) / 3, y: (lm[0].y + lm[9].y * 2) / 3 };
       if (!open && g !== 'yumruk') { h.g.push(reach(r.x, .18, .82), reach(r.y, .14, .72), t); h.aim = t; }      // açık el ve yumruk imleci oynatmaz
-      if (h.hold.push(g, t) === 'dalga') { this.fx.wave(...(h.avuc || [innerWidth / 2, innerHeight / 2])); this.target()?.wave?.(h.g.goal ? h.g.goal[0] * innerWidth : innerWidth / 2, h.g.goal ? h.g.goal[1] * innerHeight : innerHeight / 2); }
+      if (h.hold.push(g, t) === 'dalga') this.target()?.wave?.(h.g.goal ? h.g.goal[0] * innerWidth : innerWidth / 2, h.g.goal ? h.g.goal[1] * innerHeight : innerHeight / 2);
       const s = h.sw.push(h.c.x, h.c.y, open, t); if (s) this._swipe(s);
       if (h.hold.g === 'yumruk' && g === 'yumruk') { h.fy ??= h.c.y; const dy = h.c.y - h.fy; if (h.pull || Math.abs(dy) > .035) { h.pull = true; h.hold.fired = true; h.fy = h.c.y; this._scroll(-dy); } } else { h.fy = undefined; h.pull = false; }
-      const k = KONTROLLER.find((q) => q.jest === h.hold.g); if (k && !h.hold.fired && h.hold.held(t) >= k.sure) { h.hold.fired = true; if (h.avuc) this.fx.spark(h.avuc[0], h.avuc[1], 40, 260); this.onAction(k); }
+      const k = KONTROLLER.find((q) => q.jest === h.hold.g); if (k && !h.hold.fired && h.hold.held(t) >= k.sure) { h.hold.fired = true; this.onAction(k); }
       const e = h.g.goal && h.p.push({ ...r, x: h.g.goal[0], y: h.g.goal[1] }, t); if (e) this._act(e, h, t);
       if (this.os && h.p.held && !h.p.dragging && !h.right && t - h.p.t0 > .8) { h.right = true; if (this._mayClick()) this._send('right', { x: h.p.p0.x, y: h.p.p0.y }); }
     });
@@ -75,7 +73,7 @@ export class Hands {
       return;
     }
     const x = h.g.goal[0] * innerWidth, y = h.g.goal[1] * innerHeight, T = this.target();
-    if (e.type === 'down') { this.fx.spark(x, y); h.grabbed = !this._near(x, y) && !!T?.grab?.(h.side, x, y); return; }
+    if (e.type === 'down') { h.grabbed = !this._near(x, y) && !!T?.grab?.(h.side, x, y); return; }
     if (h.grabbed) { if (e.type === 'drag') T?.move?.(h.side, x, y); else { h.grabbed = false; T?.drop?.(h.side, h.g.v[0] * innerWidth, h.g.v[1] * innerHeight); if (e.type === 'tap') T?.tap?.(x, y); } return; }
     if (e.type === 'drag') { if (!this.two) T?.drag?.(e.dx * innerWidth, e.dy * innerHeight); return; }
     if (e.type === 'tap') {
@@ -105,24 +103,13 @@ export class Hands {
     const h = this.os && this.hands.find((q) => q.at && t - q.aim < .2 && (!q.p.held || q.down)); if (!h) return;      // çimdik otururken imleç donar, tık kaymaz
     if (!this.mv || Math.hypot(h.at[0] - this.mv[0], h.at[1] - this.mv[1]) > .0006) { this.mv = [...h.at]; this._send('move', { x: h.at[0], y: h.at[1] }); }
   }
-  _arrows(x, h, W, H) {
-    if (!h.lm) return; const vw = this.video.videoWidth || 16, vh = this.video.videoHeight || 9, k = Math.max(W / vw, H / vh);      // görüntü ekranı kırparak doldurur
-    h.sm = h.sm ? h.sm.map((p, i) => [p[0] + (h.lm[i].x - p[0]) * .45, p[1] + (h.lm[i].y - p[1]) * .45]) : h.lm.map((p) => [p.x, p.y]);
-    const P = h.sm.map(([a, b]) => [W / 2 + (.5 - a) * vw * k, H / 2 + (b - .5) * vh * k]), size = Math.hypot(P[0][0] - P[9][0], P[0][1] - P[9][1]), w = Math.max(2, Math.min(5, size * .028)); h.avuc = [(P[0][0] + P[9][0] * 2) / 3, (P[0][1] + P[9][1] * 2) / 3]; h.boy = size;
-    x.save(); x.globalAlpha = document.body.classList.contains('staged') ? .35 : .8; x.lineCap = x.lineJoin = 'round'; x.lineWidth = w;
-    for (const [ids, col] of OKLAR) {
-      x.strokeStyle = x.fillStyle = col; x.beginPath(); x.moveTo(...P[0]); for (const i of ids) x.lineTo(...P[i]); x.stroke();
-      const [a, b] = [P[ids[2]], P[ids[3]]], q = Math.atan2(b[1] - a[1], b[0] - a[0]), s = w * 3.2, tip = [b[0] + Math.cos(q) * s, b[1] + Math.sin(q) * s];
-      x.beginPath(); x.moveTo(...tip); for (const d of [2.5, -2.5]) x.lineTo(tip[0] + Math.cos(q + d) * s * 1.25, tip[1] + Math.sin(q + d) * s * 1.25); x.closePath(); x.fill();
-    }
-    x.restore();
-  }
+  /** Kameradaki noktanın ekrandaki yeri: görüntü aynalıdır ve ekranı kırparak doldurur. */
+  _yer(a, b, W, H) { const vw = this.video.videoWidth || 16, vh = this.video.videoHeight || 9, k = Math.max(W / vw, H / vh); return [W / 2 + (.5 - a) * vw * k, H / 2 + (b - .5) * vh * k]; }
   _draw(t) {
     const c = this.cv, x = c.getContext('2d'); if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
     x.clearRect(0, 0, c.width, c.height); let hov = null; const os = this.os, now = performance.now() / 1000;
-    for (const h of this.hands) this._arrows(x, h, c.width, c.height);
-    const dt = Math.min(.05, t - (this.ft || t)), acik = (h) => !h.p.held && h.hold.g === 'acik'; this.ft = t; for (const h of this.hands) if (h.avuc && acik(h) && h.hold.held(now) > .5) this.fx.flame(h.avuc[0], h.avuc[1] - h.boy * .3, h.boy * .8, dt);      // açık avuç: mühür ve alev
-    this.fx.draw(x, dt, getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff9d5c', this.hands.filter((h) => h.avuc).map((h) => ({ id: h.side, x: h.avuc[0], y: h.avuc[1], r: h.boy * 1.25, open: acik(h) ? 1 : 0 })), []);
+    const renk = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff9d5c', oran = this.video.videoWidth / this.video.videoHeight || 16 / 9;
+    this.an.ciz(x, this.hands.filter((h) => h.lm).map((h) => ({ side: h.side, lm: h.lm, jest: h.hold.g, held: h.p.held, k: oran })), (a, b) => this._yer(a, b, c.width, c.height), now, Math.min(.05, t - (this.ft || t)), renk, c.width, c.height); this.ft = t;
     for (const h of this.hands) {
       if (!h.at) continue; const px = h.at[0] * c.width, py = h.at[1] * c.height, held = h.p.held, aim = now - h.aim < .2;
       if (!os && aim) { if (!h.grabbed) hov ||= this._near(px, py); x.beginPath(); x.arc(px, py, held ? 7 : 11, 0, 7); x.lineWidth = 2.5; x.strokeStyle = '#0b0c0fb0'; x.fillStyle = '#ffffff'; if (held) x.fill(); x.stroke(); x.beginPath(); x.arc(px, py, held ? 7 : 9, 0, 7); x.strokeStyle = '#ffffff'; x.stroke(); }

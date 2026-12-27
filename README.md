@@ -51,7 +51,7 @@ Hepsi yazıyla ve sesle çalışır. Diğer ekranlar **+** menüsündedir. `Esc`
 
 ## El hareketleri
 
-Avucunu aç: mühür ve alev. Yumruğunu birden aç: dalga. Çimdik: tut ve sürükle. Başparmak (1 sn): aydınlat beni. Zafer (0,9 sn): mikrofon. Yumruk (1,6 sn): sustur. Yenisini eklemek için `gamm/ui/js/kontroller.js` dosyasına bir satır yaz. Onaylar elle verilemez.
+Elinin çevresinde kaç parmak açık, ne kadar uzakta ve (nesne tanıma kuruluysa) elinde ne olduğu yazar. Çimdik: tut ve sürükle. Başparmak (1 sn): aydınlat beni. Zafer (0,9 sn): mikrofon. Yumruk (1,6 sn): sustur. Yenisini eklemek için `gamm/ui/js/kontroller.js` dosyasına bir satır yaz. Onaylar elle verilemez.
 
 ## Başka bilgisayarda sürdürmek
 
